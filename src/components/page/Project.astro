@@ -1,22 +1,53 @@
 ---
 import { useTranslations } from '../../i18n/utils'
 import Layout from '../../layouts/Layout.astro'
-import projects_es from '../../data/projects_es.json'
-import projects_en from '../../data/projects_en.json'
 import convertTitleToURL from '../utils/convert_title_to_url'
-import { IconCode, IconDemo } from '../../components/icons/icons'
-import { truncate } from '../../lib/site.js'
+import { IconCode, IconDemo, IconLanguage } from '../../components/icons/icons'
+import {
+  PERSON_NAME,
+  fitSentences,
+  getProjects,
+  homePath,
+  projectPath,
+  projectSeoTitle
+} from '../../lib/site.js'
 import { getResponsiveImage } from '../utils/responsive_image'
 
 const { title } = Astro.params
 const { currentLocale = 'es' } = Astro
 const t = useTranslations(currentLocale)
 
-const project = (() => {
-  const projects = currentLocale === 'es' ? projects_es : projects_en
+const projects = getProjects(currentLocale)
+const index = projects.findIndex(
+  project => convertTitleToURL(project.title) === title
+)
+const project = projects[index]
 
-  return projects.find(project => convertTitleToURL(project.title) === title)
-})()
+// Projects are paired by position, so the translation has the same index
+const otherLocale = currentLocale === 'es' ? 'en' : 'es'
+
+// The next three in the list, going round: without them a visitor who arrives
+// from a search or a shared link has nowhere to go but back
+const RELATED = 3
+const related = projects
+  .map((_, offset) => (index + 1 + offset) % projects.length)
+  .filter(i => i !== index && !projects[i].archived)
+  .slice(0, RELATED)
+  .map(i => ({
+    title: projects[i].title,
+    href: projectPath(currentLocale, i)
+  }))
+
+const facts = [
+  { label: t('project.characteristics'), value: project.features },
+  { label: t('project.date'), value: project.date },
+  {
+    label: t('project.technologies'),
+    value: project.technologies.join(', ')
+  },
+  { label: t('project.state'), value: project.status },
+  { label: t('project.deploy'), value: project.deploy.page }
+]
 
 const images = import.meta.glob<{ default: ImageMetadata }>(
   '/src/assets/projects/**/*',
@@ -65,23 +96,21 @@ const galleryImages = await Promise.all(
   })
 )
 
-const seoTitle = `${project.title} | Rodrigo Andino`
+const seoTitle = projectSeoTitle(project)
 
-// Meta description: the project's own summary, cut to ~155 chars
-const seoDescription = truncate(project.description, 155)
+// Meta description: the first whole sentences of the project's own summary
+const seoDescription = fitSentences(project.description)
 ---
 
 <Layout
   title={seoTitle}
   description={seoDescription}
   image={project.images[0].src}
+  imageAlt={project.images[0].alt}
 >
   <main class='project__page' id='main-content'>
     <div class='back-button-container'>
-      <a
-        href={currentLocale === 'es' ? '/#projects' : '/en/#projects'}
-        class='back-button'
-      >
+      <a href={`${homePath(currentLocale)}#projects`} class='back-button'>
         <svg
           aria-hidden='true'
           focusable='false'
@@ -100,8 +129,45 @@ const seoDescription = truncate(project.description, 155)
         </svg>
         <span class='back-button__text'>{t('project.back')}</span>
       </a>
+      <a
+        href={projectPath(otherLocale, index)}
+        hreflang={otherLocale}
+        class='back-button back-button--language'
+        aria-label={t('aria.changeLang')}
+      >
+        <IconLanguage />
+      </a>
     </div>
 
+    <div class='project__image' id='my-gallery'>
+      {galleryImages.map((image, index) => {
+        if (!image) return null
+        const { original, display } = image
+        return (
+          <a
+            href={original.src}
+            data-cropped='true'
+            data-pswp-width={original.width}
+            data-pswp-height={original.height}
+            class='gallery-item'
+            hidden={index !== 0}
+          >
+            <img
+              src={display.src}
+              srcset={display.srcset}
+              sizes={DISPLAY_SIZES}
+              width={original.width}
+              height={original.height}
+              alt={image.alt}
+              id={`img-${index}`}
+              loading={index === 0 ? 'eager' : 'lazy'}
+              fetchpriority={index === 0 ? 'high' : undefined}
+              decoding='async'
+            />
+          </a>
+        )
+      })}
+    </div>
     <div class='project__buttons'>
       <div class='buttons__container'>
         <button
@@ -160,360 +226,128 @@ const seoDescription = truncate(project.description, 155)
         data-template={t('project.imageStatus')}
       ></p>
     </div>
-    <div class='project__image' id='my-gallery'>
-      {galleryImages.map((image, index) => {
-        if (!image) return null
-        const { original, display } = image
-        return (
-          <a
-            href={original.src}
-            data-cropped='true'
-            data-pswp-width={original.width}
-            data-pswp-height={original.height}
-            class={index === 0 ? 'gallery-item active' : 'gallery-item'}
-            style={index === 0 ? '' : 'display: none;'}
-          >
-            <img
-              src={display.src}
-              srcset={display.srcset}
-              sizes={DISPLAY_SIZES}
-              width={original.width}
-              height={original.height}
-              alt={image.alt}
-              id={`img-${index}`}
-              loading={index === 0 ? 'eager' : 'lazy'}
-              fetchpriority={index === 0 ? 'high' : undefined}
-              decoding='async'
-            />
-          </a>
-        )
-      })}
-    </div>
     <div class='project__aside-container'>
-      <button
-        type='button'
-        class='aside__move-top'
-        aria-label={t('project.toggleDetails')}
-        aria-expanded='false'
-        aria-controls='project-aside'
-      >
-        <svg
-          aria-hidden='true'
-          focusable='false'
-          xmlns='http://www.w3.org/2000/svg'
-          fill='none'
-          viewBox='0 0 24 24'
-          stroke-width='2'
-          stroke='currentColor'
-          class='w-6 h-6'
-        >
-          <path
-            stroke-linecap='round'
-            stroke-linejoin='round'
-            d='M3.75 9h16.5m-16.5 6.75h16.5'
-          ></path>
-        </svg>
-      </button>
-      <aside class='project__aside' id='project-aside'>
+      <div class='project__aside'>
         <div>
-          <h1 class='aside__title' id='title'>
-            {project.title}
-          </h1>
+          <h1 class='aside__title'>{project.title}</h1>
           <p class='aside__description'>{project.description}</p>
         </div>
 
+        {(project.github || project.deploy.demo) && (
+          <div class='aside__links'>
+            {project.deploy.demo && (
+              <a
+                href={project.deploy.demo}
+                target='_blank'
+                rel='noopener noreferrer'
+                aria-label={`${t('aria.demoOf')} ${project.title} (${t('a11y.newTab')})`}
+              >
+                <IconDemo /> {t('link.demo')}
+              </a>
+            )}
+
+            {project.github && (
+              <a
+                href={project.github}
+                target='_blank'
+                rel='noopener noreferrer'
+                aria-label={`${t('aria.codeOf')} ${project.title} (${t('a11y.newTab')})`}
+              >
+                <IconCode /> {t('link.code')}
+              </a>
+            )}
+          </div>
+        )}
+
         <div>
           <h2 class='aside__title'>{t('project.learn')}</h2>
-          {project.what_i_learned?.map(learn => (
-            <p class='aside__learn'>{learn}</p>
-          ))}
+          <ul class='aside__learn-list'>
+            {project.what_i_learned.map(learn => (
+              <li class='aside__learn'>{learn}</li>
+            ))}
+          </ul>
         </div>
 
-        <table class='aside__table'>
-          <tbody class='aside__tbody'>
-            <tr class='aside__tr'>
-              <th scope='row'>{t('project.characteristics')}</th>
-              <td>{project.features}</td>
-            </tr>
-            <tr class='aside__tr'>
-              <th scope='row'>{t('project.date')}</th>
-              <td>{project.date}</td>
-            </tr>
-            <tr class='aside__tr'>
-              <th scope='row'>{t('project.technologies')}</th>
-              <td>
-                {project.technologies.map((tech, i) =>
-                  i === project.technologies.length - 1 ? tech : `${tech}, `
-                )}
-              </td>
-            </tr>
-            <tr class='aside__tr'>
-              <th scope='row'>{t('project.state')}</th>
-              <td>{project.status}</td>
-            </tr>
-            <tr class='aside__tr'>
-              <th scope='row'>{t('project.deploy')}</th>
-              <td>{project.deploy.page}</td>
-            </tr>
-          </tbody>
-        </table>
+        <dl class='aside__facts'>
+          {facts.map(({ label, value }) => (
+            <div class='aside__fact'>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
 
-        <footer class='aside__footer'>
-          {project.github && (
-            <a
-              href={project.github}
-              target='_blank'
-              rel='noopener noreferrer'
-              aria-label={`${t('aria.codeOf')} ${project.title} (${t('a11y.newTab')})`}
-            >
-              <IconCode /> {t('link.code')}
-            </a>
-          )}
+        <p class='aside__author'>
+          {t('project.author')}{' '}
+          <a href={homePath(currentLocale)}>{PERSON_NAME}</a>
+        </p>
 
-          {project.deploy.demo && (
-            <a
-              href={project.deploy.demo}
-              target='_blank'
-              rel='noopener noreferrer'
-              aria-label={`${t('aria.demoOf')} ${project.title} (${t('a11y.newTab')})`}
-            >
-              <IconDemo /> {t('link.demo')}
-            </a>
-          )}
-        </footer>
-      </aside>
+        <nav aria-labelledby='more-projects'>
+          <h2 class='aside__title' id='more-projects'>
+            {t('project.more')}
+          </h2>
+          <ul class='aside__more'>
+            {related.map(({ title, href }) => (
+              <li>
+                <a href={href}>{title}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
     </div>
   </main>
 
   <script>
     import '../../load-gallery.js'
 
-    const handleProjectLogic = () => {
-      const $html = document.querySelector('html') as HTMLHtmlElement
-      const $moveTop = document.querySelector(
-        '.aside__move-top'
-      ) as HTMLButtonElement
-      const $asideContainer = document.querySelector(
-        '.project__aside-container'
-      ) as HTMLDivElement
-      const $projectImage = document.querySelector(
-        '.project__image'
-      ) as HTMLDivElement
-      const $buttonsContainer = document.querySelector(
-        '.buttons__container'
-      ) as HTMLDivElement
-      const $buttonLeft = document.querySelector(
-        '#button-left'
-      ) as HTMLButtonElement
-      const $buttonRight = document.querySelector(
-        '#button-right'
-      ) as HTMLButtonElement
-      const $title = document.querySelector('#title') as HTMLHeadingElement
-      const $imageStatus = document.querySelector(
-        '#image-status'
-      ) as HTMLParagraphElement | null
+    // Previous/next buttons of the image viewer. One .gallery-item per image,
+    // rendered at build time, so the project JSON is not bundled here
+    const initViewer = () => {
+      const items = [
+        ...document.querySelectorAll<HTMLElement>('#my-gallery .gallery-item')
+      ]
+      const buttons = document.querySelector<HTMLElement>('.project__buttons')
+      const status = document.querySelector<HTMLElement>('#image-status')
+      if (!items.length || !buttons) return
 
-      if (
-        !$html ||
-        !$moveTop ||
-        !$asideContainer ||
-        !$projectImage ||
-        !$buttonsContainer ||
-        !$buttonLeft ||
-        !$buttonRight ||
-        !$title
-      ) {
+      if (items.length === 1) {
+        buttons.hidden = true
         return
       }
 
-      const breakpoint = window.matchMedia('(max-width: 1100px)')
-      let translate = 0
-      let currentImg = 0
-
-      const adjustAsideHeight = () => {
-        if (window.innerWidth > 1100) return
-        const windowHeight = window.innerHeight
-        const asideHeight = $asideContainer.scrollHeight
-
-        if (asideHeight > windowHeight) {
-          $asideContainer.style.height = `100%`
-          $asideContainer.style.overflowY = 'auto'
-        } else {
-          $asideContainer.style.maxHeight = 'none'
-          $asideContainer.style.overflowY = 'hidden'
-        }
-      }
-
-      const updateProjectImg = (def = true) => {
-        if (def) {
-          $projectImage.style.cursor = 'default'
-          $projectImage.style.backdropFilter = 'none'
-          const activeImg = $projectImage.querySelector(
-            '.gallery-item.active img'
-          )
-          if (activeImg) {
-            ;(activeImg as HTMLElement).style.filter = 'none'
-          }
-          $projectImage.style.userSelect = 'auto'
-        } else {
-          $projectImage.style.cursor = 'pointer'
-          $projectImage.style.backdropFilter = 'saturate(100%) brightness(60%)'
-          const activeImg = $projectImage.querySelector(
-            '.gallery-item.active img'
-          )
-          if (activeImg) {
-            ;(activeImg as HTMLElement).style.filter =
-              'saturate(100%) brightness(60%)'
-          }
-          $projectImage.style.userSelect = 'none'
-        }
-      }
-
-      // translate === 90 means the mobile details panel is open
-      const syncExpanded = () => {
-        $moveTop.setAttribute('aria-expanded', String(translate === 90))
-      }
-
-      const handleMoveTopClick = () => {
-        if (translate == 0) {
-          updateProjectImg(false)
-          $asideContainer.style.transform = `translateY(${translate}%)`
-          translate = 90
-        } else {
-          updateProjectImg()
-          $asideContainer.style.transform = `translateY(${translate}%)`
-          translate = 0
-        }
-        syncExpanded()
-        adjustAsideHeight()
-      }
-
-      const handleProjectImageClick = () => {
-        if (translate == 90) {
-          updateProjectImg()
-          $asideContainer.style.transform = `translateY(${translate}%)`
-          translate = 0
-        }
-        syncExpanded()
-        adjustAsideHeight()
-      }
-
-      // On mobile the collapsed panel sits off-screen: open it when keyboard
-      // focus moves into it so the focused link is not hidden (WCAG 2.4.11)
-      const handleAsideFocusIn = (event: FocusEvent) => {
-        if (!breakpoint.matches || translate === 90) return
-        if (event.target === $moveTop) return
-        handleMoveTopClick()
-      }
-
-      const handleBreakpointChange = (e: MediaQueryListEvent) => {
-        if (e.matches) {
-          updateProjectImg()
-          $asideContainer.style.transform = `translateY(90%)`
-          translate = 0
-        }
-        syncExpanded()
-        adjustAsideHeight()
-      }
-
-      const handleResize = () => {
-        if (window.innerWidth > 1100) {
-          updateProjectImg()
-          $asideContainer.style.removeProperty('transform')
-          $asideContainer.style.removeProperty('overflow-y')
-          $asideContainer.style.removeProperty('height')
-          $asideContainer.style.removeProperty('max-height')
-          translate = 0
-        }
-        syncExpanded()
-        adjustAsideHeight()
-      }
-
-      // One .gallery-item per project image (rendered at build time), so the
-      // project JSON does not need to be bundled into this script
-      const imgLength = $projectImage.querySelectorAll('.gallery-item').length
-
-      if (!imgLength) return
-
-      if (imgLength === 1) {
-        $buttonsContainer.style.display = 'none'
-      }
-
-      const showImage = (index: number) => {
-        currentImg = index
-        const galleryItems = $projectImage.querySelectorAll('.gallery-item')
-        galleryItems.forEach(item => {
-          ;(item as HTMLElement).style.display = 'none'
-          item.classList.remove('active')
-        })
-
-        const currentItem = galleryItems[currentImg]
-        if (currentItem) {
-          ;(currentItem as HTMLElement).style.display = ''
-          currentItem.classList.add('active')
-        }
+      let current = 0
+      const show = (index: number) => {
+        items[current].hidden = true
+        current = (index + items.length) % items.length
+        items[current].hidden = false
 
         // Polite status so screen readers hear which image is now shown
-        if ($imageStatus?.dataset.template) {
-          $imageStatus.textContent = $imageStatus.dataset.template
-            .replace('{current}', String(currentImg + 1))
-            .replace('{total}', String(imgLength))
-        }
+        if (status?.dataset.template)
+          status.textContent = status.dataset.template
+            .replace('{current}', String(current + 1))
+            .replace('{total}', String(items.length))
       }
 
-      const handleLeftClick = () => {
-        showImage(currentImg === 0 ? imgLength - 1 : currentImg - 1)
-      }
-
-      const handleRightClick = () => {
-        showImage(currentImg === imgLength - 1 ? 0 : currentImg + 1)
-      }
-
-      const cleanup = () => {
-        $moveTop.removeEventListener('click', handleMoveTopClick)
-        $asideContainer.removeEventListener('focusin', handleAsideFocusIn)
-        $projectImage.removeEventListener('click', handleProjectImageClick)
-        breakpoint.removeEventListener('change', handleBreakpointChange)
-        window.removeEventListener('resize', handleResize)
-        $buttonLeft.removeEventListener('click', handleLeftClick)
-        $buttonRight.removeEventListener('click', handleRightClick)
-      }
-
-      cleanup()
-      $moveTop.addEventListener('click', handleMoveTopClick)
-      $asideContainer.addEventListener('focusin', handleAsideFocusIn)
-      $projectImage.addEventListener('click', handleProjectImageClick)
-      breakpoint.addEventListener('change', handleBreakpointChange)
-      window.addEventListener('resize', handleResize)
-      $buttonLeft.addEventListener('click', handleLeftClick)
-      $buttonRight.addEventListener('click', handleRightClick)
-
-      adjustAsideHeight()
+      document
+        .querySelector('#button-left')
+        ?.addEventListener('click', () => show(current - 1))
+      document
+        .querySelector('#button-right')
+        ?.addEventListener('click', () => show(current + 1))
     }
 
-    document.addEventListener('DOMContentLoaded', handleProjectLogic)
-    document.addEventListener('astro:page-load', handleProjectLogic)
-    document.addEventListener('astro:before-preparation', () => {
-      const cleanup = () => {
-        const $moveTop = document.querySelector('.aside__move-top')
-        const $projectImage = document.querySelector('.project__image')
-        const $buttonLeft = document.querySelector('#button-left')
-        const $buttonRight = document.querySelector('#button-right')
-
-        if ($moveTop) $moveTop.replaceWith($moveTop.cloneNode(true))
-        if ($projectImage)
-          $projectImage.replaceWith($projectImage.cloneNode(true))
-        if ($buttonLeft) $buttonLeft.replaceWith($buttonLeft.cloneNode(true))
-        if ($buttonRight) $buttonRight.replaceWith($buttonRight.cloneNode(true))
-      }
-      cleanup()
-    })
+    // Every navigation brings new elements, so the listeners never pile up
+    document.addEventListener('astro:page-load', initViewer)
   </script>
   <style is:global>
     .project__page {
+      --aside-width: max(30%, 25rem);
       position: relative;
       width: 100%;
-      height: 100dvh;
+      min-height: 100dvh;
+      /* The page scrolls: main hides its overflow and would cut long texts */
+      overflow: visible;
     }
 
     .back-button-container {
@@ -521,11 +355,15 @@ const seoDescription = truncate(project.description, 155)
       top: 1.5rem;
       left: 1.5rem;
       z-index: 900;
+      display: flex;
+      gap: 0.75rem;
     }
 
     .back-button {
+      min-height: 2.75rem;
       display: flex;
       align-items: center;
+      justify-content: center;
       gap: 0.5rem;
       padding: 0.5rem 1rem;
       background-color: var(--black);
@@ -539,7 +377,6 @@ const seoDescription = truncate(project.description, 155)
 
     .back-button:hover {
       background-color: var(--dark-blue);
-      transform: translateX(-5px);
     }
 
     .back-button svg {
@@ -548,15 +385,24 @@ const seoDescription = truncate(project.description, 155)
       color: var(--light-blue);
     }
 
+    .back-button--language {
+      min-width: 2.75rem;
+      padding: 0.5rem;
+    }
+
+    .back-button--language svg {
+      width: 1.8rem;
+      height: 1.8rem;
+    }
+
+    /* Fills what the panel leaves free */
     .project__image {
       position: fixed;
-      inset: 0;
-      height: 100%;
+      inset: 0 var(--aside-width) 0 0;
+      padding: 5rem 1.5rem;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: all 0.3s ease-in-out;
-      z-index: 800;
     }
 
     .pswp__scroll-wrap {
@@ -564,48 +410,45 @@ const seoDescription = truncate(project.description, 155)
       padding: 0;
     }
 
+    .project__image .gallery-item {
+      display: flex;
+      border-radius: 8px;
+    }
+
     .project__image img {
-      max-width: 700px;
-      max-height: fit-content;
-      width: 100%;
-      height: 100%;
-      transform: translateX(-208.558px) translateY(0px) translateZ(0px);
-      transition: all 0.3s ease-in-out;
-      object-fit: contain;
+      width: auto;
+      height: auto;
+      max-width: min(700px, 100%);
+      max-height: calc(100dvh - 10rem);
       border-radius: 8px;
       box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+      transition: transform 0.3s ease-in-out;
     }
 
     .project__image img:hover {
-      transform: translateX(-208.558px) translateY(0px) translateZ(0px)
-        scale(1.02);
+      transform: scale(1.02);
     }
 
     .project__buttons {
-      z-index: 900;
       position: fixed;
       bottom: 1rem;
-      right: 0;
       left: 0;
+      right: var(--aside-width);
       display: flex;
-      gap: 0.5rem;
-      pointer-events: none;
+      justify-content: center;
     }
 
     .buttons__container {
       display: flex;
       gap: 1.5rem;
-      pointer-events: all;
       background-color: var(--black);
       border-radius: var(--border-radius);
       padding: 0.4rem;
-      margin: 0 auto;
-      transform: translateX(-208.558px) translateY(0px) translateZ(0px);
     }
 
     .project__image-button {
-      width: 2.3rem;
-      height: 2.3rem;
+      width: 2.75rem;
+      height: 2.75rem;
       border-radius: 50%;
       background-color: var(--dark-blue);
       border: none;
@@ -623,7 +466,7 @@ const seoDescription = truncate(project.description, 155)
     }
 
     .project__image-button:hover {
-      transform: scale(1.15);
+      transform: scale(1.1);
       background-color: var(--dark-background);
     }
 
@@ -631,276 +474,163 @@ const seoDescription = truncate(project.description, 155)
       color: var(--white);
     }
 
-    .project__image .gallery-item {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .project__image .gallery-item.active {
-      display: flex;
-    }
-
     .project__aside-container {
-      position: absolute;
-      inset: 0;
+      width: var(--aside-width);
+      min-height: 100dvh;
+      margin-left: auto;
       display: flex;
-      justify-content: flex-end;
-      overflow-x: hidden;
-      overflow-y: scroll;
     }
 
     .project__aside {
-      z-index: 900;
-      position: relative;
       width: 100%;
-      max-width: 30%;
-      min-width: 25rem;
-      height: fit-content;
-      min-height: 100%;
       padding: 2.3rem 2.6rem;
       background-color: var(--black);
       border-radius: var(--border-radius) 0 0 var(--border-radius);
-
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
       gap: 2rem;
     }
 
-    .aside__move-top {
-      z-index: 100;
-      display: none;
-      border: none;
-      padding: 0;
-      font: inherit;
-    }
-
-    .aside__move-top svg {
-      color: var(--light-background);
-      width: 1rem;
-    }
-
-    /* The bar is always --sky-blue; in the dark theme --light-background is
-       almost white on it (1.1:1), so use the dark navy there (WCAG 1.4.11) */
-    [data-theme='dark'] .aside__move-top svg {
-      color: var(--dark-blue);
-    }
-
-    /* Theme-independent ring: the bar background never changes */
-    .aside__move-top:focus-visible {
-      outline: 3px solid #06283d;
-      outline-offset: -3px;
-    }
-
     .aside__title {
+      width: auto;
+      display: block;
       font-size: var(--step-1);
       font-weight: 600;
       text-transform: uppercase;
       border-bottom: 5px solid var(--sky-blue);
       box-shadow: 0 6px 3px -5px var(--sky-blue);
-      margin-bottom: 0.5rem;
+      margin-bottom: 0.75rem;
     }
 
     .aside__description {
       font-size: var(--step--1);
-      font-weight: 400;
+      line-height: 1.5;
+    }
+
+    .aside__links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .aside__links a {
+      min-height: 2.75rem;
+      padding: 0.4rem 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      border: 2px solid var(--light-blue);
+      border-radius: var(--border-radius);
+      color: var(--white);
+      font-size: var(--step--1);
+      font-weight: 600;
+      text-decoration: none;
+      transition: color 0.2s ease-in-out;
+    }
+
+    .aside__links a:hover {
+      color: var(--light-blue);
+      text-decoration: underline;
+    }
+
+    .aside__links svg {
+      color: var(--light-blue);
+    }
+
+    .aside__learn-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      padding-left: 1.1rem;
+      list-style: disc;
     }
 
     .aside__learn {
       font-size: var(--step--1);
-      font-weight: 400;
+      line-height: 1.4;
       color: var(--white);
-      margin-bottom: 0.5rem;
     }
 
-    .aside__table {
-      width: 100%;
-      border-collapse: collapse;
+    .aside__learn::marker {
+      color: var(--light-blue);
     }
 
-    .aside__tbody {
-      width: 100%;
-    }
-
-    .aside__tr {
-      width: 100%;
+    .aside__fact {
       padding: 0.5rem 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
       border-bottom: 3px solid var(--sky-blue);
+      font-size: var(--step--1);
     }
 
-    .aside__tr th {
-      font-size: var(--step--1);
+    .aside__fact dt {
       font-weight: 600;
       color: var(--light-blue);
-      text-align: left;
-      text-transform: capitalize;
     }
 
-    .aside__tr td {
-      font-size: var(--step--1);
+    .aside__fact dd {
       font-weight: 500;
       color: var(--white);
       text-align: right;
     }
 
-    .aside__footer {
-      padding: 0;
-      width: 100%;
-      display: flex;
-      gap: 1rem;
+    .aside__author {
+      font-size: var(--step--1);
     }
 
-    .aside__footer a {
+    .aside__author a,
+    .aside__more a {
+      color: var(--light-blue);
+      font-weight: 600;
+    }
+
+    .aside__more a {
+      min-height: 2.75rem;
+      padding: 0.3rem 0;
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      color: var(--white);
-      font-size: var(--step-0);
-      font-weight: 600;
-      text-decoration: none;
-      transition: all 0.2s ease-in-out;
+      font-size: var(--step--1);
     }
 
-    .aside__footer a:hover {
-      color: var(--light-blue);
-      text-decoration: underline;
-    }
-
-    .aside__footer a svg {
-      color: var(--light-blue);
-    }
-
+    /* An ordinary page: image, buttons and text, one below the other */
     @media (max-width: 1100px) {
+      .project__page {
+        min-height: 0;
+        gap: 1rem;
+      }
+
       .back-button-container {
-        top: 1rem;
-        left: 1rem;
-      }
-
-      .back-button {
-        padding: 0.4rem 0.8rem;
-        font-size: 0.9rem;
-      }
-
-      .project__buttons {
-        bottom: 6.5rem;
-        right: 0;
-        left: 0;
-        justify-content: center;
-      }
-
-      .buttons__container {
-        transform: none;
+        position: static;
+        padding: 1rem 1rem 0;
+        justify-content: space-between;
       }
 
       .project__image {
-        width: 100%;
-        transition: all 0.3s ease-in-out;
+        position: static;
+        padding: 0 1rem;
       }
 
       .project__image img {
-        height: fit-content;
-        transform: none;
-        transition: all 0.3s ease-in-out;
-        margin: 0 auto;
+        max-height: 60svh;
       }
 
-      .project__image img:hover {
-        transform: scale(1.02);
+      .project__buttons {
+        position: static;
       }
 
       .project__aside-container {
-        position: fixed;
-        inset: auto 0 0 0;
         width: 100%;
-        transform: translateY(93%);
-        height: fit-content;
-        overflow: none;
-        transition: all 0.3s ease-in-out;
-        z-index: 900;
-      }
-
-      .project__aside-container:hover {
-        transform: translateY(91%);
+        min-height: 0;
       }
 
       .project__aside {
-        width: 100%;
-        max-width: 100%;
-        height: 100%;
-        min-height: auto;
-        padding: 1.5rem 1.6rem 1.3rem;
+        max-width: 48rem;
+        margin: 0 auto;
+        padding: 2rem 1.5rem 3rem;
         border-radius: var(--border-radius) var(--border-radius) 0 0;
-        overflow: auto;
-      }
-
-      .aside__move-top {
-        z-index: 950;
-        display: block;
-        width: 100%;
-        /* 24 px: minimum tap target (WCAG 2.5.8) */
-        height: 1.5rem;
-        position: absolute;
-        top: 0;
-        right: 0;
-        font-size: var(--step-0);
-        font-weight: 600;
-        color: var(--black);
-        background-color: var(--sky-blue);
-        border-radius: var(--border-radius) var(--border-radius) 0 0;
-        cursor: pointer;
-        text-align: center;
-        transition: all 0.3s ease-in-out;
-        user-select: none;
-      }
-
-      .aside__move-top:hover {
-        transform: scaleY(1.1);
-        background-color: var(--light-blue);
-      }
-
-      .aside__move-top:active {
-        transform: scaleY(1.2);
-        background-color: var(--light-blue);
-      }
-
-      .aside__title {
-        padding-top: 0.5rem;
-      }
-    }
-
-    @media (max-width: 480px) {
-      /* Visually hidden, still the link's accessible name */
-      .back-button__text {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        margin: -1px;
-        overflow: hidden;
-        clip: rect(0, 0, 0, 0);
-        white-space: nowrap;
-      }
-
-      .back-button {
-        padding: 0.4rem;
-      }
-
-      .project__aside {
-        padding: 1rem 1.3rem;
-        min-width: fit-content;
-      }
-
-      .aside__tr td {
-        font-size: var(--step--2);
-      }
-
-      .aside__footer a {
-        font-size: var(--step--1);
       }
     }
   </style>

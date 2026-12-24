@@ -14,7 +14,7 @@ import {
 } from './icons/icons'
 
 const { currentLocale = 'es' } = Astro
-const changeLang = currentLocale === 'en' ? '' : 'en'
+const otherLang = currentLocale === 'en' ? 'es' : 'en'
 
 const t = useTranslations(currentLocale)
 ---
@@ -24,7 +24,7 @@ const t = useTranslations(currentLocale)
     <ul class='nav__list'>
       <li>
         <a
-          href={`/${currentLocale === 'es' ? '' : 'en'}`}
+          href={currentLocale === 'es' ? '/' : '/en/'}
           class='item tooltip'
           aria-label={t('nav.home')}
           data-section='home'
@@ -63,9 +63,9 @@ const t = useTranslations(currentLocale)
       </li>
       <li class='nav__list'>
         <a
-          href={`/${changeLang}`}
+          href={otherLang === 'en' ? '/en/' : '/'}
           class='utils__button'
-          hreflang={changeLang || 'es'}
+          hreflang={otherLang}
           aria-label={t('aria.changeLang')}
         >
           <IconLanguageNav />
@@ -97,7 +97,7 @@ const t = useTranslations(currentLocale)
       position: fixed;
       bottom: 10px;
       left: 50%;
-      transform: translateX(-50%) translateY(100px);
+      transform: translateX(-50%);
       padding: 0 1.5rem;
       width: 100%;
       height: fit-content;
@@ -107,12 +107,15 @@ const t = useTranslations(currentLocale)
       align-items: center;
       /* Longhands on purpose: the CSS minifier (lightningcss, Vite 8) folds the
          `animation` shorthand + `animation-timeline` into one invalid shorthand
-         that browsers drop, which kills the scroll animation in production */
-      animation-name: fadeIn;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: scroll();
-      animation-range: 0 300px;
+         that browsers drop, which kills the scroll animation in production.
+         @supports: without scroll timelines the bar is simply always there */
+      @supports (animation-timeline: scroll()) {
+        animation-name: fadeIn;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll();
+        animation-range: 0 300px;
+      }
     }
 
     /* The scroll animation keeps the bar off-screen near the top of the page;
@@ -126,6 +129,10 @@ const t = useTranslations(currentLocale)
     }
 
     @keyframes fadeIn {
+      from {
+        transform: translateX(-50%) translateY(100px);
+      }
+
       to {
         transform: translateX(-50%) translateY(0);
       }

@@ -80,8 +80,8 @@ export default function reveal() {
     intersection = new IntersectionObserver(handleEntries, OBSERVER_OPTIONS)
     observeTree(document.body)
 
-    // Content rendered after load (gallery cards from "See all" or a filter,
-    // the skills list) enters the same system without any wiring of its own
+    // Content added after load enters the same system without any wiring of its
+    // own. What a filter shows again was already observed: it only lost `hidden`
     mutations = new MutationObserver(records => {
       records.forEach(record => {
         record.addedNodes.forEach(node => {

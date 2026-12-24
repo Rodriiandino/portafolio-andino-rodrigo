@@ -7,9 +7,19 @@ interface Props {
   complementary: string
   link?: string
   date: string
+  linkText: string
+  open?: boolean
 }
 
-const { title, description, complementary, link, date } = Astro.props
+const {
+  title,
+  description,
+  complementary,
+  link,
+  date,
+  linkText,
+  open = false
+} = Astro.props
 
 const { currentLocale = 'es' } = Astro
 
@@ -17,12 +27,20 @@ const t = useTranslations(currentLocale)
 ---
 
 <div class='timeline__separator'></div>
-<time class='timeline__time'>{date}</time>
+<span class='timeline__time'>{date}</span>
 <div class='timeline__content'>
   <h4 class='timeline__header'>{title}</h4>
-  <h5 class='timeline__subheader'>{complementary}</h5>
+  <p class='timeline__subheader'>{complementary}</p>
 </div>
-<p class='timeline__description'>{description}</p>
+<details class='timeline__details' open={open}>
+  <summary class='timeline__summary'>
+    {t('experience.details')}
+    <span class='sr-only'>
+      {t('experience.btnContext')} {title}
+    </span>
+  </summary>
+  <p class='timeline__description'>{description}</p>
+</details>
 {link && (
   <a
     href={link}
@@ -30,7 +48,7 @@ const t = useTranslations(currentLocale)
     target='_blank'
     rel='noopener noreferrer'
   >
-    {t('experience.btn')}
+    {linkText}
     <span class='sr-only'>
       {t('experience.btnContext')} {title} ({t('a11y.newTab')})
     </span>
@@ -103,6 +121,30 @@ const t = useTranslations(currentLocale)
     opacity: 0.75;
   }
 
+  .timeline__summary {
+    width: fit-content;
+    min-height: 2.75rem;
+    align-content: center;
+    cursor: pointer;
+    color: var(--light-blue);
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+
+  /* With room to spare the details are always unfolded and there is nothing to
+     press. Browsers without ::details-content keep the button */
+  @media (min-width: 769px) {
+    @supports selector(::details-content) {
+      .timeline__details::details-content {
+        content-visibility: visible;
+      }
+
+      .timeline__summary {
+        display: none;
+      }
+    }
+  }
+
   .timeline__description {
     color: var(--white);
     margin-bottom: 1rem;
@@ -113,6 +155,7 @@ const t = useTranslations(currentLocale)
 
   .timeline__link {
     width: fit-content;
+    min-height: 2rem;
     padding: 0.2rem 1rem;
     border-radius: var(--border-radius);
     background-color: var(--white);
@@ -136,7 +179,7 @@ const t = useTranslations(currentLocale)
   }
 
   .timeline__link svg {
-    color: var(--grey);
+    color: currentColor;
     width: 1.1rem;
     height: 1.1rem;
   }

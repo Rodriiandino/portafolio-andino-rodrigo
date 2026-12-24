@@ -20,6 +20,7 @@ export default function ProjectsGalleryCard({
   icons,
   highlight,
   archived,
+  hidden,
   currentLocale = 'es'
 }) {
   const t = useTranslations(currentLocale)
@@ -29,6 +30,7 @@ export default function ProjectsGalleryCard({
       <article
         class={`projects__gallery-item ${highlight ? 'highlight' : ''}${vertical ? ' vertical' : ''}`}
         data-reveal='up'
+        hidden={hidden}
       >
         <img
           src={image}
@@ -46,7 +48,7 @@ export default function ProjectsGalleryCard({
         )}
         <div class='gallery__item-info'>
           <h3 class='item__title'>
-            <a href={title_url} title={title}>
+            <a href={title_url}>
               {title}
               <svg
                 aria-hidden='true'

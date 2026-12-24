@@ -1,10 +1,23 @@
 ---
 import { useTranslations } from '../i18n/utils'
 import { IconTech } from './icons/icons'
+import { skillsData } from '../data/skills.js'
 
 const { currentLocale = 'es' } = Astro
 
 const t = useTranslations(currentLocale)
+
+// The whole list is in the HTML, so it can be read without running JS;
+// skills-list.js only shows and hides
+const INITIAL = 'aiAgents'
+const categories = [
+  { id: 'all', label: t('skills.all') },
+  { id: 'aiAgents', label: t('skills.ai') },
+  { id: 'frontEnd', label: t('skills.frontend') },
+  { id: 'backEnd', label: t('skills.backend') },
+  { id: 'databases', label: t('skills.database') },
+  { id: 'else', label: t('skills.other') }
+]
 ---
 
 <section class='skills' id='skills'>
@@ -17,43 +30,34 @@ const t = useTranslations(currentLocale)
     data-reveal='up'
     aria-label={t('skills.filterLabel')}
   >
-    <button type='button' class='skills__btn' id='all' aria-pressed='false'>
-      {t('skills.all')}
-    </button>
-    <button
-      type='button'
-      class='skills__btn active'
-      id='aiAgents'
-      aria-pressed='true'
-    >
-      {t('skills.ai')}
-    </button>
-    <button
-      type='button'
-      class='skills__btn'
-      id='frontEnd'
-      aria-pressed='false'
-    >
-      {t('skills.frontend')}
-    </button>
-    <button type='button' class='skills__btn' id='backEnd' aria-pressed='false'>
-      {t('skills.backend')}
-    </button>
-    <button
-      type='button'
-      class='skills__btn'
-      id='databases'
-      aria-pressed='false'
-    >
-      {t('skills.database')}
-    </button>
-    <button type='button' class='skills__btn' id='else' aria-pressed='false'>
-      {t('skills.other')}
-    </button>
+    {categories.map(({ id, label }) => (
+      <button
+        type='button'
+        class='skills__btn'
+        data-category={id}
+        aria-pressed={String(id === INITIAL)}
+      >
+        {label}
+      </button>
+    ))}
   </div>
-  <article class='skills_container'>
-    <ul class='skills__list'></ul>
-  </article>
+  <div class='skills_container'>
+    <ul class='skills__list'>
+      {Object.entries(skillsData).map(([category, skills]) =>
+        skills.map(({ name, icon }) => (
+          <li
+            class='icon__svg'
+            data-category={category}
+            data-reveal='up'
+            hidden={category !== INITIAL}
+          >
+            <Fragment set:html={icon} />
+            {name}
+          </li>
+        ))
+      )}
+    </ul>
+  </div>
 </section>
 
 <script>
@@ -69,47 +73,51 @@ const t = useTranslations(currentLocale)
     gap: 2rem;
   }
 
+  /* Same shape as the technology chips of the projects gallery */
   .btn__container {
     width: 100%;
     display: flex;
-    justify-content: space-around;
-    align-items: center;
     flex-wrap: wrap;
-    gap: 1rem;
-    border-bottom: 1px solid var(--sky-blue);
-    box-shadow: var(--shadow-elevation-medium);
-    padding-bottom: 0.5rem;
+    justify-content: center;
+    gap: 0.6rem;
   }
 
   .skills__btn {
-    padding: 0.5rem 1rem 0 1rem;
-    border-radius: 5px;
+    min-height: 2.75rem;
+    padding: 0.3rem 1.1rem;
+    border: 1.5px solid color-mix(in srgb, var(--light-blue) 45%, transparent);
+    border-radius: 999px;
+    background: none;
     color: var(--white);
-    font-size: var(--step-0);
-    font-weight: 500;
-    background-color: transparent;
-    border: none;
+    font-size: var(--step--1);
+    font-weight: 600;
     cursor: pointer;
-    text-align: center;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      color 0.2s ease;
   }
 
   .skills__btn:hover {
-    color: var(--light-blue);
-    transition: all 0.3s ease-in-out;
+    border-color: var(--light-blue);
   }
 
-  .active {
-    scale: 1.1;
-    color: var(--light-blue);
+  .skills__btn[aria-pressed='true'] {
+    background-color: var(--light-blue);
+    border-color: var(--light-blue);
+    color: var(--dark-background);
   }
 
-  .active::after {
-    content: '';
-    display: block;
-    width: 100%;
-    height: 2px;
-    background-color: var(--sky-blue);
-    box-shadow: var(--shadow-elevation-high);
+  @media (max-width: 768px) {
+    .btn__container {
+      justify-content: flex-start;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .skills__btn[aria-pressed='true'] {
+      outline: 3px solid Highlight;
+    }
   }
 
   .skills_container {
@@ -135,7 +143,6 @@ const t = useTranslations(currentLocale)
   }
 
   .icon__svg {
-    cursor: pointer;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -151,11 +158,6 @@ const t = useTranslations(currentLocale)
   .icon__svg:hover {
     filter: drop-shadow(0 1px 1px var(--sky-blue));
     scale: 1.1;
-  }
-
-  .icon__svg:active {
-    color: var(--sky-blue);
-    scale: 0.9;
   }
 
   @media screen and (max-width: 480px) {

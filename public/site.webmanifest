@@ -1,7 +1,7 @@
 {
-  "name": "Rodrigo Andino | Desarrollador Full Stack",
+  "name": "Rodrigo Andino | Tech Lead",
   "short_name": "RA Portfolio",
-  "description": "Portfolio de Rodrigo Andino, Desarrollador Full Stack especializado en React, TypeScript, Next.js y Spring Boot. Explora mis proyectos y experiencia en desarrollo web.",
+  "description": "Portafolio de Rodrigo Andino, Licenciado en Informática y Tech Lead Full Stack: proyectos, experiencia y contacto.",
   "start_url": "/",
   "id": "/",
   "icons": [
@@ -30,22 +30,11 @@
   "orientation": "any",
   "lang": "es-AR",
   "dir": "ltr",
-  "categories": ["portfolio", "development", "technology", "professional"],
-  "screenshots": [
-    {
-      "src": "/og-image.jpg",
-      "sizes": "1920x1080",
-      "type": "image/jpeg",
-      "form_factor": "wide",
-      "label": "Pantalla de inicio del Portfolio"
-    },
-    {
-      "src": "/og-image.jpg",
-      "sizes": "1080x1920",
-      "type": "image/jpeg",
-      "form_factor": "narrow",
-      "label": "Vista móvil del Portfolio"
-    }
+  "categories": [
+    "portfolio",
+    "development",
+    "technology",
+    "professional"
   ],
   "shortcuts": [
     {
@@ -56,10 +45,14 @@
     {
       "name": "Contacto",
       "url": "/#contact",
-      "description": "Contactar conmigo"
+      "description": "Escribirme"
     }
   ],
   "prefer_related_applications": false,
   "scope": "/",
-  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"]
+  "display_override": [
+    "window-controls-overlay",
+    "standalone",
+    "minimal-ui"
+  ]
 }

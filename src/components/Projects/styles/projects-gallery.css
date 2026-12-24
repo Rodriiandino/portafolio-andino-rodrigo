@@ -118,7 +118,7 @@
   padding: 0 0.35rem;
   border-radius: 999px;
   background-color: color-mix(in srgb, var(--light-blue) 20%, transparent);
-  font-size: 0.75em;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
@@ -184,4 +184,15 @@
 .projects__btn:hover {
   background-color: var(--light-blue);
   box-shadow: var(--shadow-elevation-medium);
+}
+
+/* High contrast mode drops the backgrounds that show the state */
+@media (forced-colors: active) {
+  .projects__switch-thumb {
+    background-color: CanvasText;
+  }
+
+  .projects__chip[aria-pressed='true'] {
+    outline: 3px solid Highlight;
+  }
 }

@@ -27,11 +27,7 @@ const t = useTranslations(currentLocale)
         aria-label={t('aria.contactLinks')}
         data-reveal='up'
       >
-        <a
-          class='contact__link'
-          href='mailto:andinorodrigo.job@gmail.com'
-          rel='noopener noreferrer'
-        >
+        <a class='contact__link' href='mailto:andinorodrigo.job@gmail.com'>
           <IconGmail /> andinorodrigo.job@gmail.com
         </a>
 
@@ -51,7 +47,7 @@ const t = useTranslations(currentLocale)
         src={contactImg}
         alt={t('contact.imgAlt')}
         width={500}
-        quality={85}
+        quality={75}
       />
     </div>
   </article>
@@ -90,6 +86,8 @@ const t = useTranslations(currentLocale)
     height: 100%;
     max-height: 450px;
     object-fit: cover;
+    /* The original is a mirrored selfie: this makes the logo readable */
+    transform: scaleX(-1);
     border: 3px solid var(--sky-blue);
     border-radius: var(--border-radius);
     box-shadow: var(--shadow-elevation-medium);
@@ -98,58 +96,62 @@ const t = useTranslations(currentLocale)
   .info__text {
     font-size: var(--step-0);
     text-wrap: balance;
-    line-height: 1.5rem;
+    line-height: 1.5;
     color: var(--white);
   }
 
   .info__contact {
     display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
+    flex-wrap: wrap;
+    gap: 1rem;
   }
 
-  .contact__link {
+  /* Writing is the main action of the section: filled. The CV is outlined */
+  .contact__link,
+  .contact__link-btn {
+    min-height: 3rem;
+    padding: 0.6rem 1.25rem;
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 0.625rem;
-    font-size: var(--step-0);
-    color: var(--white);
-    text-decoration: none;
-  }
-
-  .contact__link:hover {
-    text-decoration: underline;
-    transition: all 0.3s ease-in-out;
-  }
-
-  .contact__link-btn {
-    max-width: 20rem;
-    width: 100%;
-    padding: 0.75rem 1.25rem;
+    border: 2px solid var(--white);
     border-radius: var(--border-radius);
-    background-color: var(--white);
-    border: none;
-    cursor: pointer;
-    color: var(--black);
     font-size: var(--step--1);
     font-weight: 700;
     text-decoration: none;
     text-align: center;
-    transition: all 0.3s ease-in-out;
+    transition:
+      background-color 0.3s ease-in-out,
+      border-color 0.3s ease-in-out;
+  }
+
+  .contact__link {
+    background-color: var(--white);
+    color: var(--black);
+  }
+
+  .contact__link-btn {
+    color: var(--white);
+  }
+
+  .contact__link:hover {
+    background-color: var(--light-blue);
+    border-color: var(--light-blue);
+    text-decoration: underline;
   }
 
   .contact__link-btn:hover {
-    background-color: var(--light-blue);
+    border-color: var(--light-blue);
+    color: var(--light-blue);
     text-decoration: underline;
-    text-decoration-color: var(--black);
-    box-shadow: var(--shadow-elevation-medium);
   }
 
   @media (max-width: 744px) {
     .contact__container {
       padding: 2rem 0;
       gap: 1.5rem;
-      flex-direction: column-reverse;
+      flex-direction: column;
     }
 
     .contact__container-info {
@@ -169,16 +171,10 @@ const t = useTranslations(currentLocale)
     }
   }
 
-  @media (max-width: 400px) {
-    .info__contact a {
-      text-wrap: balance;
-      word-break: break-all;
-      gap: 0.25rem;
-    }
-
-    .contact__link {
-      padding: 0.5rem 1rem;
-      font-size: var(--step--1);
+  @media (max-width: 480px) {
+    .contact__link,
+    .contact__link-btn {
+      width: 100%;
     }
   }
 </style>

@@ -10,6 +10,7 @@ import {
   SOCIAL,
   absoluteUrl,
   getCurrentJob,
+  getDegrees,
   getExperience,
   getProjects,
   getSkillGroups,
@@ -17,8 +18,7 @@ import {
   homePath,
   projectMarkdownPath,
   projectPath,
-  t,
-  truncate
+  t
 } from './site.js'
 
 // Template labels only; the content itself comes from the data files
@@ -46,7 +46,8 @@ const LABELS = {
     code: 'Código',
     page: 'Página',
     at: 'en',
-    noDeploy: 'sin deploy público'
+    noDeploy: 'sin deploy público',
+    practice: 'práctica'
   },
   en: {
     language: 'English',
@@ -71,7 +72,8 @@ const LABELS = {
     code: 'Source code',
     page: 'Page',
     at: 'at',
-    noDeploy: 'no public deploy'
+    noDeploy: 'no public deploy',
+    practice: 'practice'
   }
 }
 
@@ -97,6 +99,24 @@ function timelineSection(level, title, items) {
   ]
 }
 
+/** "2025", or "2023, practice" for the archived ones. */
+const projectTag = (locale, project) =>
+  project.archived
+    ? `${project.date}, ${LABELS[locale].practice}`
+    : project.date
+
+/**
+ * Who he is, in the third person and with every fact in the sentence: an
+ * assistant quotes sentences that make sense on their own.
+ */
+function personSummary(locale) {
+  const job = getCurrentJob(locale)
+  const degree = getDegrees(locale)[0]
+  return locale === 'es'
+    ? `${PERSON_NAME} (Rodrigo Andino) es ${job.title} en ${job.complementary} (${job.date}). Es de Argentina. Título: ${degree.title}, ${degree.complementary}.`
+    : `${PERSON_NAME} (Rodrigo Andino) is a ${job.title} at ${job.complementary} (${job.date}). He is from Argentina. Degree: ${degree.title}, ${degree.complementary}.`
+}
+
 /** Full profile (home page) as Markdown. */
 export function homeMarkdown(locale, { level = 1 } = {}) {
   const L = LABELS[locale]
@@ -107,7 +127,9 @@ export function homeMarkdown(locale, { level = 1 } = {}) {
   return [
     heading(level, `${PERSON_NAME} | ${t(locale, 'bento.subtitle')}`),
     '',
-    `> ${clean(t(locale, 'bento.description'))}`,
+    `> ${personSummary(locale)}`,
+    '',
+    clean(t(locale, 'bento.description')),
     '',
     `- ${L.currentRole}: ${job.title} ${L.at} ${job.complementary} (${job.date})`,
     `- ${L.location}: Argentina`,
@@ -137,7 +159,7 @@ export function homeMarkdown(locale, { level = 1 } = {}) {
     '',
     ...getProjects(locale).map(
       (project, index) =>
-        `- ${link(project.title, absoluteUrl(projectPath(locale, index)))} (${project.date}): ${truncate(project.description, 200)} ${project.technologies.join(', ')}. Markdown: ${absoluteUrl(projectMarkdownPath(locale, index))}`
+        `- ${link(project.title, absoluteUrl(projectPath(locale, index)))} (${projectTag(locale, project)}): ${clean(project.description)} ${project.technologies.join(', ')}. Markdown: ${absoluteUrl(projectMarkdownPath(locale, index))}`
     ),
     ''
   ].join('\n')
@@ -174,14 +196,13 @@ export function projectMarkdown(locale, index, { level = 1 } = {}) {
 
 /** /llms.txt following https://llmstxt.org (English, with es links). */
 export function llmsTxt() {
-  const job = getCurrentJob('en')
   const projectsEn = getProjects('en')
   const projectsEs = getProjects('es')
 
   return [
     `# ${PERSON_NAME}`,
     '',
-    `> ${PERSON_NAME} (Rodrigo Andino) is a software professional from Argentina (${t('en', 'bento.subtitle')}), currently ${job.title} at ${job.complementary} (${job.date}). In his own words: "${clean(t('en', 'bento.description'))}"`,
+    `> ${personSummary('en')} In his own words: "${clean(t('en', 'bento.description'))}"`,
     '',
     `This is his personal portfolio, bilingual: Spanish at ${SITE_URL}/ (default) and English at ${SITE_URL}/en/. Every page has a Markdown version (same URL ending in .md).`,
     '',
@@ -197,7 +218,7 @@ export function llmsTxt() {
     '',
     ...projectsEn.map(
       (project, index) =>
-        `- ${link(project.title, absoluteUrl(projectPath('en', index)))}: ${truncate(project.description, 160)} Built with ${project.technologies.join(', ')}. Spanish: ${link(projectsEs[index].title, absoluteUrl(projectPath('es', index)))}`
+        `- ${link(project.title, absoluteUrl(projectPath('en', index)))} (${projectTag('en', project)}): ${clean(project.description)} Built with ${project.technologies.join(', ')}. Spanish: ${link(projectsEs[index].title, absoluteUrl(projectPath('es', index)))}`
     ),
     '',
     '## Contact and profiles',

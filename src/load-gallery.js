@@ -55,6 +55,19 @@ function initGallery() {
     })
   })
 
+  // PhotoSwipe leaves the dialog without a name and describes its parts in
+  // English
+  lightbox.on('afterInit', () => {
+    const { element } = lightbox.pswp
+    element.setAttribute('aria-label', t('gallery.label'))
+    for (const role of ['carousel', 'slide'])
+      element
+        .querySelectorAll(`[aria-roledescription="${role}"]`)
+        .forEach(part =>
+          part.setAttribute('aria-roledescription', t(`gallery.${role}`))
+        )
+  })
+
   lightbox.init()
 }
 

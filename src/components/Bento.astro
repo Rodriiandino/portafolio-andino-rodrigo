@@ -9,6 +9,21 @@ import {
   IconArgentina
 } from './icons/icons'
 import bentoImg from '/src/assets/main/bento-img.webp'
+import { skillsData } from '../data/skills.js'
+
+const STACK = [
+  'TypeScript',
+  'React',
+  'Next.js',
+  'Java',
+  'Spring Boot',
+  'Convex'
+]
+// Rendered here and not in the browser: crawlers and assistants read the
+// served HTML, and the icons stay out of the client JS
+const stack = Object.values(skillsData)
+  .flat()
+  .filter(skill => STACK.includes(skill.name))
 
 const { currentLocale = 'es' } = Astro
 
@@ -69,7 +84,7 @@ const t = useTranslations(currentLocale)
       src={bentoImg}
       alt={t('bento.portraitAlt')}
       width={500}
-      quality={85}
+      quality={75}
       loading='eager'
       fetchpriority='high'
     />
@@ -131,8 +146,15 @@ const t = useTranslations(currentLocale)
     </div>
   </article>
   <article class='bento__6 bento-item'>
-    <ul class='bento__6-list'></ul>
-    <strong>{t('bento.myStack')}</strong>
+    <ul class='bento__6-list' aria-labelledby='stack-title'>
+      {stack.map(({ name, icon }) => (
+        <li class='icon__svg bento__6-item'>
+          <Fragment set:html={icon} />
+          <span class='sr-only'>{name}</span>
+        </li>
+      ))}
+    </ul>
+    <strong id='stack-title'>{t('bento.myStack')}</strong>
   </article>
   <article class='bento__7 bento-item'>
     <blockquote>
@@ -160,22 +182,26 @@ const t = useTranslations(currentLocale)
     </svg>
   </article>
   <article class='bento__8 bento-item'>
-    <time id='hour'>hour</time>
-    <time id='day'>day</time>
-    <time id='date'>date</time>
+    <time id='hour'></time>
+    <time id='day'></time>
+    <time id='date'></time>
   </article>
   <article class='bento__9 bento-item'>
     <img
       class='bento__9-img-dark bento__9-img'
       src='/img/star-wars-dark.webp'
       alt=''
-      loading='eager'
+      width='728'
+      height='410'
+      loading='lazy'
     />
     <img
       class='bento__9-img-light bento__9-img'
       src='/img/star-wars-light.webp'
       alt=''
-      loading='eager'
+      width='728'
+      height='455'
+      loading='lazy'
     />
   </article>
 </section>
@@ -297,25 +323,24 @@ const t = useTranslations(currentLocale)
     animation-name: bento__9;
   }
 
+  /* These two hold the largest text and the photo, which is the LCP: they
+     slide in without fading and from closer, so they can be read from the
+     first frame. The other seven keep the long entrance */
+  .bento__1,
+  .bento__2 {
+    animation-duration: 0.7s;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
   @keyframes bento__1 {
-    0% {
-      transform: translateY(-500px) translateX(500px);
-      opacity: 0;
-    }
-    100% {
-      transform: translateY(0px) translateX(0px);
-      opacity: 1;
+    from {
+      transform: translateY(-60px) translateX(60px);
     }
   }
 
   @keyframes bento__2 {
-    0% {
-      transform: translateY(500px) translateX(-500px);
-      opacity: 0;
-    }
-    100% {
-      transform: translateY(0px) translateX(0px);
-      opacity: 1;
+    from {
+      transform: translateY(60px) translateX(-60px);
     }
   }
 
@@ -407,6 +432,7 @@ const t = useTranslations(currentLocale)
     font-weight: 700;
     color: var(--white);
     line-height: 1.1;
+    text-transform: uppercase;
   }
 
   .bento__1-header span {
@@ -511,7 +537,9 @@ const t = useTranslations(currentLocale)
       #97ffef,
       #48d4aa
     );
-    animation: spin 3s linear infinite;
+    /* Stops by itself before 5 s: endless motion needs a pause control
+       (WCAG 2.2.2) */
+    animation: spin 2.4s linear 2;
     border-radius: var(--border-radius);
   }
 
@@ -580,6 +608,10 @@ const t = useTranslations(currentLocale)
     gap: 0.5rem;
   }
 
+  .bento__6-item {
+    width: 58px;
+  }
+
   .bento__6 strong {
     font-size: var(--step-1);
     font-weight: 700;
@@ -639,10 +671,6 @@ const t = useTranslations(currentLocale)
     object-fit: cover;
     border-radius: 25px;
     aspect-ratio: 16/9;
-  }
-
-  .hidden {
-    display: none;
   }
 
   @media screen and (max-width: 1024px) {
@@ -825,62 +853,12 @@ const t = useTranslations(currentLocale)
     }
   }
 
+  /* The grid of the 550 px block still applies: photo and CV share a row, so
+     the CV shows up without scrolling */
   @media screen and (max-width: 400px) {
     .bento {
-      grid-template-columns: 1fr;
-      grid-template-rows: repeat(9, minmax(min-content, max-content));
-    }
-
-    .bento__1 {
-      grid-area: 1 / 1 / 2 / 2;
-    }
-    .bento__2 {
-      grid-area: 2 / 1 / 3 / 2;
-    }
-    .bento__3 {
-      grid-area: 3 / 1 / 4 / 2;
-      padding: 1rem;
-    }
-    .bento__4 {
-      grid-area: 4 / 1 / 5 / 2;
-    }
-    .bento__5 {
-      grid-area: 5 / 1 / 6 / 2;
-    }
-    .bento__6 {
-      grid-area: 6 / 1 / 7 / 2;
-    }
-    .bento__7 {
-      grid-area: 7 / 1 / 8 / 2;
-    }
-    .bento__8 {
-      grid-area: 8 / 1 / 9 / 2;
-    }
-    .bento__9 {
-      grid-area: 9 / 1 / 10 / 2;
-    }
-
-    .bento__3-icon {
-      width: 1.5rem;
-      height: 1.5rem;
-      top: 0rem;
-      right: 0rem;
-    }
-
-    .bento__3 strong {
-      font-size: var(--step-5);
-    }
-
-    .bento__3 span {
-      font-size: var(--step-1);
-    }
-
-    .bento__8 time:first-child {
-      font-size: var(--step-2);
-    }
-
-    .bento__8 time {
-      font-size: var(--step-0);
+      grid-column-gap: 12px;
+      grid-row-gap: 12px;
     }
   }
 
