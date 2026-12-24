@@ -20,6 +20,7 @@ npm run check          # content + lint + build + site. La verificación complet
 npm run check:browser  # check:ui (medidas) + check:reveal (animaciones) en Chrome; levanta el build solo
 npm run with:preview -- "npm run capture -- --lang=es"  # capturas en .captures/
 npm run images -- <dir> a.png b.jpg   # capturas de un proyecto -> WebP en su lugar
+npm run og             # redibuja las imágenes para compartir (og-image*.jpg) con el perfil actual
 npm run lint           # ESLint 10 (flat config: eslint.config.js) con reglas de Astro
 npm run format         # prettier (comillas simples, sin punto y coma, sin trailing commas)
 ```
@@ -58,6 +59,7 @@ src/
     index.astro, en/index.astro           -> ambos renderizan components/page/Page.astro
     projects/[title].astro                -> detalle es (getStaticPaths sobre projects_es.json)
     en/projects/[title].astro             -> detalle en (getStaticPaths sobre projects_en.json)
+    404.astro                             -> error, bilingüe y con noindex
     llms.txt.ts, llms-full.txt.ts         -> /llms.txt y /llms-full.txt (GEO, generados de los JSON)
     index.md.ts, en/index.md.ts           -> /index.md y /en/index.md (perfil completo en Markdown)
     projects/[title].md.ts (+ en/)        -> /projects/<slug>.md por proyecto e idioma
@@ -84,6 +86,7 @@ scripts/check-site.mjs                    -> validador del HTML compilado
 scripts/check-ui.mjs, check-reveal.mjs    -> medidas de interfaz y animaciones en Chrome headless
 scripts/capture.mjs                       -> capturas por sección, tema, idioma y tamaño
 scripts/with-preview.mjs                  -> sirve el build, corre comandos contra él y lo cierra
+scripts/og-image.mjs                      -> imágenes 1200x630 para compartir, una por idioma
 scripts/add-images.mjs                    -> capturas a WebP, nombradas y ubicadas
 scripts/lib/chrome.mjs                    -> control de Chrome por CDP, sin dependencias
 .claude/                                  -> skills, agentes, comando /auditar-web y hooks
@@ -101,7 +104,7 @@ scripts/lib/chrome.mjs                    -> control de Chrome por CDP, sin depe
   - En el JSON, `src` siempre es `/projects/<dir>/<archivo>.webp`.
 - Formato `.webp`. `Projects.astro` calcula en build el srcset, el width/height y la clase `vertical` (alto/ancho > 1.5) de cada portada; a la isla solo le pasa los campos que usa.
 - El proyecto destacado está hardcodeado por título en `ProjectsGallery.jsx` (`highlightedProjects`). Si lo renombrás, actualizalo ahí.
-- `archived: true` (opcional, igual en es y en) oculta un proyecto viejo o de práctica: solo aparece al activar "Ver prácticas" en la galería, con la etiqueta "Práctica". Su página de detalle sigue existiendo. Hoy: Inmobiliaria, Pokedex, Conversor y Encriptador.
+- `archived: true` (opcional, igual en es y en) oculta un proyecto viejo o de práctica: solo aparece al activar "Incluir prácticas" en la galería, con la etiqueta "Práctica". Su página de detalle sigue existiendo. Hoy: Inmobiliaria, Pokedex, Conversor y Encriptador.
 - Nombres de tecnologías: el filtro agrupa por string exacto, así que reutilizá los existentes (`Tailwind CSS`, `Next.js`…).
 
 **Experiencia** (`src/data/experience_{es,en}.json`): `[ {education[], workExperience[]}, {professionalCourses[]} ]`, ítems `{date, title, complementary, description, link}`. Mismo largo y orden en es y en.
@@ -111,7 +114,7 @@ scripts/lib/chrome.mjs                    -> control de Chrome por CDP, sin depe
 **Perfil y SEO**: el cargo y los años de experiencia se repiten en varios lugares. Cuando cambia el perfil, revisarlos todos juntos: `ui.js` (`bento.*`, `experience.description`, `contact.*`), `components/page/Page.astro` (title/description por idioma), `components/SEO.astro` (keywords, og:site_name, alt de imagen), `README.md`.
 
 **SEO/GEO generado** (`src/lib/site.js` + `src/lib/markdown.js`): no hay texto duplicado a mano; todo sale de los JSON y de `ui.js` en build.
-- JSON-LD: en la home, `ProfilePage` + `Person` (`@id` `/#person`) + `WebSite`; en cada proyecto, `WebPage` + `SoftwareSourceCode` (si tiene `github`) o `CreativeWork` + `BreadcrumbList`, con `author` apuntando a `/#person`. `jobTitle`/`description` = `bento.subtitle`/`bento.description`; `worksFor` = **primer ítem** de `workExperience` (mantener el trabajo actual primero); `alumniOf` = instituciones de `education`; `knowsAbout` = `skills.js` + tecnologías de los proyectos. Redes, email y link del CV viven en `SOCIAL`/`EMAIL`/`CV_URL` de `site.js` (si cambian en Bento/Contact/Footer, cambiarlos ahí también).
+- JSON-LD: en la home, `ProfilePage` + `Person` (`@id` `/#person`) + `WebSite`; en cada proyecto, `WebPage` + `SoftwareSourceCode` (si tiene `github`) o `CreativeWork` + `BreadcrumbList`, con `author` apuntando a `/#person`. `jobTitle` y `worksFor` salen del **primer ítem** de `workExperience` (mantener el trabajo actual primero); `description` = `bento.description`; `alumniOf` = instituciones de `education`; `knowsAbout` = `skills.js` + tecnologías de los proyectos. Redes, email y link del CV viven en `SOCIAL`/`EMAIL`/`CV_URL` de `site.js` (si cambian en Bento/Contact/Footer, cambiarlos ahí también).
 - hreflang (head y sitemap): es/en/x-default; los proyectos se emparejan **por índice** entre `projects_es` y `projects_en`, por eso el orden tiene que coincidir. Canonical absoluto con barra final (igual que el sitemap).
 - Endpoints estáticos: `/llms.txt`, `/llms-full.txt`, `/index.md`, `/en/index.md`, `/projects/<slug>.md`, `/en/projects/<slug>.md`. Cada página HTML enlaza su `.md` con `<link rel="alternate" type="text/markdown">`. Están excluidos del sitemap (`filter` en `astro.config.mjs`).
 - `public/robots.txt`: permite todo, con grupos explícitos para bots de búsqueda/IA y `Content-Signal: search=yes, ai-input=yes, ai-train=yes`.
@@ -133,10 +136,12 @@ Claude Code las carga solo. Si usás otro agente (Codex, Gemini), abrí la que c
 ## Trampas
 
 - **Animaciones ligadas al scroll: longhands, nunca el shorthand.** Vite 8 minifica con lightningcss, que fusiona `animation` + `animation-timeline: scroll()` en `animation: … scroll()`, un valor inválido que el navegador descarta: en dev anda y en producción el header no se esconde ni aparece el nav de abajo. Header y Nav usan `animation-name`/`-timing-function`/`-fill-mode`/`-timeline` por separado.
-- **Entradas por scroll = `data-reveal='up|down|left|right|fade|zoom'`.** El CSS (`Layout.astro`) oculta solo con `html.js` y sin movimiento reducido; `dom/reveal.js` pone `data-revealed` con un IntersectionObserver, escalona por tanda (70 ms, tope 3 pasos, sin escalonado en mobile) y toma solo los nodos nuevos (galería, lista de tecnologías). Estado en atributos, no en clases (Preact las pisa). No marcar el bento (LCP) ni anidar `data-reveal`. Detalle en la skill `diseno-portafolio`.
+- **Entradas por scroll = `data-reveal='up|down|left|right|fade|zoom'`.** El CSS (`Layout.astro`) oculta solo con `html.js` y sin movimiento reducido; `dom/reveal.js` pone `data-revealed` con un IntersectionObserver, escalona por tanda (70 ms, tope 3 pasos, sin escalonado en mobile) y toma solo los nodos que se agreguen después. Estado en atributos, no en clases (Preact las pisa). No marcar el bento (LCP) ni anidar `data-reveal`. Detalle en la skill `diseno-portafolio`.
 - **`<html>` se reescribe en cada navegación.** ClientRouter copia los atributos del documento entrante: el script inline del `<head>` repone `js`, `dark` y `data-theme` en `astro:before-swap`. Toda marca nueva en `<html>` va ahí.
 - **Las redirecciones van en `vercel.json` con `(/?)` al final.** Los `redirects` de `astro.config.mjs` generan solo la versión sin barra, y la URL indexada la lleva.
 - **`<html>` y `<main>` esconden el desborde horizontal**: lo que se sale del ancho queda cortado sin barra de scroll. Lo mide `check:ui`.
+- **Los proyectos y las tecnologías están siempre todos en el HTML**; la galería y los filtros solo ponen `hidden`. No volver a renderizar "solo los visibles": los buscadores y los asistentes dejan de verlos.
+- **`CONTENT_UPDATED`** (`src/lib/site.js`) es la fecha del último cambio de contenido (sitemap y JSON-LD). Se edita a mano al cambiar un texto, un trabajo o un proyecto.
 - **`compressHTML: true`** en `astro.config.mjs` es a propósito: el default de Astro 7 (`'jsx'`) borra los espacios entre elementos en línea (ícono + texto, links) y cambia el texto renderizado.
 - **La galería puede romperse sin dar error.** Tras actualizar Astro, Preact o `@astrojs/preact`, verificá en el navegador que en `#projects` el botón "Ver Todos" muestre más proyectos y que el filtro por tecnología funcione (`check:reveal` lo prueba). Si `<astro-island>` sigue con el atributo `ssr`, no hidrató.
 - **El panel del navegador oculto no pinta frames** (≈3 fps, sin `requestAnimationFrame`): lo animado puede verse vacío ahí sin que haya bug. Confirmá con `npm run check:reveal`.

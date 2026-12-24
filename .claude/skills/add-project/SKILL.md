@@ -48,16 +48,20 @@ Pedí lo que falte, sin inventar. Lo mínimo: nombre, qué problema resuelve, pa
 
 Reglas:
 - Insertá en **el mismo índice** en ambos archivos. Lo más nuevo o relevante va primero. La galería muestra primero los destacados y después el resto en el orden del array; arranca mostrando 6, así que el índice 0-5 es lo que se ve sin hacer clic en "Ver todos".
+- `features` dice qué es en pocas palabras y arma el `<title>` para Google (`Nombre: features | Rodrigo Andino`, 65 caracteres como máximo). Dos proyectos con el mismo nombre necesitan `features` distintos.
+- La primera oración de `description` es la que se ve en Google: que se entienda sola y no pase de ~155 caracteres.
+- `github` solo si el repo es público: un repo privado le da 404 a quien toca "Código". Probá el link sin sesión.
+- Al sumar o cambiar un proyecto, poné el día en `CONTENT_UPDATED` (`src/lib/site.js`).
 - `title` define la URL (`/projects/<slug>` y `/en/projects/<slug>`). Al **editar** un proyecto existente, no cambies el título salvo pedido explícito: rompe links y SEO. Si el usuario lo pide igual, sumá las redirecciones de `seo-ia-portafolio` ("Cambiar una URL").
 - `technologies` usa los mismos nombres que ya existen en otros proyectos (`Next.js`, no `NextJS`): el filtro de la galería agrupa por string exacto. Revisá los existentes con `node -e 'console.log([...new Set(require("./src/data/projects_es.json").flatMap(p=>p.technologies))].sort())'`.
-- `status` en el idioma de cada archivo: `Completo` ↔ `Complete`, `En Progreso` ↔ `In Progress` (son los únicos valores). `deploy.page`: `Vercel`, `Netlify`, `No Deploy` ↔ `Not Deployed`, `Aplicación de Escritorio` ↔ `Desktop Application`.
+- `status` en el idioma de cada archivo: `Completo` ↔ `Complete`, `En Progreso` ↔ `In Progress` (son los únicos valores). `deploy.page`: `Vercel`, `Netlify`, `GitHub Pages`, `No Deploy` ↔ `Not Deployed`, `Aplicación de Escritorio` ↔ `Desktop Application`.
 - `github` y `deploy.demo` vacíos van como `""`, idénticos en es y en.
 - `src` de las imágenes idénticos en es y en; los `alt` sí se traducen.
 - `what_i_learned`: 4 a 10 ítems, en tono de logro técnico (qué y con qué), igual que los existentes. Proyectos de clientes reales: sin datos sensibles.
 
 ## 4. Archivar un proyecto viejo o de práctica (opcional)
 
-Agregá `"archived": true` en el mismo índice de es y en. Queda oculto por defecto y solo se ve con el interruptor "Ver prácticas", con la etiqueta "Práctica". Es preferible a borrarlo, porque no rompe su URL.
+Agregá `"archived": true` en el mismo índice de es y en. Queda oculto por defecto y solo se ve con el interruptor "Incluir prácticas", con la etiqueta "Práctica". Es preferible a borrarlo, porque no rompe su URL.
 
 ## 5. Destacar un proyecto (opcional)
 

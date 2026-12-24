@@ -31,9 +31,10 @@ El perfil está repartido en varios archivos y cada texto existe en dos idiomas.
    (adaptá la búsqueda al dato que cambia: cargo anterior, empresa, cantidad de años, URL vieja).
 2. **Editá es y en juntos.** Para cada texto en español, escribí la versión en inglés en el mismo cambio, con el mismo significado. No una traducción literal: inglés profesional y natural.
 3. **Experiencia**: ítems `{date, title, complementary, description, link}`. `complementary` = empresa o institución. Lo más reciente primero. Fechas como en los ítems existentes: `"02/2026 - Actualidad"` ↔ `"02/2026 - Present"` (o solo año: `"2021 - 2025"`). Al cambiar de rol en la misma empresa, cerrá el ítem anterior (`"05/2025 - 02/2026"`) y agregá uno nuevo arriba, como ya se hizo con NotChatbot. Mismo largo y orden en es y en.
-4. **SEO coherente**: si cambia el cargo o los años, actualizá también `Page.astro` (title de ~60 caracteres como máximo, description de ~155) y las keywords de `SEO.astro`. El title sigue el patrón `Rodrigo Andino | <Cargo> | <3 tecnologías clave>`.
-5. **Tecnología nueva en Skills**: agregá `{ name, icon }` en la categoría correcta de `skills.js`, con un SVG 24x24 de trazo (`stroke="CurrentColor"`, `stroke-width="1.7"`, `class="responsive-svg"`), para que respete el tema. Si también aparece en el stack del bento, revisá `Bento.astro`.
-6. **Links repetidos** (CV, LinkedIn, GitHub, email): cambialos en todos los componentes que los usan; buscá con `grep -rn "<url vieja>" src`.
+4. **SEO coherente**: si cambia el cargo o los años, actualizá también `Page.astro` (title de ~60 caracteres como máximo, description de ~155) y las keywords de `SEO.astro`. El title sigue el patrón `Rodrigo Andino | <Cargo> | <especialidad>`.
+5. **Tecnología nueva en Skills**: agregá `{ name, icon }` en la categoría correcta de `skills.js`, con un SVG 24x24 de trazo (`stroke="CurrentColor"`, `stroke-width="1.7"`, `class="responsive-svg"`), para que respete el tema. Sin `id` ni `clipPath` (se repetirían en la página), con `aria-hidden="true"` y los trazos con 2 decimales. Si va en el stack del bento, sumala a `STACK` en `Bento.astro` y en `scripts/og-image.mjs`.
+6. **Fecha e imagen para compartir**: poné el día en `CONTENT_UPDATED` (`src/lib/site.js`) y, si cambió el nombre, el cargo o la foto, corré `npm run og` (en la VPS, con `t3-qa-pesado` y las variables de Chrome) y revisá `name` y `description` en `public/site.webmanifest`.
+7. **Links repetidos** (CV, LinkedIn, GitHub, email): cambialos en todos los componentes que los usan; buscá con `grep -rn "<url vieja>" src`.
 
 ## Tono
 

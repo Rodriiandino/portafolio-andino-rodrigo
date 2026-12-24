@@ -64,8 +64,7 @@ Reglas que se rompen en silencio:
 - **El estado vive en atributos, nunca en clases.** Preact maneja el `class` de
   las cards y borraría una clase agregada desde afuera en el próximo render.
 - **Contenido que se renderiza después de la carga entra solo**: un
-  `MutationObserver` observa los `[data-reveal]` nuevos (cards de "Ver todos",
-  filtros, la lista de tecnologías que arma `skills-list.js` con `innerHTML`).
+  `MutationObserver` observa los `[data-reveal]` que se agreguen después de cargar.
   No hace falta cablear nada.
 - **Los keyframes animan `translate`/`scale`, no `transform`, y solo tienen
   `from`.** Con `animation-fill-mode: backwards`, al terminar el elemento vuelve
@@ -74,6 +73,11 @@ Reglas que se rompen en silencio:
   elemento que en hover anima la **misma** propiedad individual: durante la
   entrada, la animación la pisa. Por eso los íconos de tecnologías
   (`.icon__svg`, que escalan en hover) usan `up` y no `zoom`.
+- **Lo filtrado no se desmonta: lleva `hidden`.** Los 16 proyectos y todas las
+  tecnologías están siempre en el HTML (los leen los buscadores y los asistentes);
+  los filtros solo muestran y esconden. Un `[data-reveal]` con `hidden` se revela
+  recién cuando aparece. `Layout.astro` tiene `[hidden] { display: none !important }`
+  porque un `display` propio le ganaría a la regla del navegador.
 - **El foco de teclado revela al instante** (`data-revealed='instant'`, sin
   animación). Esa regla tiene la misma especificidad que las de animación y va
   después: si la movés arriba, pierde y el foco anima de nuevo (ya pasó).
@@ -131,11 +135,21 @@ campos que usa; mantené ese recorte. Para hooks y renders, la skill
 
 ## 6. Lo que se rompe sin avisar
 
-- **Nada importante solo en `:hover`.** En una pantalla táctil no existe, y hay
+- **Las cards de proyectos muestran título y datos al pasar el mouse. Lo decidió
+  Rodrigo por estética: no lo cambies ni lo propongas.** Lo que sí se cuida: con el
+  foco de teclado también aparecen, en pantallas táctiles
+  (`(hover: none) and (pointer: coarse)`) y en el celular se ven siempre, y el texto
+  está siempre en el HTML.
+- **Fuera de eso, nada importante solo en `:hover`.** En una pantalla táctil no existe, y hay
   tablets de más de 768 px. Preguntá por el mouse con `@media (hover: hover)`, no
   por el ancho, y repetí el estado en `:focus-within`.
 - **`<html>` y `<main>` esconden el desborde horizontal**: algo que se sale del
   ancho no hace aparecer una barra, queda cortado. Lo encuentra `check:ui`.
+- **Enlace que cubre la card** (`.item__title a::after`): el enlace no puede tener
+  `transform`, porque pasa a contener al `::after` y la zona se achica al título.
+- **`<details>` abierto por CSS en desktop** (Experiencia) usa `::details-content`
+  dentro de `@supports selector(…)`: sin soporte queda el botón, nunca un texto
+  inaccesible.
 - **Íconos SVG sin `id`.** Un ícono se usa varias veces por página y el `id` (de un
   `clipPath` o un degradado) queda repetido. Los recortes que exporta Figma casi
   siempre sobran: borralos.

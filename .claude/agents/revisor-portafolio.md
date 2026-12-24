@@ -66,7 +66,8 @@ algo en `<html>`, tiene que reponerse en `astro:before-swap` (ver la skill).
 (`--white`, `--black`, `--light-blue`…), que el tema claro invierte. Un `#fff`
 suelto queda ilegible en uno de los dos temas.
 
-**5. Lo que solo aparece con `:hover`.** En una pantalla táctil no existe. Va con
+**5. Lo que solo aparece con `:hover`** (menos las cards de proyectos, que son así a
+propósito)**.** En una pantalla táctil no existe. Va con
 `@media (hover: hover)` y con `:focus-within`. Mirá también `id` dentro de un ícono
 (se repite en la página) y zonas táctiles de menos de 24 px.
 

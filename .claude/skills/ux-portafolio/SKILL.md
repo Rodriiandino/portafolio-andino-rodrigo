@@ -25,8 +25,9 @@ Cuando dos ideas compiten, gana la que ayuda a la primera fila en el celular.
   único que ve todo el mundo.
 - **Experiencia:** que se pueda recorrer salteando: cargo, empresa y fechas se leen
   de un vistazo; el detalle es para quien quiere más.
-- **Proyectos:** saber **qué es** cada uno sin tener que adivinar. El nombre se tiene
-  que poder ver sin mouse.
+- **Proyectos:** saber **qué es** cada uno. En desktop la portada se ve limpia y el
+  texto aparece al pasar el mouse: **decisión estética de Rodrigo, no la discutas**.
+  En táctil y con teclado, el nombre se ve siempre.
 - **Página de proyecto:** qué problema resolvía, qué hizo él, y los links a la demo y
   al código.
 - **Tecnologías:** confirmar el stack rápido.
@@ -34,7 +35,7 @@ Cuando dos ideas compiten, gana la que ayuda a la primera fila en el celular.
 
 ## Reglas que no se negocian
 
-1. **Nada importante depende del hover.** En una pantalla táctil no existe, y eso
+1. **Nada importante depende del hover** (salvo las cards, ver arriba). En una pantalla táctil no existe, y eso
    incluye tablets de más de 768 px. El ancho no dice si hay mouse: se pregunta con
    `@media (hover: hover)`.
 2. **Una acción principal por pantalla.** Si todo resalta, nada resalta.
@@ -67,8 +68,8 @@ memoria. Si alguno cuesta más de lo que dice, hay algo para arreglar.
 
 1. **CV en 10 segundos:** entrar y descargarlo sin scrollear en desktop, y con un
    solo gesto en el celular.
-2. **¿Qué es esto?:** ver la galería y decir de qué trata cada proyecto sin pasar el
-   mouse.
+2. **¿Qué es esto?:** en el celular y en una tablet, ver la galería y decir de qué
+   trata cada proyecto.
 3. **Del interés al código:** abrir un proyecto, entender qué hizo y llegar al repo
    o la demo.
 4. **Escribirle:** desde cualquier punto de la página, hasta el mail o LinkedIn.

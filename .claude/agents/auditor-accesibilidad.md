@@ -35,15 +35,17 @@ se entiende, texto sobre fotos).
   `opacity: 0` solo con JS y sin movimiento reducido; con foco de teclado se
   revela al instante. Sigue en el árbol de accesibilidad mientras está oculto.
   `npm run check:reveal` verifica sin-JS, movimiento reducido y foco.
-- **Galería (Preact)**: chips de filtro con `aria-pressed`, switch "Ver
+- **Galería (Preact)**: chips de filtro con `aria-pressed`, switch "Incluir
   prácticas" con `role='switch'` + `aria-checked`, contador con `aria-live`. Al
   tocar "Ver todos" el foco pasa a la primera card nueva (que por eso se revela
   al instante, sin animación).
-- **Tecnologías**: botones con `aria-pressed` que re-renderizan la lista por
-  `innerHTML`.
+- **Tecnologías**: botones con `aria-pressed` que muestran y esconden ítems con
+  `hidden`.
 - **Página de proyecto**: carrusel con botones prev/next (`aria-controls`),
-  estado en `role='status'`, aside colapsable en mobile (`aria-expanded`), y
-  PhotoSwipe con títulos localizados (`load-gallery.js`).
+  estado en `role='status'`, y PhotoSwipe con nombre, roles y títulos localizados
+  (`load-gallery.js`).
+- **Experiencia**: `<details>` plegado en el celular; en desktop queda abierto por
+  CSS.
 - **Idioma**: `lang` del `<html>` sale de `Astro.currentLocale`; los `aria-label`
   y textos `sr-only` vienen de `ui.js` en los dos idiomas.
 
