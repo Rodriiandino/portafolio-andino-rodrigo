@@ -8,76 +8,27 @@
 // - keyboard focus shows a hidden block at once, without animating it
 // - the header hides and the bottom nav shows on scroll (issue fixed in #15)
 //
-// Usage: npm run build && npm run preview, then in another terminal
-//   npm run check:reveal [-- http://localhost:4321]
-// CHROME_PATH overrides the browser binary and CHROME_ARGS adds flags, separated
-// by spaces (e.g. --no-sandbox where unprivileged user namespaces are blocked).
+// Usage: npm run build && npm run check:browser, which serves the build. Against
+// a server of yours: npm run check:reveal -- http://localhost:4321
+// CHROME_PATH and CHROME_ARGS: see scripts/lib/chrome.mjs.
 // Exit code 1 when something fails.
-import { spawn } from 'node:child_process'
-import { existsSync, mkdtempSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { launchChrome, requireServer, sleep } from './lib/chrome.mjs'
 
-const BASE = (process.argv[2] || 'http://localhost:4321').replace(/\/$/, '')
-const PORT = 9333
-const CHROME_CANDIDATES = [
-  process.env.CHROME_PATH,
-  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-  '/Applications/Chromium.app/Contents/MacOS/Chromium',
-  '/usr/bin/google-chrome',
-  '/usr/bin/chromium',
-  '/usr/bin/chromium-browser'
-].filter(Boolean)
+const BASE = (
+  process.argv[2] ||
+  process.env.CHECK_BASE ||
+  'http://localhost:4321'
+).replace(/\/$/, '')
+await requireServer('check-reveal', BASE)
 
-const chromePath = CHROME_CANDIDATES.find(path => existsSync(path))
-if (!chromePath) {
-  console.error('check-reveal: no Chrome found. Set CHROME_PATH.')
-  process.exit(1)
-}
-
+let browser
 try {
-  await fetch(BASE)
-} catch {
-  console.error(`check-reveal: ${BASE} is not up. Run npm run preview first.`)
+  browser = await launchChrome()
+} catch (error) {
+  console.error(`check-reveal: ${error.message}`)
   process.exit(1)
 }
-
-const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
-const profile = mkdtempSync(join(tmpdir(), 'check-reveal-'))
-const chrome = spawn(chromePath, [
-  '--headless=new',
-  `--remote-debugging-port=${PORT}`,
-  `--user-data-dir=${profile}`,
-  '--no-first-run',
-  '--hide-scrollbars',
-  ...(process.env.CHROME_ARGS || '').split(' ').filter(Boolean),
-  'about:blank'
-])
-
-let ws
-let lastId = 0
-const pending = new Map()
-const pageErrors = []
-
-const send = (method, params = {}) =>
-  new Promise((resolve, reject) => {
-    const id = ++lastId
-    pending.set(id, { resolve, reject })
-    ws.send(JSON.stringify({ id, method, params }))
-  })
-
-const evaluate = async expression => {
-  const { result, exceptionDetails } = await send('Runtime.evaluate', {
-    expression,
-    awaitPromise: true,
-    returnByValue: true
-  })
-  if (exceptionDetails)
-    throw new Error(
-      exceptionDetails.exception?.description || exceptionDetails.text
-    )
-  return result.value
-}
+const { send, evaluate, viewport, pageErrors } = browser
 
 const goto = async path => {
   await send('Page.navigate', { url: `${BASE}${path}` })
@@ -86,14 +37,6 @@ const goto = async path => {
 
 const scrollTo = y =>
   evaluate(`window.scrollTo({ top: ${y}, behavior: 'instant' })`)
-
-const viewport = (width, height, mobile = false) =>
-  send('Emulation.setDeviceMetricsOverride', {
-    width,
-    height,
-    deviceScaleFactor: 1,
-    mobile
-  })
 
 // Reveal blocks inside the viewport that are still not fully visible
 const GAPS = `[...document.querySelectorAll('[data-reveal]')]
@@ -140,34 +83,6 @@ async function walk(label) {
 }
 
 try {
-  for (let attempt = 0; attempt < 40 && !ws; attempt++) {
-    try {
-      const targets = await (
-        await fetch(`http://127.0.0.1:${PORT}/json/list`)
-      ).json()
-      const page = targets.find(target => target.type === 'page')
-      if (page) ws = new WebSocket(page.webSocketDebuggerUrl)
-    } catch {
-      await sleep(250)
-    }
-  }
-  if (!ws) throw new Error('could not connect to Chrome')
-  await new Promise(resolve => ws.addEventListener('open', resolve))
-
-  ws.addEventListener('message', event => {
-    const message = JSON.parse(event.data)
-    if (message.id && pending.has(message.id)) {
-      const { resolve, reject } = pending.get(message.id)
-      pending.delete(message.id)
-      if (message.error) reject(new Error(message.error.message))
-      else resolve(message.result)
-    }
-    if (message.method === 'Runtime.exceptionThrown')
-      pageErrors.push(message.params.exceptionDetails.text)
-  })
-
-  await send('Page.enable')
-  await send('Runtime.enable')
   // Headless Chrome fires no focus events unless the page believes it is
   // focused
   await send('Emulation.setFocusEmulationEnabled', { enabled: true })
@@ -286,10 +201,7 @@ try {
   failures.push(String(error))
   console.error(error)
 } finally {
-  ws?.close()
-  chrome.kill()
-  await sleep(300)
-  rmSync(profile, { recursive: true, force: true })
+  await browser.close()
 }
 
 console.log(
