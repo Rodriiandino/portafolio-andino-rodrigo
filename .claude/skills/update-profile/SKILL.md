@@ -16,10 +16,10 @@ El perfil está repartido en varios archivos y cada texto existe en dos idiomas.
 | Texto de Contacto | `src/i18n/ui.js` → `contact.paragraph.1..4`, `contact.btn` |
 | Trabajos y estudios | `src/data/experience_{es,en}.json` → `[0].workExperience`, `[0].education` |
 | Cursos | `src/data/experience_{es,en}.json` → `[1].professionalCourses` |
-| Tecnologías (sección Skills) | `src/data/skills.js` → `frontEnd`, `backEnd`, `databases`, `else` (`{ name, icon }`, SVG inline con `stroke="CurrentColor"`) |
+| Tecnologías (sección Skills) | `src/data/skills.js` → `aiAgents`, `frontEnd`, `backEnd`, `databases`, `else` (`{ name, icon }`, SVG inline con `stroke="CurrentColor"`) |
 | `<title>` y description de la home | `src/components/page/Page.astro` → `locales.es` / `locales.en` |
 | Keywords, og:site_name, alt de OG | `src/components/SEO.astro` |
-| Redes, CV (Google Drive), email | `src/components/Bento.astro`, `Contact.astro`, `Footer.astro` (hardcodeados, repetidos) |
+| Redes, CV (Google Drive), email | `src/components/Bento.astro`, `Contact.astro`, `Footer.astro` (hardcodeados, repetidos) **y** `SOCIAL`, `EMAIL`, `CV_URL` en `src/lib/site.js` (de ahí salen el JSON-LD y `llms.txt`) |
 | README | `README.md` |
 
 ## Proceso
@@ -42,8 +42,8 @@ Primera persona, profesional y concreta: logros y responsabilidades con tecnolog
 ## Verificar
 
 ```bash
-npm run check:content
-npm run build
+npm run check
+npm run with:preview -- "npm run capture -- --only=main-content" "npm run capture -- --only=experience"
 ```
 
-Revisá `/` y `/en` en el preview: el bento (que no desborde con textos largos en mobile), la línea de tiempo de Experiencia y el `<title>` de la pestaña.
+Leé `dist/llms.txt`: es lo que un asistente de IA va a contestar sobre Rodrigo. En las capturas de `.captures/` revisá `/` y `/en`: el bento (que no desborde con textos largos en mobile), la línea de tiempo de Experiencia y el `<title>` de la pestaña.

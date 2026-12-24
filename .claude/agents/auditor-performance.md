@@ -14,7 +14,8 @@ avisar.
 
 Cargá la skill `performance` (o `core-web-vitals`) con Skill. Para la isla de
 Preact sumá `vercel-react-best-practices`; para Astro 7, `astro`. Leé
-`diseno-portafolio` para entender las animaciones.
+`diseno-portafolio` para entender las animaciones y `imagenes-portafolio` para los
+tamaños que se sirven y cuál es el LCP de cada página.
 
 ## Lo que ya está resuelto (verificalo, no lo propongas de nuevo)
 
@@ -51,7 +52,7 @@ Preact sumá `vercel-react-best-practices`; para Astro 7, `astro`. Leé
 ## Medir, no adivinar
 
 ```bash
-npm run build
+npm run build && npm run check:site   # HTML, JS y CSS de la home, en gzip
 du -sh .vercel/output/static/_astro
 find .vercel/output/static/_astro -name '*.js' -size +20k -exec ls -lh {} \;
 ```

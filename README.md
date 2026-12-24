@@ -47,7 +47,10 @@ npm run dev            # http://localhost:4321
 | `npm run check:content`                   | Valida paridad es/en de proyectos, experiencia y textos, slugs, estados e imágenes |
 | `npm run lint`                            | ESLint (flat config con reglas de Astro)                                           |
 | `npm run format` / `npm run format:check` | Prettier (escribe / solo verifica)                                                 |
-| `npm run check`                           | `check:content` + `lint` + `build`: la verificación completa antes de un push      |
+| `npm run check:site`                      | Sobre el build: links, `hreflang`, JSON-LD, `llms.txt`, sitemap y peso             |
+| `npm run check`                           | `check:content` + `lint` + `build` + `check:site`: lo mínimo antes de un push      |
+| `npm run check:browser`                   | Medidas de interfaz y animaciones en Chrome headless, en los dos temas e idiomas   |
+| `npm run images`                          | Convierte capturas de un proyecto a WebP y las ubica                               |
 
 ## Estructura
 
@@ -59,7 +62,8 @@ src/
   lib/          site.js (URLs, hreflang, JSON-LD) y markdown.js (llms.txt y .md)
   data/         proyectos, experiencia y tecnologías
   i18n/         textos de la interfaz en es/en
-scripts/        check-content.mjs
+scripts/        chequeos de contenido, HTML e interfaz; capturas e importador de imágenes
+.claude/        skills, agentes y hooks para trabajar el sitio con agentes de IA
 public/         favicons, imagen OG, portadas de proyectos, robots.txt
 ```
 

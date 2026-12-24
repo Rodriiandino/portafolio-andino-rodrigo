@@ -21,8 +21,10 @@ Pedí lo que falte, sin inventar. Lo mínimo: nombre, qué problema resuelve, pa
 ## 2. Imágenes
 
 - `<dir>`: snake_case corto y estable (`bp_importados`, `omni_resto`). No depende del título.
-- Convertí a `.webp` si hace falta (`cwebp -q 80 in.png -o out.webp`, o `sharp`). Si la herramienta no está instalada, pedile al usuario que convierta o que autorice instalarla. Ancho razonable: ~1600px como máximo.
-- La primera imagen es la portada: elegí la más representativa (home, vista principal). Copiala también a `public/projects/<dir>/`.
+- `npm run images -- <dir> captura1.png captura2.jpg` convierte a WebP, nombra, copia la portada a `public/` e imprime el bloque `images` para los JSON. Con `--dry-run` muestra qué haría.
+- La primera imagen es la portada: elegí la más representativa (home, vista principal).
+- Antes de sumarla, mirá la captura: sin datos de clientes ni información interna. El repo es público.
+- Qué captura sirve, tamaños y pesos: skill `imagenes-portafolio`.
 - La galería detecta en build las capturas verticales (alto/ancho > 1.5) y les cambia el layout de la card; también genera solas las versiones responsive (srcset). Subí la imagen original en buena resolución, sin achicarla a mano.
 
 ## 3. Entrada en el JSON (es y en)
@@ -46,9 +48,9 @@ Pedí lo que falte, sin inventar. Lo mínimo: nombre, qué problema resuelve, pa
 
 Reglas:
 - Insertá en **el mismo índice** en ambos archivos. Lo más nuevo o relevante va primero. La galería muestra primero los destacados y después el resto en el orden del array; arranca mostrando 6, así que el índice 0-5 es lo que se ve sin hacer clic en "Ver todos".
-- `title` define la URL (`/projects/<slug>` y `/en/projects/<slug>`). Al **editar** un proyecto existente, no cambies el título salvo pedido explícito: rompe links y SEO. Avisá si el usuario lo pide igual.
+- `title` define la URL (`/projects/<slug>` y `/en/projects/<slug>`). Al **editar** un proyecto existente, no cambies el título salvo pedido explícito: rompe links y SEO. Si el usuario lo pide igual, sumá las redirecciones de `seo-ia-portafolio` ("Cambiar una URL").
 - `technologies` usa los mismos nombres que ya existen en otros proyectos (`Next.js`, no `NextJS`): el filtro de la galería agrupa por string exacto. Revisá los existentes con `node -e 'console.log([...new Set(require("./src/data/projects_es.json").flatMap(p=>p.technologies))].sort())'`.
-- `status` en el idioma de cada archivo: `Completo` ↔ `Complete`, `En Progreso` ↔ `In Progress` (en en hay proyectos viejos con `Completed`; para los nuevos usá `Complete`). `deploy.page`: `Vercel`, `Netlify`, `No Deploy` ↔ `Not Deployed`, `Aplicación de Escritorio` ↔ `Desktop Application`.
+- `status` en el idioma de cada archivo: `Completo` ↔ `Complete`, `En Progreso` ↔ `In Progress` (son los únicos valores). `deploy.page`: `Vercel`, `Netlify`, `No Deploy` ↔ `Not Deployed`, `Aplicación de Escritorio` ↔ `Desktop Application`.
 - `github` y `deploy.demo` vacíos van como `""`, idénticos en es y en.
 - `src` de las imágenes idénticos en es y en; los `alt` sí se traducen.
 - `what_i_learned`: 4 a 10 ítems, en tono de logro técnico (qué y con qué), igual que los existentes. Proyectos de clientes reales: sin datos sensibles.
@@ -64,12 +66,12 @@ Agregá `"archived": true` en el mismo índice de es y en. Queda oculto por defe
 ## 6. Verificar
 
 ```bash
-npm run check:content   # paridad, slugs, imágenes en ambos lugares
-npm run build           # getStaticPaths + import.meta.glob resuelven todo
+npm run check           # contenido, lint, build y el HTML compilado
+npm run with:preview -- "npm run capture -- --only=projects" "npm run capture -- --path=/projects/<slug>/"
 ```
 
-Si es posible, abrí el preview (`astro-dev`) y revisá la card en `/` y `/en` y la página `/projects/<slug>`, en tema claro y oscuro.
+Mirá las capturas de `.captures/`: la card en es y en, y la página del proyecto, en claro y oscuro (skill `verificar-cambios`).
 
 ## Quitar un proyecto
 
-Borralo del mismo índice en ambos JSON, sacalo de `highlightedProjects` si estaba, y borrá `src/assets/projects/<dir>/` y `public/projects/<dir>/` (mostrá al usuario qué se borra antes de hacerlo). Corré `check:content` y el build.
+Borralo del mismo índice en ambos JSON, sacalo de `highlightedProjects` si estaba, y borrá `src/assets/projects/<dir>/` y `public/projects/<dir>/` (mostrá al usuario qué se borra antes de hacerlo). Sus dos URL quedan muertas: agregá las redirecciones a `/#projects` y `/en/#projects` (skill `seo-ia-portafolio`). Corré `npm run check`. Si el proyecto solo es viejo, archivarlo no rompe nada.

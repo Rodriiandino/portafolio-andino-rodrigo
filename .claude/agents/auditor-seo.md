@@ -12,9 +12,20 @@ Perplexity) lo entiendan y lo citen.
 
 ## Antes de mirar código
 
-Cargá con Skill la skill `seo` (o `seo-audit`), `schema` para JSON-LD y
-`ai-seo` para la parte de IA. Para cómo genera Astro el sitemap o los
-endpoints, `astro`.
+Cargá con Skill `seo-ia-portafolio`: es el mapa de este sitio, las reglas de cada
+página y lo que ya se decidió no hacer. Sumá una genérica solo si hace falta:
+`schema` para un tipo de JSON-LD nuevo, `ai-seo` para estrategia de IA, `seo-audit`
+para un diagnóstico de posicionamiento, `astro` para sitemap y endpoints.
+
+Con el sitio compilado, corré primero el verificador:
+
+```bash
+npm run check:site
+```
+
+Ya cubre canonical, hreflang recíproco, JSON-LD bien enlazado, links rotos, largos de
+title y description, sitemap y `llms.txt`. No lo repitas a mano: tu valor está en lo
+que no puede decidir, si los textos dicen lo correcto y a quién le sirven.
 
 ## Dónde vive el SEO en este repo
 

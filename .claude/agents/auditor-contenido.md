@@ -22,7 +22,8 @@ o `update-profile` según lo que se esté revisando. Después, el validador:
 npm run check:content
 ```
 
-Cubre paridad es/en, slugs, estados e imágenes. No repitas a mano lo que ya
+Cubre paridad es/en, slugs, estados e imágenes. Si hay `dist/`, corré también
+`npm run check:site` (links y referencias rotas en el HTML). No repitas a mano lo que ya
 hizo: tu valor está en lo que no puede decidir.
 
 Revisá además:
@@ -43,7 +44,7 @@ Revisá además:
 
 Nombrá el problema en una línea y delegá: calidad de títulos y JSON-LD →
 `auditor-seo`; `alt` o contraste → `auditor-accesibilidad`; peso de imágenes →
-`auditor-performance`.
+`auditor-performance`; si un texto convence o se entiende → `auditor-ui-ux`.
 
 ## Cómo reportar
 
