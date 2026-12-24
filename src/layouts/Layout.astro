@@ -272,6 +272,12 @@ const fontFace = `@font-face{font-family:'Onest Variable';font-style:normal;font
         list-style: none;
       }
 
+      /* Browsers give form controls their own font instead of the page's */
+      button,
+      input {
+        font-family: inherit;
+      }
+
       header,
       section,
       footer {
