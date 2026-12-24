@@ -22,7 +22,16 @@ npm run format         # prettier (comillas simples, sin punto y coma, sin trail
 
 No hay tests unitarios. La verificación mínima es `npm run check:content && npm run lint && npm run build`; para cambios de UI, probar la galería en el navegador (ver "Trampas"), y si tocás animaciones, `npm run check:reveal` contra el preview.
 
-Node: `engines.node` = `24.x` (Astro 7 pide >= 22.23.4; Vercel toma esta versión del `package.json`).
+Node: `engines.node` = `24.x` (Astro 7 pide >= 22.23.4; Vercel toma esta versión del `package.json`). `.node-version` fija la misma para mise/nvm/fnm: si cambia una, cambiar la otra.
+
+`overrides` en `package.json`: suben dependencias indirectas con vulnerabilidades que sus dueños (svgo, vite-prerender-plugin, el paquete de rutas de Vercel, node-pre-gyp) todavía no actualizaron. Al subir Astro o los adaptadores, probar sacarlos: si `npm audit` sigue en 0 sin uno, ya no hace falta. El de `tar` 8 no es compatible con los comandos de `node-pre-gyp` (instalar o empaquetar módulos nativos): vale solo dentro de `@vercel/nft`, que no los ejecuta.
+
+### En la VPS («caja Coding»)
+
+- Ver el sitio desde el celular: `t3-app up` (dev server en la IP de Tailscale, puerto 4321) y `t3-app down` al terminar. Se configura en `config/proyectos.yaml` de `t3-caja`.
+- El build va con `t3-qa-pesado -- npm run build`.
+- `check:reveal` usa el Chrome de T3 y sin sandbox (la caja bloquea los user namespaces; solo abre el preview local): `CHROME_PATH=$(ls -d ~/.t3/tools/chrome-headless-shell/linux64/*/chrome-headless-shell | tail -1) CHROME_ARGS=--no-sandbox npm run check:reveal`.
+- `astro preview` puede quedar en segundo plano cuando lo corre un agente: cerrarlo con `npx astro preview stop`.
 
 ## Stack
 

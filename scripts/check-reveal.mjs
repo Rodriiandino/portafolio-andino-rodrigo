@@ -10,7 +10,9 @@
 //
 // Usage: npm run build && npm run preview, then in another terminal
 //   npm run check:reveal [-- http://localhost:4321]
-// CHROME_PATH overrides the browser binary. Exit code 1 when something fails.
+// CHROME_PATH overrides the browser binary and CHROME_ARGS adds flags, separated
+// by spaces (e.g. --no-sandbox where unprivileged user namespaces are blocked).
+// Exit code 1 when something fails.
 import { spawn } from 'node:child_process'
 import { existsSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -48,6 +50,7 @@ const chrome = spawn(chromePath, [
   `--user-data-dir=${profile}`,
   '--no-first-run',
   '--hide-scrollbars',
+  ...(process.env.CHROME_ARGS || '').split(' ').filter(Boolean),
   'about:blank'
 ])
 

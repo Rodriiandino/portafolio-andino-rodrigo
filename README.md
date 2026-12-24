@@ -32,7 +32,7 @@ Portafolio personal bilingüe (español / inglés) de **Rodrigo Agustín Andino*
 
 ## Desarrollo
 
-Requiere Node 24 (ver `engines` en `package.json`).
+Requiere Node 24 (ver `engines` en `package.json` y `.node-version`).
 
 ```bash
 npm install
