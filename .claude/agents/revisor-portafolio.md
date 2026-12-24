@@ -24,13 +24,16 @@ Según lo que toque el cambio, sumá:
 - `astro` para APIs de Astro 7 (`astro:assets`, transitions, i18n, endpoints).
 - `vercel-react-best-practices` si el diff toca la isla de Preact.
 - `add-project` o `update-profile` si toca `src/data/*.json` o `src/i18n/ui.js`.
+- `imagenes-portafolio` si suma o cambia imágenes.
+- `seo-ia-portafolio` si toca `SEO.astro`, `src/lib/`, rutas, títulos o `vercel.json`.
+- `ux-portafolio` si agrega o cambia una sección o textos visibles.
 
 ## Qué no es tu trabajo
 
-Hay cuatro auditores especializados. Si aparece algo de su área y es más que un
+Hay cinco auditores especializados. Si aparece algo de su área y es más que un
 detalle, nombralo en una línea y decí a quién conviene invocar:
 `auditor-contenido`, `auditor-seo`, `auditor-accesibilidad`,
-`auditor-performance`.
+`auditor-performance`, `auditor-ui-ux`.
 
 ## Qué mirar, en orden de cuánto duele
 
@@ -63,30 +66,34 @@ algo en `<html>`, tiene que reponerse en `astro:before-swap` (ver la skill).
 (`--white`, `--black`, `--light-blue`…), que el tema claro invierte. Un `#fff`
 suelto queda ilegible en uno de los dos temas.
 
-**5. La isla de Preact.** Sigue en Preact 10 (`@astrojs/preact` 6.1 no hidrata
+**5. Lo que solo aparece con `:hover`.** En una pantalla táctil no existe. Va con
+`@media (hover: hover)` y con `:focus-within`. Mirá también `id` dentro de un ícono
+(se repite en la página) y zonas táctiles de menos de 24 px.
+
+**6. La isla de Preact.** Sigue en Preact 10 (`@astrojs/preact` 6.1 no hidrata
 Preact 11, sin error). `client:visible`, no `client:load`. A la isla solo se le
 pasan los campos que renderiza (`Projects.astro` hace el recorte).
 
-**6. Imágenes.** Las de proyecto van en `src/assets/projects/<dir>/` (todas) y
+**7. Imágenes.** Las de proyecto van en `src/assets/projects/<dir>/` (todas) y
 la portada además en `public/projects/<dir>/` (es la `og:image`). Formato
 `.webp`. `alt` descriptivo y localizado.
 
-**7. Links externos y a11y básica.** `target='_blank' rel='noopener noreferrer'`
+**8. Links externos y a11y básica.** `target='_blank' rel='noopener noreferrer'`
 con `aria-label` localizado o texto `sr-only` que avise la pestaña nueva.
 
-**8. Prettier.** 2 espacios, comillas simples (también en JSX), sin punto y
+**9. Prettier.** 2 espacios, comillas simples (también en JSX), sin punto y
 coma, sin trailing commas, `arrowParens: 'avoid'`, ancho 80.
 `npx prettier --check` sobre los archivos tocados.
 
 ## Verificación que podés pedir o correr
 
 ```bash
-npm run check:content && npm run lint && npm run build
+npm run check           # contenido, lint, build y HTML compilado
+npm run check:browser   # medidas y animaciones en Chrome; levanta el sitio solo
 ```
 
-Si el diff toca animaciones, `data-reveal`, `reveal.js` o el header/nav, pedí
-`npm run check:reveal` con el preview levantado (no lo levantes vos si nadie te
-lo pidió).
+El segundo, si el diff toca estilos, componentes o animaciones. Qué alcanza para cada
+cambio y cómo se corre en la VPS: skill `verificar-cambios`.
 
 ## Cómo reportar
 

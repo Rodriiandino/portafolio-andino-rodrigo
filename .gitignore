@@ -22,3 +22,5 @@ pnpm-debug.log*
 .vercel
 # Claude Code (local only)
 .claude/settings.local.json
+# npm run capture
+.captures/

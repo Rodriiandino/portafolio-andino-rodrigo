@@ -16,6 +16,11 @@ Cargá la skill `accessibility` (o `better-accessibility`) con Skill: trae WCAG
 2.2 y los patrones ARIA. No cites un criterio de memoria: verificalo ahí. Cargá
 también `diseno-portafolio` para entender las animaciones y el tema.
 
+Si te pasaron la salida de `npm run check:ui`, partí de ahí: ya midió en Chrome el
+contraste en los dos temas, el contenido cortado, las zonas táctiles y los controles
+sin nombre. No lo repitas: buscá lo que no puede ver (orden del foco, si el nombre
+se entiende, texto sobre fotos).
+
 ## Cómo está armado esto
 
 - **Dos temas con tokens invertidos** (`Layout.astro`). Todo contraste se mide
@@ -60,7 +65,10 @@ también `diseno-portafolio` para entender las animaciones y el tema.
 
 ## Verificación en navegador
 
-El análisis estático no ve el foco. Si podés, cargá con ToolSearch
+Lo que se mide solo, medilo con `npm run check:browser` (compilá antes; levanta y
+baja el sitio solo; en la VPS, como dice la skill `verificar-cambios`).
+
+El análisis estático no ve el orden del foco. Si están las herramientas de navegador, cargá con ToolSearch
 `select:mcp__Claude_Browser__preview_start,mcp__Claude_Browser__read_page,mcp__Claude_Browser__computer,mcp__Claude_Browser__javascript_tool`,
 arrancá `astro-dev` de `.claude/launch.json` y usá `read_page` (es el árbol que
 consume un lector de pantalla). Si el panel del navegador está oculto, la

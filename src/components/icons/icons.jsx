@@ -209,22 +209,10 @@ export function IconContact() {
       xmlns='http://www.w3.org/2000/svg'
       className='icon__variant-nav'
     >
-      <g clipPath='url(#clip0_65_42)'>
-        <path
-          d='M30.2499 4H5.0499C3.3174 4 1.91565 5.575 1.91565 7.5L1.8999 28.5C1.8999 30.425 3.3174 32 5.0499 32H30.2499C31.9824 32 33.3999 30.425 33.3999 28.5V7.5C33.3999 5.575 31.9824 4 30.2499 4ZM30.2499 11L17.6499 19.75L5.0499 11V7.5L17.6499 16.25L30.2499 7.5V11Z'
-          fill='currentColor'
-        />
-      </g>
-      <defs>
-        <clipPath id='clip0_65_42'>
-          <rect
-            width='35'
-            height='35'
-            fill='currentColor'
-            transform='translate(0.5 0.5)'
-          />
-        </clipPath>
-      </defs>
+      <path
+        d='M30.2499 4H5.0499C3.3174 4 1.91565 5.575 1.91565 7.5L1.8999 28.5C1.8999 30.425 3.3174 32 5.0499 32H30.2499C31.9824 32 33.3999 30.425 33.3999 28.5V7.5C33.3999 5.575 31.9824 4 30.2499 4ZM30.2499 11L17.6499 19.75L5.0499 11V7.5L17.6499 16.25L30.2499 7.5V11Z'
+        fill='currentColor'
+      />
     </svg>
   )
 }

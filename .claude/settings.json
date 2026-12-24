@@ -1,14 +1,49 @@
 {
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "permissions": {
     "allow": [
       "Bash(npm run dev)",
       "Bash(npm run build)",
       "Bash(npm run preview)",
+      "Bash(npm run check)",
       "Bash(npm run check:content)",
+      "Bash(npm run check:site)",
+      "Bash(npm run check:ui)",
+      "Bash(npm run check:reveal)",
+      "Bash(npm run check:browser)",
+      "Bash(npm run capture *)",
+      "Bash(npm run lint)",
       "Bash(npm run format)",
+      "Bash(npm run format:check)",
       "Bash(node scripts/check-content.mjs)",
       "mcp__astro-docs"
     ],
     "deny": ["Bash(git push --force*)"]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/protect-files.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/format-file.mjs\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
   }
 }

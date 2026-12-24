@@ -1,0 +1,89 @@
+---
+name: verificar-cambios
+description: Qué comando corre para comprobar cada tipo de cambio en el portafolio de Rodrigo y qué agarra cada uno — check:content, lint, build, check:site (HTML compilado), check:ui (medidas en Chrome), check:reveal (animaciones) y capture (capturas en los dos temas, idiomas y tamaños). Usala SIEMPRE antes de decir que algo quedó listo, antes de commitear o abrir un PR, después de actualizar dependencias, y cuando algo "anda en dev pero no en producción", no aparece, o hay que mostrar cómo quedó una pantalla.
+---
+
+# Verificar un cambio
+
+No hay tests unitarios: la verificación son estos comandos. Van de más barato a
+más caro. Corré los que correspondan al cambio, no todos siempre.
+
+| Comando | Tarda | Qué agarra que los otros no |
+| --- | --- | --- |
+| `npm run check:content` | 1 s | Un idioma sin el otro, slugs repetidos, imágenes que faltan |
+| `npm run lint` | segundos | Errores de JS y de accesibilidad en el marcado |
+| `npm run build` | segundos | Imports rotos, `getStaticPaths`, APIs de Astro mal usadas |
+| `npm run check:site` | 1 s | En el HTML **compilado**: links, anclas e imágenes rotas, `id` repetidos, canonical, hreflang recíproco, JSON-LD que apunta a la nada, `llms.txt` y sitemap completos, animación ligada al scroll que lightningcss rompió, peso de la home |
+| `npm run check:ui` | ~30 s | En Chrome: contenido cortado de 320 a 1920 px, contraste AA en los dos temas, zonas táctiles chicas, controles sin nombre, imágenes que no cargan, tipografía que no es la del sitio |
+| `npm run check:reveal` | ~2 min | Entradas por scroll, ClientRouter, movimiento reducido, sin JS, foco, header y nav |
+| `npm run capture` | ~1 min | Nada por sí solo: saca las capturas para **mirarlas** |
+
+`npm run check` encadena los cuatro primeros. Los tres últimos
+necesitan el sitio servido, y un comando lo levanta y lo baja solo:
+
+```bash
+npm run build
+npm run check:browser                                    # check:ui + check:reveal
+npm run with:preview -- "npm run capture -- --lang=es"   # cualquier otro
+```
+
+## Qué correr según lo que tocaste
+
+| Cambio | Mínimo |
+| --- | --- |
+| Textos, proyectos, experiencia | `check:content`, `build`, `check:site` |
+| Estilos, componentes, layout | `check`, `check:ui` y **mirar** `capture` |
+| `data-reveal`, `reveal.js`, header, nav, `<html>`, ClientRouter | lo anterior + `check:reveal` |
+| La galería (Preact) | lo anterior: `check:reveal` prueba "Ver todos" |
+| SEO, JSON-LD, `llms.txt`, rutas | `check` |
+| Dependencias | todo |
+| Solo documentación o skills | nada de esto |
+
+## Mirar las capturas
+
+Un chequeo en verde no dice que quedó bien: dice que no está roto. Para un cambio
+visual sacá solo lo que cambió y abrí las imágenes con Read:
+
+```bash
+npm run with:preview -- "npm run capture -- --only=projects --lang=es"
+```
+
+Quedan en `.captures/` (fuera de git) con nombres como
+`home-mobile-dark-projects.png`. Mirá **los dos temas**, desktop y mobile. Para el
+antes y después, sacá las del `main` con `--out=.captures/antes`.
+
+## Trampas
+
+- **Dev no es producción.** Vite minifica el CSS en el build y puede romper reglas
+  que en dev andan. Todo se comprueba sobre el build.
+- **Un cuadradito en lugar de un emoji** en una captura es una fuente que le falta
+  a esa máquina (pasa en la VPS), no un bug del sitio.
+- **El contraste sobre fotos o degradados no se calcula**: `check:ui` lo saltea.
+  Ahí la única prueba es la captura.
+- **El panel del navegador oculto no pinta frames.** Lo animado se ve vacío sin que
+  haya bug. Confirmá con `check:reveal`.
+- **Un aviso (`!`) no corta, un error (`✗`) sí.** Los avisos conocidos están bien
+  como están o esperan una decisión: no los "arregles" de paso en otro cambio.
+
+## Si algo se rompió y ningún comando lo vio
+
+Agregá el chequeo junto con el arreglo, en el script más barato que lo pueda ver
+(contenido → HTML compilado → navegador). Después comprobá que **falla** con el
+bug puesto: un chequeo que nunca viste fallar no prueba nada.
+
+## En la VPS
+
+Lo pesado va de a uno y con tope de memoria, **Chrome incluido** (suelto, un pico de
+memoria mata el hilo entero):
+
+```bash
+export CHROME_PATH=$(ls -d ~/.t3/tools/chrome-headless-shell/linux64/*/chrome-headless-shell | tail -1)
+export CHROME_ARGS=--no-sandbox
+t3-qa-pesado -- npm run build
+t3-qa-pesado -- npm run check:browser
+```
+
+## Al cerrar
+
+Decí qué corriste y qué dio, con los números. Si algo no se pudo probar, decilo
+también.

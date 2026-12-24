@@ -9,6 +9,9 @@ Astro 7 estático + CSS plano (sin Tailwind) + una sola isla de Preact (la
 galería de proyectos). El sitio tiene cinco mecanismos propios que no se
 deducen leyendo un componente suelto. Esta skill trata de esos cinco.
 
+Para decidir **qué** mostrar y con qué texto, antes pasá por `ux-portafolio`. Para
+imágenes, `imagenes-portafolio`.
+
 ## 1. Los colores son tokens semánticos, y el tema está invertido
 
 Los tokens viven en `src/layouts/Layout.astro` (`:root` y `[data-theme='light']`).
@@ -126,13 +129,29 @@ hidrata y no da error. `Projects.astro` calcula en build el `srcset`, el
 campos que usa; mantené ese recorte. Para hooks y renders, la skill
 `vercel-react-best-practices` aplica casi entera a Preact.
 
+## 6. Lo que se rompe sin avisar
+
+- **Nada importante solo en `:hover`.** En una pantalla táctil no existe, y hay
+  tablets de más de 768 px. Preguntá por el mouse con `@media (hover: hover)`, no
+  por el ancho, y repetí el estado en `:focus-within`.
+- **`<html>` y `<main>` esconden el desborde horizontal**: algo que se sale del
+  ancho no hace aparecer una barra, queda cortado. Lo encuentra `check:ui`.
+- **Íconos SVG sin `id`.** Un ícono se usa varias veces por página y el `id` (de un
+  `clipPath` o un degradado) queda repetido. Los recortes que exporta Figma casi
+  siempre sobran: borralos.
+- **Zonas táctiles** de 24 px como mínimo y 44 px para lo principal.
+- **Texto de 12 px o más.** `em` dentro de `em` se multiplica: medí el resultado.
+
 ## Verificar
 
 ```bash
-npm run check:content && npm run lint && npm run build
-npm run preview                 # en otra terminal
-npm run check:reveal            # -- http://localhost:4322 si cambió el puerto
+npm run check                   # contenido, lint, build y HTML compilado
+npm run check:browser           # check:ui + check:reveal, levanta el sitio solo
+npm run with:preview -- "npm run capture -- --only=projects"
 ```
+
+Qué corre cada uno y cuándo alcanza con menos está en `verificar-cambios`. Un
+cambio visual no está listo hasta que miraste las capturas.
 
 `check:reveal` (`scripts/check-reveal.mjs`) maneja un Chrome headless por el
 protocolo de DevTools, sin instalar nada: recorre la home en es/en, desktop y

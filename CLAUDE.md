@@ -10,53 +10,58 @@ Todo lo de arriba (stack, mapa, reglas de contenido, trampas) aplica. Esta secci
 - Ante un pedido de contenido ("agregá este proyecto", "actualizá mi experiencia", "cambiá mi cargo"), usá las skills del proyecto antes de tocar archivos a mano:
   - `/add-project`: alta, edición o reorden de proyectos (JSON es/en + imágenes en `src/assets` y `public`).
   - `/update-profile`: cargo, años de experiencia, trabajos, estudios, cursos, stack y textos SEO.
-- Cerrá todo cambio con `npm run check:content` y, si tocaste código o rutas, `npm run build`. Si tocaste animaciones, `data-reveal` o el header/nav, además `npm run check:reveal` con `npm run preview` levantado. Si `node_modules` no existe, pedile al usuario que corra `! npm install` (no instales nada sin permiso).
-- Para cambios visuales, levantá el sitio con el preview del navegador (`.claude/launch.json`, config `astro-dev`) y revisá **los dos temas y los dos idiomas** (`/` y `/en`), en desktop y en mobile (la página de proyecto cambia de layout por debajo de 1100px).
+- Cerrá todo cambio con `npm run check`. Si tocaste estilos, componentes o animaciones, además `npm run check:browser` y **mirá las capturas** en los dos temas, los dos idiomas, desktop y mobile (la página de proyecto cambia de layout por debajo de 1100px). El detalle está en la skill `verificar-cambios`. Si `node_modules` no existe, pedile al usuario que corra `! npm install` (no instales nada sin permiso).
+- El repo es **público**: nada de datos de clientes, ni información interna de otros proyectos, en código, capturas, skills o PRs.
 - No hagas push a `main` sin pedido explícito: eso dispara el deploy de producción en Vercel.
 
-## Skills útiles ya disponibles (globales)
+## Qué skill usar
 
-| Para | Skill |
-| --- | --- |
-| Pulido de UI, animaciones, microinteracciones | `emil-design-eng` |
-| Auditoría de accesibilidad WCAG | `design:accessibility-review` |
-| Performance / Core Web Vitals | `cloudflare:web-perf` |
-| Textos de UI (CTAs, microcopy) | `design:ux-copy` |
-| Deploy / previews en Vercel (cuenta personal: MCP `vercel-personal`) | `deploy-to-vercel` |
-| Revisión de cambios antes de commitear | `code-review`, `simplify` |
-| Auditoría de seguridad (headers, dependencias) | `security-audit` |
+Primero la **propia**: conoce el repo, sus decisiones y sus trampas. La genérica se suma solo si la propia no alcanza. No cargues varias del mismo tema: se repiten entre sí.
 
-## Skills y agentes propios
+| Tema | Propia (primero) | Genérica (si hace falta) |
+| --- | --- | --- |
+| Proyectos | `add-project` | |
+| Perfil, experiencia, stack | `update-profile` | |
+| Qué mostrar, recorridos, textos de interfaz | `ux-portafolio` | `web-design-guidelines` para revisar contra una lista |
+| Programar secciones, estilos, animaciones | `diseno-portafolio` | `frontend-design` para una dirección visual nueva |
+| Imágenes y vista previa al compartir | `imagenes-portafolio` | |
+| SEO, JSON-LD, visibilidad en IA | `seo-ia-portafolio` | `schema` (un tipo nuevo), `ai-seo` (estrategia de IA), `seo-audit` (diagnóstico de posicionamiento), `site-architecture` (páginas o URLs nuevas) |
+| Accesibilidad | `diseno-portafolio` | `better-accessibility` al escribir UI, `accessibility` para auditar contra WCAG 2.2 |
+| Performance | `imagenes-portafolio` | `core-web-vitals` para LCP/CLS/INP, `performance` para el resto |
+| Astro 7 | | `astro`, y el MCP `astro-docs` |
+| La galería (Preact) | `diseno-portafolio` | `vercel-react-best-practices` (ignorá Next.js/RSC) |
+| Verificar y mostrar un cambio | `verificar-cambios` | `web-quality-audit`, `best-practices` antes de un release grande |
+
+`seo` y `seo-geo` quedan cubiertas por las de arriba. Las genéricas vienen de `npx skills` (fuentes y hashes en `skills-lock.json`; actualizar con `npx skills update -p`): **no las edites**, lo propio del repo va en las propias.
+
+Si están instaladas en tu Claude Code: `emil-design-eng` (pulido de animaciones), `cloudflare:web-perf` (medir producción) y `deploy-to-vercel` con el MCP `vercel-personal`.
+
+## Agentes y auditoría
 
 | Para | Qué |
 | --- | --- |
-| Cualquier cambio visual: secciones, estilos, animaciones, scripts del cliente | skill `diseno-portafolio` |
 | Revisar un diff antes de commitear | agente `revisor-portafolio` |
-| Auditoría completa (contenido, SEO, a11y, performance en paralelo) | comando `/auditar-web` |
-| Auditorías sueltas (solo reportan, no editan) | agentes `auditor-contenido`, `auditor-seo`, `auditor-accesibilidad`, `auditor-performance` |
+| Auditoría completa | comando `/auditar-web`: mide una vez y lanza los cinco auditores en paralelo |
+| Una sola área (solo reportan, no editan) | `auditor-ui-ux`, `auditor-seo`, `auditor-accesibilidad`, `auditor-performance`, `auditor-contenido` |
 
-Los agentes viven en `.claude/agents/` y ya conocen las trampas del repo: no hace falta explicárselas al invocarlos. Vienen adaptados de los de `Rodriiandino/rsdesign`.
+Los agentes viven en `.claude/agents/` y cargan solos la skill propia de su tema: no hace falta explicarles el repo.
 
-## Skills del ecosistema instaladas en el proyecto
+## Hooks
 
-Instaladas en `.claude/skills/` con `npx skills` (fuentes y hashes en `skills-lock.json`; actualizar con `npx skills update -p`). Usá la que corresponda según la tarea:
+Definidos en `.claude/settings.json`, corren solos al editar:
 
-| Tema | Skill | Cuándo |
-| --- | --- | --- |
-| Astro | `astro` | Antes de tocar rutas, islas, `astro:assets`, i18n o la config de Astro 5 |
-| Accesibilidad | `accessibility`, `better-accessibility` | Al crear o modificar UI: contraste, foco, teclado, ARIA, `alt`, movimiento reducido |
-| SEO técnico | `seo`, `seo-audit` | Meta tags, canonical, hreflang es/en, sitemap, robots, auditorías |
-| Datos estructurados | `schema` | JSON-LD (`Person`, `ProfilePage`, `CreativeWork`/`SoftwareApplication` por proyecto) |
-| Visibilidad en IA (GEO) | `ai-seo`, `seo-geo` | Que ChatGPT, Claude, Gemini y Perplexity entiendan y citen el sitio: `llms.txt`, robots para bots de IA, contenido citable |
-| Arquitectura del sitio | `site-architecture` | Estructura de URLs, enlazado interno, páginas nuevas |
-| Performance | `core-web-vitals`, `performance` | LCP/CLS/INP, imágenes, fuentes, JS de las islas |
-| Calidad general | `best-practices`, `web-quality-audit` | Auditoría integral antes de un release (`web-quality-audit/scripts/analyze.sh` es de solo lectura y requiere `jq`) |
-| Diseño | `frontend-design`, `web-design-guidelines` | Secciones nuevas, rediseños, revisión de UI |
-| Preact (la galería) | `vercel-react-best-practices` | Hooks, renders y bundle de la isla: las reglas de React aplican casi enteras a Preact (ignorá las de Next.js/RSC) |
+- `protect-files.mjs` frena la edición a mano del lockfile y de lo generado (`dist/`, `.astro/`, `.vercel/`).
+- `format-file.mjs` pasa Prettier al archivo editado de `src/` o `scripts/`.
 
-Notas:
+## Cuando aprendas algo
+
+Una trampa nueva del repo va en la skill propia de su tema (o en "Trampas" de `AGENTS.md` si es general), en el mismo PR que la descubrió. Si se puede medir, va además en un script de `scripts/`. No dupliques: un dato, un lugar.
+
+## Notas
+
 - Los scripts de `seo-geo` usan la API paga de DataForSEO (`DATAFORSEO_LOGIN`/`DATAFORSEO_PASSWORD`). Sin credenciales, usá solo sus guías y referencias. No los corras sin que el usuario lo pida.
-- No se instaló ninguna skill específica de Preact (las que hay tienen muy poca adopción); para la galería se usa `vercel-react-best-practices`.
+- No se instaló ninguna skill específica de Preact (las que hay tienen muy poca adopción).
+- Sin Playwright a propósito: los chequeos manejan Chrome directo (`scripts/lib/chrome.mjs`), sin dependencias.
 
 ## Visibilidad para crawlers de IA
 

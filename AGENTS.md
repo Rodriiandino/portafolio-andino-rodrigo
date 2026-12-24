@@ -15,12 +15,16 @@ npm run dev            # http://localhost:4321  (es en /, en en /en)
 npm run build          # astro build -> dist/ (estático, adapter Vercel)
 npm run preview        # sirve el build
 npm run check:content  # valida paridad es/en, slugs e imágenes. Correrlo tras CUALQUIER cambio de contenido
-npm run check:reveal   # con `npm run preview` levantado: animaciones por scroll en Chrome headless (ver Trampas)
+npm run check:site     # sobre dist/: links, hreflang, JSON-LD, llms.txt, sitemap, peso de la home
+npm run check          # content + lint + build + site. La verificación completa sin navegador
+npm run check:browser  # check:ui (medidas) + check:reveal (animaciones) en Chrome; levanta el build solo
+npm run with:preview -- "npm run capture -- --lang=es"  # capturas en .captures/
+npm run images -- <dir> a.png b.jpg   # capturas de un proyecto -> WebP en su lugar
 npm run lint           # ESLint 10 (flat config: eslint.config.js) con reglas de Astro
 npm run format         # prettier (comillas simples, sin punto y coma, sin trailing commas)
 ```
 
-No hay tests unitarios. La verificación mínima es `npm run check:content && npm run lint && npm run build`; para cambios de UI, probar la galería en el navegador (ver "Trampas"), y si tocás animaciones, `npm run check:reveal` contra el preview.
+No hay tests unitarios. La verificación mínima es `npm run check`; para cambios de UI, además `npm run check:browser` y mirar las capturas. Qué corre cada comando y cuál alcanza para cada cambio: `.claude/skills/verificar-cambios/SKILL.md`.
 
 Node: `engines.node` = `24.x` (Astro 7 pide >= 22.23.4; Vercel toma esta versión del `package.json`). `.node-version` fija la misma para mise/nvm/fnm: si cambia una, cambiar la otra.
 
@@ -29,9 +33,10 @@ Node: `engines.node` = `24.x` (Astro 7 pide >= 22.23.4; Vercel toma esta versió
 ### En la VPS («caja Coding»)
 
 - Ver el sitio desde el celular: `t3-app up` (dev server en la IP de Tailscale, puerto 4321) y `t3-app down` al terminar. Se configura en `config/proyectos.yaml` de `t3-caja`.
-- El build va con `t3-qa-pesado -- npm run build`.
-- `check:reveal` usa el Chrome de T3 y sin sandbox (la caja bloquea los user namespaces; solo abre el preview local): `CHROME_PATH=$(ls -d ~/.t3/tools/chrome-headless-shell/linux64/*/chrome-headless-shell | tail -1) CHROME_ARGS=--no-sandbox npm run check:reveal`.
-- `astro preview` puede quedar en segundo plano cuando lo corre un agente: cerrarlo con `npx astro preview stop`.
+- El build y **todo lo que abre Chrome** van con `t3-qa-pesado -- npm run …` (suelto, un pico de memoria mata el hilo).
+- Los chequeos de navegador usan el Chrome de T3 y sin sandbox (la caja bloquea los user namespaces; solo abren el build local): antes, `export CHROME_PATH=$(ls -d ~/.t3/tools/chrome-headless-shell/linux64/*/chrome-headless-shell | tail -1) CHROME_ARGS=--no-sandbox`.
+- `check:browser` y `with:preview` cierran el servidor solos. `astro preview` a mano puede quedar en segundo plano: `npx astro preview stop`.
+- La caja no tiene fuente de emojis: en las capturas salen como un cuadradito. No es un bug del sitio.
 
 ## Stack
 
@@ -75,7 +80,13 @@ src/
   assets/                                 -> imágenes optimizadas (bento, contacto, projects/*)
 public/                                   -> favicons, og-image, portadas de proyectos, manifest, robots
 scripts/check-content.mjs                 -> validador de contenido
-scripts/check-reveal.mjs                  -> verificación de las animaciones en Chrome headless (CDP, sin dependencias)
+scripts/check-site.mjs                    -> validador del HTML compilado
+scripts/check-ui.mjs, check-reveal.mjs    -> medidas de interfaz y animaciones en Chrome headless
+scripts/capture.mjs                       -> capturas por sección, tema, idioma y tamaño
+scripts/with-preview.mjs                  -> sirve el build, corre comandos contra él y lo cierra
+scripts/add-images.mjs                    -> capturas a WebP, nombradas y ubicadas
+scripts/lib/chrome.mjs                    -> control de Chrome por CDP, sin dependencias
+.claude/                                  -> skills, agentes, comando /auditar-web y hooks
 ```
 
 ## Reglas de contenido (lo que se rompe si no las seguís)
@@ -105,15 +116,30 @@ scripts/check-reveal.mjs                  -> verificación de las animaciones en
 - Endpoints estáticos: `/llms.txt`, `/llms-full.txt`, `/index.md`, `/en/index.md`, `/projects/<slug>.md`, `/en/projects/<slug>.md`. Cada página HTML enlaza su `.md` con `<link rel="alternate" type="text/markdown">`. Están excluidos del sitemap (`filter` en `astro.config.mjs`).
 - `public/robots.txt`: permite todo, con grupos explícitos para bots de búsqueda/IA y `Content-Signal: search=yes, ai-input=yes, ai-train=yes`.
 
+## Guías por tema (para cualquier agente)
+
+Claude Code las carga solo. Si usás otro agente (Codex, Gemini), abrí la que corresponda **antes** de tocar nada: son archivos de texto.
+
+| Vas a… | Leé `.claude/skills/<nombre>/SKILL.md` |
+| --- | --- |
+| Decidir qué mostrar, reordenar una sección, escribir un texto de interfaz | `ux-portafolio` |
+| Programar una sección, un estilo o una animación | `diseno-portafolio` |
+| Sumar o editar un proyecto | `add-project` |
+| Actualizar cargo, trabajo, estudios o stack | `update-profile` |
+| Sumar o cambiar imágenes | `imagenes-portafolio` |
+| Tocar títulos, rutas, JSON-LD, `llms.txt` o robots | `seo-ia-portafolio` |
+| Dar algo por terminado | `verificar-cambios` |
+
 ## Trampas
 
 - **Animaciones ligadas al scroll: longhands, nunca el shorthand.** Vite 8 minifica con lightningcss, que fusiona `animation` + `animation-timeline: scroll()` en `animation: … scroll()`, un valor inválido que el navegador descarta: en dev anda y en producción el header no se esconde ni aparece el nav de abajo. Header y Nav usan `animation-name`/`-timing-function`/`-fill-mode`/`-timeline` por separado.
 - **Entradas por scroll = `data-reveal='up|down|left|right|fade|zoom'`.** El CSS (`Layout.astro`) oculta solo con `html.js` y sin movimiento reducido; `dom/reveal.js` pone `data-revealed` con un IntersectionObserver, escalona por tanda (70 ms, tope 3 pasos, sin escalonado en mobile) y toma solo los nodos nuevos (galería, lista de tecnologías). Estado en atributos, no en clases (Preact las pisa). No marcar el bento (LCP) ni anidar `data-reveal`. Detalle en la skill `diseno-portafolio`.
 - **`<html>` se reescribe en cada navegación.** ClientRouter copia los atributos del documento entrante: el script inline del `<head>` repone `js`, `dark` y `data-theme` en `astro:before-swap`. Toda marca nueva en `<html>` va ahí.
+- **Las redirecciones van en `vercel.json` con `(/?)` al final.** Los `redirects` de `astro.config.mjs` generan solo la versión sin barra, y la URL indexada la lleva.
+- **`<html>` y `<main>` esconden el desborde horizontal**: lo que se sale del ancho queda cortado sin barra de scroll. Lo mide `check:ui`.
 - **`compressHTML: true`** en `astro.config.mjs` es a propósito: el default de Astro 7 (`'jsx'`) borra los espacios entre elementos en línea (ícono + texto, links) y cambia el texto renderizado.
 - **La galería puede romperse sin dar error.** Tras actualizar Astro, Preact o `@astrojs/preact`, verificá en el navegador que en `#projects` el botón "Ver Todos" muestre más proyectos y que el filtro por tecnología funcione (`check:reveal` lo prueba). Si `<astro-island>` sigue con el atributo `ssr`, no hidrató.
 - **El panel del navegador oculto no pinta frames** (≈3 fps, sin `requestAnimationFrame`): lo animado puede verse vacío ahí sin que haya bug. Confirmá con `npm run check:reveal`.
-
 - **Tema invertido**: en `Layout.astro`, los tokens bajo `[data-theme='light']` intercambian valores (`--white` es oscuro, `--light-background` es oscuro, etc.). Usá las variables semánticas (`--white`, `--black`, `--light-blue`…) tal como ya se usan; no inventes colores literales ni "arregles" los nombres sin migrar todos los componentes.
 - El tema se aplica antes del paint con un script inline (localStorage `darkMode-portafolio-andino` + `prefers-color-scheme`) y se repite en cada `astro:page-load`. Todo JS vanilla nuevo debe engancharse a `astro:page-load` (el sitio usa `ClientRouter`), no solo a `DOMContentLoaded`.
 - Idioma: los componentes leen `Astro.currentLocale` (es por defecto, sin prefijo). Toda ruta nueva necesita su gemela en `src/pages/en/`.
@@ -129,4 +155,4 @@ scripts/check-reveal.mjs                  -> verificación de las animaciones en
 
 ## Deploy
 
-Integración Git con Vercel (cuenta personal): push a `main` = deploy de producción. No hay CI. Antes de pushear: `npm run check:content && npm run build`. Los deploys a producción y los cambios de dominio o DNS requieren pedido explícito del dueño.
+Integración Git con Vercel (cuenta personal): push a `main` = deploy de producción. No hay CI. Antes de pushear: `npm run check`. Los deploys a producción y los cambios de dominio o DNS requieren pedido explícito del dueño.
