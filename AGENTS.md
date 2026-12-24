@@ -24,6 +24,8 @@ No hay tests unitarios. La verificación mínima es `npm run check:content && np
 
 Node: `engines.node` = `24.x` (Astro 7 pide >= 22.23.4; Vercel toma esta versión del `package.json`). `.node-version` fija la misma para mise/nvm/fnm: si cambia una, cambiar la otra.
 
+`overrides` en `package.json`: suben dependencias indirectas con vulnerabilidades que sus dueños (svgo, vite-prerender-plugin, el paquete de rutas de Vercel, node-pre-gyp) todavía no actualizaron. Al subir Astro o los adaptadores, probar sacarlos: si `npm audit` sigue en 0 sin uno, ya no hace falta.
+
 ### En la VPS («caja Coding»)
 
 - Ver el sitio desde el celular: `t3-app up` (dev server en la IP de Tailscale, puerto 4321) y `t3-app down` al terminar. Se configura en `config/proyectos.yaml` de `t3-caja`.
