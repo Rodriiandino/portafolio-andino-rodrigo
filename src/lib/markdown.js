@@ -140,7 +140,7 @@ export function homeMarkdown(locale, { level = 1 } = {}) {
     `- X (Twitter): ${SOCIAL.twitter}`,
     `- Instagram: ${SOCIAL.instagram}`,
     `- ${L.email}: ${EMAIL}`,
-    `- ${L.cv}: ${CV_URL}`,
+    `- ${L.cv}: ${CV_URL[locale]}`,
     '',
     heading(level + 1, L.about),
     '',
@@ -212,7 +212,8 @@ export function llmsTxt() {
       `- ${link(`Portfolio home (${LABELS[locale].language})`, absoluteUrl(homePath(locale)))}: bio, experience, education, skills and projects`,
       `- ${link(`Full profile in Markdown (${LABELS[locale].language})`, absoluteUrl(homeMarkdownPath(locale)))}: same content as plain Markdown`
     ]),
-    `- ${link('Resume (CV)', CV_URL)}: downloadable CV (Google Drive folder)`,
+    `- ${link('Resume (CV) in English', CV_URL.en)}: PDF`,
+    `- ${link('Resume (CV) in Spanish', CV_URL.es)}: PDF`,
     '',
     '## Projects',
     '',

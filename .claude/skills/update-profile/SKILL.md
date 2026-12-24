@@ -19,7 +19,8 @@ El perfil está repartido en varios archivos y cada texto existe en dos idiomas.
 | Tecnologías (sección Skills) | `src/data/skills.js` → `aiAgents`, `frontEnd`, `backEnd`, `databases`, `else` (`{ name, icon }`, SVG inline con `stroke="CurrentColor"`) |
 | `<title>` y description de la home | `src/components/page/Page.astro` → `locales.es` / `locales.en` |
 | Keywords, og:site_name, alt de OG | `src/components/SEO.astro` |
-| Redes, CV (Google Drive), email | `src/components/Bento.astro`, `Contact.astro`, `Footer.astro` (hardcodeados, repetidos) **y** `SOCIAL`, `EMAIL`, `CV_URL` en `src/lib/site.js` (de ahí salen el JSON-LD y `llms.txt`) |
+| CV | Un PDF por idioma en Google Drive: reemplazá el archivo ahí ("Administrar versiones") y el link sigue igual. Los links, en `CV_URL` de `src/lib/site.js` |
+| Redes, email | `src/components/Bento.astro`, `Contact.astro`, `Footer.astro` (hardcodeados, repetidos) **y** `SOCIAL`, `EMAIL` en `src/lib/site.js` (de ahí salen el JSON-LD y `llms.txt`) |
 | README | `README.md` |
 
 ## Proceso
@@ -34,7 +35,7 @@ El perfil está repartido en varios archivos y cada texto existe en dos idiomas.
 4. **SEO coherente**: si cambia el cargo o los años, actualizá también `Page.astro` (title de ~60 caracteres como máximo, description de ~155) y las keywords de `SEO.astro`. El title sigue el patrón `Rodrigo Andino | <Cargo> | <especialidad>`.
 5. **Tecnología nueva en Skills**: agregá `{ name, icon }` en la categoría correcta de `skills.js`, con un SVG 24x24 de trazo (`stroke="CurrentColor"`, `stroke-width="1.7"`, `class="responsive-svg"`), para que respete el tema. Sin `id` ni `clipPath` (se repetirían en la página), con `aria-hidden="true"` y los trazos con 2 decimales. Si va en el stack del bento, sumala a `STACK` en `Bento.astro` y en `scripts/og-image.mjs`.
 6. **Fecha e imagen para compartir**: poné el día en `CONTENT_UPDATED` (`src/lib/site.js`) y, si cambió el nombre, el cargo o la foto, corré `npm run og` (en la VPS, con `t3-qa-pesado` y las variables de Chrome) y revisá `name` y `description` en `public/site.webmanifest`.
-7. **Links repetidos** (CV, LinkedIn, GitHub, email): cambialos en todos los componentes que los usan; buscá con `grep -rn "<url vieja>" src`.
+7. **Links repetidos** (LinkedIn, GitHub, email): cambialos en todos los componentes que los usan; buscá con `grep -rn "<url vieja>" src`.
 
 ## Tono
 

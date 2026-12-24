@@ -1,5 +1,6 @@
 ---
 import { IconContact } from './icons/icons'
+import { CV_URL } from '../lib/site.js'
 import { useTranslations } from '../i18n/utils'
 import { IconGmail } from './icons/icons'
 import { Image } from 'astro:assets'
@@ -33,7 +34,7 @@ const t = useTranslations(currentLocale)
 
         <a
           class='contact__link-btn'
-          href='https://drive.google.com/drive/folders/1ubdQQywhXjspH7phjBvDsFDLFQEtBPiU?usp=sharing'
+          href={CV_URL[currentLocale]}
           target='_blank'
           rel='noopener noreferrer'
         >

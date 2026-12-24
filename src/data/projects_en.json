@@ -381,7 +381,7 @@
       "Zustand",
       "Vercel AI SDK"
     ],
-    "status": "In Progress",
+    "status": "Complete",
     "deploy": {
       "page": "Vercel",
       "demo": "https://aprender-japones-flashcards.vercel.app/"
@@ -516,7 +516,7 @@
     "features": "RESTful API",
     "date": "2023",
     "technologies": ["Java", "Spring Boot", "MySQL"],
-    "status": "In Progress",
+    "status": "Complete",
     "deploy": {
       "page": "Not Deployed",
       "demo": ""
@@ -569,7 +569,8 @@
         "src": "/projects/hotel_alura/hotel_alura_3.webp",
         "alt": "Alura Hotel - Guest and booking lists"
       }
-    ]
+    ],
+    "archived": true
   },
   {
     "title": "Next.js Real Estate | Modern Real Estate Platform",

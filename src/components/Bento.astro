@@ -10,6 +10,7 @@ import {
 } from './icons/icons'
 import bentoImg from '/src/assets/main/bento-img.webp'
 import { skillsData } from '../data/skills.js'
+import { CV_URL } from '../lib/site.js'
 
 const STACK = [
   'TypeScript',
@@ -92,7 +93,7 @@ const t = useTranslations(currentLocale)
   <article class='bento__3 bento-item'>
     <a
       class='bento__3-link'
-      href='https://drive.google.com/drive/folders/1ubdQQywhXjspH7phjBvDsFDLFQEtBPiU?usp=sharing'
+      href={CV_URL[currentLocale]}
       target='_blank'
       rel='noopener noreferrer'
     >

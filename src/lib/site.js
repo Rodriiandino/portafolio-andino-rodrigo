@@ -26,8 +26,11 @@ export const CONTENT_UPDATED = '2026-12-24'
 export const PERSON_NAME = 'Rodrigo Agustín Andino'
 export const PERSON_SHORT_NAME = 'Rodrigo Andino'
 export const EMAIL = 'andinorodrigo.job@gmail.com'
-export const CV_URL =
-  'https://drive.google.com/drive/folders/1ubdQQywhXjspH7phjBvDsFDLFQEtBPiU?usp=sharing'
+/** The PDF itself, one per language: replace the file in Drive (same link). */
+export const CV_URL = {
+  es: 'https://drive.google.com/file/d/1T6mP-XFye90Zen8TjfvMZi_ynmrrIAhp/view',
+  en: 'https://drive.google.com/file/d/1ynpIPfE7KrFeoWwEtWrQ7_L2JziBwxg-/view'
+}
 export const SOCIAL = {
   github: 'https://github.com/Rodriiandino',
   linkedin: 'https://www.linkedin.com/in/rodrigoandino03/',
