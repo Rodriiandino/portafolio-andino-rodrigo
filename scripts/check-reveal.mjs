@@ -47,7 +47,9 @@ const GAPS = `[...document.querySelectorAll('[data-reveal]')]
   .filter(e => Number(getComputedStyle(e).opacity) < 0.99)
   .map(e => e.tagName.toLowerCase() + '.' + String(e.className).split(' ')[0])`
 
-const UNREVEALED = `document.querySelectorAll('[data-reveal]:not([data-revealed])').length`
+// Filtered-out cards and skills are `hidden`: they are revealed when they show
+const UNREVEALED = `[...document.querySelectorAll('[data-reveal]:not([data-revealed])')]
+  .filter(e => !e.closest('[hidden]')).length`
 
 const ROOT_STATE = `({
   js: document.documentElement.classList.contains('js'),
@@ -101,15 +103,49 @@ try {
   )
   await sleep(1200)
   const before = await evaluate(
-    `document.querySelectorAll('.projects__gallery-item').length`
+    `document.querySelectorAll('.projects__gallery-item:not([hidden])').length`
   )
   await evaluate(`document.querySelector('.projects__btn')?.click()`)
   await sleep(300)
   const after = await evaluate(
-    `document.querySelectorAll('.projects__gallery-item').length`
+    `document.querySelectorAll('.projects__gallery-item:not([hidden])').length`
   )
   check(after > before, `"See all" renders more cards (${before} → ${after})`)
   await walk('after "See all"')
+
+  // Filters only show and hide what is already in the HTML
+  const skills = await evaluate(`(() => {
+    const shown = () =>
+      document.querySelectorAll('.skills__list li:not([hidden])').length
+    const press = category =>
+      document.querySelector('.skills__btn[data-category=' + category + ']').click()
+    const initial = shown()
+    press('all')
+    const all = shown()
+    press('databases')
+    return { initial, all, databases: shown() }
+  })()`)
+  check(
+    skills.all > skills.initial && skills.databases < skills.all,
+    `skill filters work (${skills.initial} → ${skills.all} → ${skills.databases})`
+  )
+  await sleep(1000)
+  const cards = await evaluate(`(async () => {
+    const shown = () =>
+      document.querySelectorAll('.projects__gallery-item:not([hidden])').length
+    const wait = () => new Promise(done => setTimeout(done, 200))
+    const before = shown()
+    document.querySelector('.projects__switch').click()
+    await wait()
+    const practice = shown()
+    document.querySelectorAll('.projects__chip')[1].click()
+    await wait()
+    return { before, practice, filtered: shown() }
+  })()`)
+  check(
+    cards.practice > cards.before && cards.filtered < cards.practice,
+    `project filters work (${cards.before} → ${cards.practice} → ${cards.filtered})`
+  )
 
   // 3. ClientRouter round trip: `js` and the theme survive both swaps
   await evaluate(`localStorage.setItem('darkMode-portafolio-andino', 'true')`)

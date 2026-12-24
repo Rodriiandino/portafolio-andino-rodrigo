@@ -45,6 +45,25 @@ const HELPERS = `
 
 const run = body => `(() => { ${HELPERS} ${body} })()`
 
+// <main> hides its overflow: with a fixed height, whatever does not fit is lost
+// and there is no scroll bar to reach it
+const CUT_BELOW = run(`
+  const clipped = e => {
+    for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) {
+      const { position, overflowY } = getComputedStyle(p)
+      if (/auto|scroll/.test(overflowY) || position === 'fixed') return false
+      if (/hidden|clip/.test(overflowY) &&
+        e.getBoundingClientRect().top >= p.getBoundingClientRect().bottom)
+        return true
+    }
+    return false
+  }
+  return all('body *')
+    .filter(e => ownText(e) || e.matches('a, button, input'))
+    .filter(clipped)
+    .map(describe)
+`)
+
 // <html> and <main> hide the horizontal overflow, so scrollWidth lies: look for
 // content that ends outside the window without a scroller to reach it
 const CUT_OFF = run(`
@@ -208,6 +227,7 @@ try {
       await sleep(200)
       const where = `${path} ${width}`
       report(errors, 'cut off by the window', where, await evaluate(CUT_OFF))
+      report(errors, 'out of reach below', where, await evaluate(CUT_BELOW))
       if (width > MOBILE_MAX) continue
       report(errors, 'tap target under 24x24', where, await evaluate(TARGETS))
       report(warnings, 'text under 12 px', where, await evaluate(TINY_TEXT))

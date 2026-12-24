@@ -13,7 +13,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
-import { launchChrome, requireServer } from './lib/chrome.mjs'
+import { launchChrome, requireServer, sleep } from './lib/chrome.mjs'
 
 const DEVICES = {
   desktop: { width: 1440, height: 900, mobile: false },
@@ -100,6 +100,9 @@ try {
 
         const prefix = `${slug(path)}-${device}-${theme}`
         const wanted = name => !options.only || options.only === name
+        // The browser restores the scroll of the previous theme
+        await evaluate(`scrollTo({ top: 0, behavior: 'instant' })`)
+        await sleep(150)
         if (wanted('top')) await shoot(`${prefix}-top`)
 
         // Load the lazy images, then wait for the layout to settle

@@ -17,6 +17,7 @@
     "check:browser": "node scripts/with-preview.mjs \"npm run -s check:ui\" \"npm run -s check:reveal\"",
     "with:preview": "node scripts/with-preview.mjs",
     "capture": "node scripts/capture.mjs",
+    "og": "node scripts/og-image.mjs",
     "images": "node scripts/add-images.mjs",
     "format": "prettier --write \"src/**/*.{astro,js,jsx,ts,css}\" scripts",
     "lint": "eslint .",
