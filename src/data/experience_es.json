@@ -26,7 +26,7 @@
     "workExperience": [
       {
         "date": "02/2026 - Actualidad",
-        "title": "Líder Técnico",
+        "title": "Tech Lead",
         "complementary": "NotChatbot",
         "description": "Lidero el desarrollo de un CRM con IA para e-commerce, integrado con redes sociales y plataformas de e-commerce. Soy responsable de la calidad del código, la estabilidad en producción, la planificación y las metodologías del equipo. Durante mi gestión, el equipo incorporó MCP y agentes de IA a sus procesos. Participo en la mejora de seguridad, la preparación para pentest, el hosting propio de modelos de IA y la analítica sobre bases OLAP, y doy clases internas sobre herramientas, seguridad y buenas prácticas. Tecnologías: Next.js, React, TypeScript, Convex, Vercel, AI SDK, MCP, APIs de Meta y Clerk.",
         "link": "https://www.notchatbot.com/"
@@ -35,14 +35,14 @@
         "date": "05/2025 - 02/2026",
         "title": "Full Stack Developer",
         "complementary": "NotChatbot",
-        "description": "Me desempeñé como desarrollador fullstack en modalidad remota, desarrollando aplicaciones web en tiempo real. Participante clave en la migración a Convex para funcionalidad de base de datos en tiempo real, implementando WebSockets para sincronización instantánea de datos. Creé y publiqué paquetes de NPM personalizados para el equipo. Participé en el mantenimiento y la mejora de las integraciones con webhooks para redes sociales (Meta) y plataformas de e-commerce (Tienda Nube, Shopify, WooCommerce y VTEX). Mejoré la integración del chatbot de IA para optimización de ventas. Diseñé y mantuve interfaces modernas utilizando React y Next.js, mientras gestioné arquitecturas escalables en tiempo real. Tecnologías utilizadas: React, Next.js, JavaScript, Convex, WebSockets, APIs REST, Webhooks, Integración de IA, paquetes NPM, Tailwind CSS y Git.",
+        "description": "Me desempeñé como desarrollador full stack en modalidad remota, desarrollando aplicaciones web en tiempo real. Participante clave en la migración a Convex para funcionalidad de base de datos en tiempo real, implementando WebSockets para sincronización instantánea de datos. Creé y publiqué paquetes de NPM personalizados para el equipo. Participé en el mantenimiento y la mejora de las integraciones con webhooks para redes sociales (Meta) y plataformas de e-commerce (Tienda Nube, Shopify, WooCommerce y VTEX). Mejoré la integración del chatbot de IA para optimización de ventas. Diseñé y mantuve interfaces modernas utilizando React y Next.js, a la vez que gestionaba arquitecturas escalables en tiempo real. Tecnologías utilizadas: React, Next.js, JavaScript, Convex, WebSockets, APIs REST, Webhooks, Integración de IA, paquetes NPM, Tailwind CSS y Git.",
         "link": "https://www.notchatbot.com/"
       },
       {
         "date": "2024 - Actualidad",
         "title": "Desarrollador de software - Full Stack",
         "complementary": "Freelance",
-        "description": "Diseño y desarrollo aplicaciones web full-stack utilizando tecnologías como React.js, Next.js, Astro y Tailwind CSS en el frontend, y Java con Spring Boot en el backend. Implemente sistemas de seguridad con Spring Security y JWT, y gestiono bases de datos relacionales (MySQL, PostgreSQL). Utilize Docker para contenerizar aplicaciones y despliegue en VPS con Linux, además de integrar soluciones cloud como Cloudflare R2 (compatible con AWS S3) para almacenamiento escalable.",
+        "description": "Diseño y desarrollo aplicaciones web full-stack con React, Next.js, Astro y Tailwind CSS en el frontend, y Java con Spring Boot en el backend. Implemento sistemas de seguridad con Spring Security y JWT, y gestiono bases de datos relacionales (MySQL, PostgreSQL). Uso Docker para contenerizar aplicaciones y desplegarlas en VPS con Linux, e integro soluciones cloud como Cloudflare R2 (compatible con AWS S3) para almacenamiento escalable.",
         "link": ""
       },
       {
@@ -67,14 +67,14 @@
         "date": "04/2023 al 01/2024",
         "title": "Programa Oracle Next Education F2 T5 Back-end",
         "complementary": "ONE - Oracle Next Education - Alura",
-        "description": "Curso destinado al Backend con una experiencia formativa intensiva que abarcó más de 330 horas de contenido especializado. Durante este curso, he consolidado mis conocimientos en tecnologías clave del desarrollo back-end, incluyendo Java, SQL 'MySql', Spring, y Oracle Cloud, como ademas de metodologías ágiles y buenas prácticas de programación.",
+        "description": "Formación intensiva en back-end de más de 330 horas. Consolidé mis conocimientos en Java, SQL (MySQL), Spring y Oracle Cloud, además de metodologías ágiles y buenas prácticas de programación.",
         "link": "https://app.aluracursos.com/user/andinorodrigo03/fullCertificate/7a7bb74f2a0a42146251f5f83344e9b6"
       },
       {
         "date": "11/2023 al 01/2024",
         "title": "Python, Data Science en OCI y Oracle Analytics",
         "complementary": "ONE - Oracle Next Education - Alura",
-        "description": "Curso en el que se abarco en el uso de Python junto con pandas, numpy, matplotlib, seaborn, scikit-learn, Oracle Accelerated Data Science Library (ADSL) y Oracle Analytics Cloud (OAC).",
+        "description": "Curso sobre el uso de Python junto con pandas, numpy, matplotlib, seaborn, scikit-learn, Oracle Accelerated Data Science Library (ADSL) y Oracle Analytics Cloud (OAC).",
         "link": "https://app.aluracursos.com/degree/certificate/d17398d7-6350-41f0-b0ff-ac73f416d951"
       }
     ]
