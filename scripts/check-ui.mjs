@@ -1,12 +1,15 @@
 // Measures the rendered interface in a real headless Chrome, where reading the
 // CSS is not enough: content cut at some width, tap targets that are too small,
 // low contrast in one of the two themes, controls without a name, images that
-// never load. It covers the home and one project page, in es and en.
+// never load. It covers the home and one project page, in es and en, and the
+// colors and the width of every project, since each one has its own accent.
 //
 // Usage: npm run build && npm run check:browser, which serves the build. Against
 // a server of yours: npm run check:ui -- http://localhost:4321
 // CHROME_PATH and CHROME_ARGS: see scripts/lib/chrome.mjs.
 // Errors fail (exit code 1). Warnings need a pair of eyes: use npm run capture.
+import convertTitleToURL from '../src/components/utils/convert_title_to_url.js'
+import projects from '../src/data/projects_es.json' with { type: 'json' }
 import { launchChrome, requireServer, sleep } from './lib/chrome.mjs'
 
 const BASE = (
@@ -249,6 +252,21 @@ try {
     report(errors, 'control without a name', path, await evaluate(NAMELESS))
     report(warnings, 'not in the site font', path, await evaluate(OTHER_FONT))
     console.log(`checked ${path}`)
+  }
+
+  for (const { title } of projects) {
+    const path = `/projects/${convertTitleToURL(title)}/`
+    if (paths.includes(path)) continue
+    for (const theme of THEMES) {
+      await viewport(1440, 900)
+      await open(`${BASE}${path}`, theme)
+      const where = `${path} ${theme}`
+      report(errors, 'contrast under AA', where, await evaluate(CONTRAST))
+    }
+    await viewport(320, 700, true)
+    await sleep(200)
+    report(errors, 'cut off by the window', path, await evaluate(CUT_OFF))
+    report(errors, 'tap target under 24x24', path, await evaluate(TARGETS))
   }
   report(errors, 'uncaught error', 'any page', pageErrors)
 } catch (error) {
