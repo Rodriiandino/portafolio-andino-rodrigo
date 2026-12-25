@@ -3,7 +3,7 @@ import preact from '@astrojs/preact'
 import vercelAdapter from '@astrojs/vercel'
 
 import sitemap from '@astrojs/sitemap'
-import { getSitemapAlternates } from './src/lib/site.js'
+import { CONTENT_UPDATED, getSitemapAlternates } from './src/lib/site.js'
 
 const sitemapAlternates = getSitemapAlternates()
 
@@ -30,7 +30,7 @@ export default defineConfig({
       // array index because their slugs differ per language
       serialize(item) {
         const links = sitemapAlternates.get(item.url)
-        return links ? { ...item, links } : item
+        return { ...item, ...(links && { links }), lastmod: CONTENT_UPDATED }
       }
     })
   ]

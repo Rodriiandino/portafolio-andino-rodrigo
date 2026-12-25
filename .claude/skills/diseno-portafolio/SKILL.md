@@ -6,8 +6,8 @@ description: Cómo escribir UI en el portafolio de Rodrigo sin romper sus conven
 # Escribir interfaz en el portafolio
 
 Astro 7 estático + CSS plano (sin Tailwind) + una sola isla de Preact (la
-galería de proyectos). El sitio tiene cinco mecanismos propios que no se
-deducen leyendo un componente suelto. Esta skill trata de esos cinco.
+galería de proyectos). El sitio tiene siete mecanismos propios que no se
+deducen leyendo un componente suelto. Esta skill trata de esos siete.
 
 Para decidir **qué** mostrar y con qué texto, antes pasá por `ux-portafolio`. Para
 imágenes, `imagenes-portafolio`.
@@ -64,16 +64,19 @@ Reglas que se rompen en silencio:
 - **El estado vive en atributos, nunca en clases.** Preact maneja el `class` de
   las cards y borraría una clase agregada desde afuera en el próximo render.
 - **Contenido que se renderiza después de la carga entra solo**: un
-  `MutationObserver` observa los `[data-reveal]` nuevos (cards de "Ver todos",
-  filtros, la lista de tecnologías que arma `skills-list.js` con `innerHTML`).
+  `MutationObserver` observa los `[data-reveal]` que se agreguen después de cargar.
   No hace falta cablear nada.
 - **Los keyframes animan `translate`/`scale`, no `transform`, y solo tienen
   `from`.** Con `animation-fill-mode: backwards`, al terminar el elemento vuelve
   a sus propios estilos: los `transform` de hover siguen funcionando. Si
   agregás un keyframe nuevo, respetá las tres cosas. La excepción es un
-  elemento que en hover anima la **misma** propiedad individual: durante la
-  entrada, la animación la pisa. Por eso los íconos de tecnologías
-  (`.icon__svg`, que escalan en hover) usan `up` y no `zoom`.
+  elemento que en hover anima la **misma** propiedad individual (`scale` con
+  `zoom`): durante la entrada, la animación la pisa.
+- **Lo filtrado no se desmonta: lleva `hidden`.** Los 16 proyectos están
+  siempre en el HTML (los leen los buscadores y los asistentes); los filtros solo
+  muestran y esconden. Un `[data-reveal]` con `hidden` se revela
+  recién cuando aparece. `Layout.astro` tiene `[hidden] { display: none !important }`
+  porque un `display` propio le ganaría a la regla del navegador.
 - **El foco de teclado revela al instante** (`data-revealed='instant'`, sin
   animación). Esa regla tiene la misma especificidad que las de animación y va
   después: si la movés arriba, pierde y el foco anima de nuevo (ya pasó).
@@ -129,13 +132,71 @@ hidrata y no da error. `Projects.astro` calcula en build el `srcset`, el
 campos que usa; mantené ese recorte. Para hooks y renders, la skill
 `vercel-react-best-practices` aplica casi entera a Preact.
 
-## 6. Lo que se rompe sin avisar
+## 6. La página de proyecto
 
-- **Nada importante solo en `:hover`.** En una pantalla táctil no existe, y hay
+`Project.astro` es una sola plantilla; cada proyecto la hace suya con tres campos
+del JSON: `accent`, `toy` y `highlights`.
+
+- **El color sale de `accent`.** `--accent-solid` es el color tal cual (bordes,
+  brillos y botones, con `--accent-ink` encima). Para **texto** usá siempre
+  `--accent`: en el tema claro lo oscurece hasta que se pueda leer.
+- **La portada se mueve con el scroll, nunca con un reloj** (`project-stage.js`,
+  desde 1101 px). Solo anima `transform` y `opacity`, y mide el visor para caer
+  exactamente encima: si cambiás el tamaño o el `padding` del visor no hay que
+  tocar nada, pero `check:project` tiene que seguir en verde.
+- **En el celular nada viaja**: la portada queda quieta, el contenido sube por
+  encima y las imágenes son una tira con el scroll propio del navegador
+  (`scroll-snap`). No le agregues gestos a mano.
+- **La imagen del visor sigue la sección que se está leyendo** (`data-shot`) hasta
+  que la persona elige una; desde ahí manda ella.
+- **`view-transition-name: project-cover`** une la card con la portada. Tiene que
+  haber uno solo por página: `cover-transition.js` se lo pone a la card recién
+  cuando se la toca.
+
+### Sumar un bloque interactivo
+
+Un juguete chico que muestra qué hace el proyecto. Máximo 1 KB de JS.
+
+1. `src/components/project/toys/Nombre.astro`: recibe `copy` e `images`. Sus
+   scripts arrancan con `onToy('nombre', root => …)`, que ya resuelve ClientRouter.
+2. Textos en `src/i18n/toys.js`, en es y en (`check:content` compara la forma).
+3. Registralo en `Toy.astro` (los estilos comunes `.toy*` están ahí) y poné
+   `"toy": "nombre"` en los dos JSON.
+4. Una línea en `TOYS`, en `scripts/check-project.mjs`: qué se toca y qué cambia.
+
+Que se entienda sin instrucciones, que ande con teclado, que un resultado que
+cambia esté en una región `aria-live` y que no parezca un formulario real.
+
+## 7. El panel de Tecnologías
+
+`Skills.astro` es un anunciador, el panel de luces de una sala de control: elegir
+una tecnología enciende, con su `accent`, los proyectos donde la usó.
+
+- **Todo sale de los datos** (`stack.js`, `technologies`, `experience_*.json`) en el
+  build. `stack-panel.js` solo mueve `data-on`.
+- **Nada cambia de alto ni de lugar al elegir.** Las frases comparten una celda, así
+  el panel mide siempre lo que la más larga. `check:reveal` lo comprueba.
+- **La prueba de lámparas** (todas encienden una vez al llegar) corre una vez por
+  visita y no tiene último keyframe: cada luz termina en su estado real.
+- Es una referencia a su oficio, no un disfraz: sin agujas, tornillos ni rojo de alarma.
+
+## 8. Lo que se rompe sin avisar
+
+- **Las cards de proyectos muestran título y datos al pasar el mouse. Lo decidió
+  Rodrigo por estética: no lo cambies ni lo propongas.** Lo que sí se cuida: con el
+  foco de teclado también aparecen, en pantallas táctiles
+  (`(hover: none) and (pointer: coarse)`) y en el celular se ven siempre, y el texto
+  está siempre en el HTML.
+- **Fuera de eso, nada importante solo en `:hover`.** En una pantalla táctil no existe, y hay
   tablets de más de 768 px. Preguntá por el mouse con `@media (hover: hover)`, no
   por el ancho, y repetí el estado en `:focus-within`.
 - **`<html>` y `<main>` esconden el desborde horizontal**: algo que se sale del
   ancho no hace aparecer una barra, queda cortado. Lo encuentra `check:ui`.
+- **Enlace que cubre la card** (`.item__title a::after`): el enlace no puede tener
+  `transform`, porque pasa a contener al `::after` y la zona se achica al título.
+- **`<details>` abierto por CSS en desktop** (Experiencia) usa `::details-content`
+  dentro de `@supports selector(…)`: sin soporte queda el botón, nunca un texto
+  inaccesible.
 - **Íconos SVG sin `id`.** Un ícono se usa varias veces por página y el `id` (de un
   `clipPath` o un degradado) queda repetido. Los recortes que exporta Figma casi
   siempre sobran: borralos.
@@ -146,7 +207,7 @@ campos que usa; mantené ese recorte. Para hooks y renders, la skill
 
 ```bash
 npm run check                   # contenido, lint, build y HTML compilado
-npm run check:browser           # check:ui + check:reveal, levanta el sitio solo
+npm run check:browser           # check:ui + check:reveal + check:project
 npm run with:preview -- "npm run capture -- --only=projects"
 ```
 

@@ -32,15 +32,23 @@ dato, cambiá la fuente.
 | `llms.txt`, `llms-full.txt`, los `.md` | `src/lib/markdown.js` |
 | Sitemap | `astro.config.mjs` |
 | Bots | `public/robots.txt` |
+| Página de error | `src/pages/404.astro`: una sola, bilingüe y con `noindex` |
+| Imagen al compartir | `npm run og` (skill `imagenes-portafolio`) |
 | Cabecera `Link` hacia el Markdown | `vercel.json` |
 
 ## Reglas de cada página
 
 - Un `<h1>`, y los títulos sin saltos de nivel.
-- **Title** único. Hasta ~60 caracteres se ve entero; con lo más importante
-  adelante, uno más largo se corta sin daño (los de proyecto terminan en
-  `| Rodrigo Andino`).
-- **Description** de 70 a 160, con qué es y para quién. No la repitas entre páginas.
+- **Title** único, de 65 caracteres como máximo. El de un proyecto lo arma
+  `projectSeoTitle` (`site.js`): nombre corto + `features` + `| Rodrigo Andino` si
+  entra. El título visible y el slug siguen siendo el `title` completo. Por eso dos
+  proyectos con el mismo nombre necesitan `features` distintos.
+- **Description** de 70 a 160, con qué es y para quién. La de un proyecto son las
+  primeras oraciones enteras de su `description` (`fitSentences`): si la primera es
+  larguísima, se corta con "…". No la repitas entre páginas.
+- **Todo proyecto está enlazado desde la home en el HTML servido**, aunque la galería
+  lo tenga escondido, y cada página de proyecto enlaza al siguiente
+  (el último, al primero), a la galería y al autor.
 - **Canonical absoluto con barra final**, igual que el sitemap y el hreflang.
 - **hreflang** es, en y x-default (= es), recíproco. Los proyectos se emparejan
   **por índice**: si el orden de los dos JSON difiere, apunta a otro proyecto.
@@ -58,6 +66,11 @@ Los nodos se conectan por `@id`. Una sola persona, `/#person`:
 - `worksFor` es el **primer** ítem de `workExperience`: el trabajo actual va primero.
 - `sameAs` son los perfiles reales. Es lo que más ayuda a que un buscador entienda
   que este Rodrigo Andino es ese de GitHub y LinkedIn.
+
+- `dateModified` del perfil y `lastmod` del sitemap salen de `CONTENT_UPDATED`
+  (`site.js`). Se cambia a mano cuando cambia el contenido, nunca con la fecha del
+  build: Google ignora una fecha que se mueve sola.
+- En `image` va una URL que exista en `public/`: de cada proyecto, solo la portada.
 
 Marcá solo lo que la página muestra. Sin campos vacíos ni inventados.
 

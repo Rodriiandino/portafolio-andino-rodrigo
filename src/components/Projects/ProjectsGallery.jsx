@@ -56,20 +56,28 @@ export default function ProjectsGallery({ projects, locale }) {
     [pool, filter]
   )
 
-  const ordered = useMemo(() => {
-    const highlighted = filtered.filter(p =>
-      highlightedProjects.includes(p.title)
-    )
-    const rest = filtered.filter(p => !highlightedProjects.includes(p.title))
-    return [...highlighted, ...rest]
-  }, [filtered])
+  // Every project is always rendered, and the ones that do not match are
+  // `hidden`: crawlers find a link to each one in the served HTML, and a
+  // filter never mounts a card again
+  const ordered = useMemo(
+    () => [
+      ...projects.filter(p => highlightedProjects.includes(p.title)),
+      ...projects.filter(p => !highlightedProjects.includes(p.title))
+    ],
+    [projects]
+  )
 
-  const showEverything = expanded || filter !== ALL
-  const visible = showEverything ? ordered : ordered.slice(0, INITIAL_LIMIT)
+  // Practice projects are the last ones: with the limit on, the switch would
+  // only change the counter
+  const showEverything = expanded || showPractice || filter !== ALL
+  const matching = ordered.filter(project => filtered.includes(project))
+  const visible = showEverything ? matching : matching.slice(0, INITIAL_LIMIT)
 
   useEffect(() => {
     if (focusIndexRef.current === null || !galleryRef.current) return
-    const links = galleryRef.current.querySelectorAll('.item__title a')
+    const links = galleryRef.current.querySelectorAll(
+      '.projects__gallery-item:not([hidden]) .item__title a'
+    )
     links[focusIndexRef.current]?.focus()
     focusIndexRef.current = null
   }, [visible.length])
@@ -162,9 +170,10 @@ export default function ProjectsGallery({ projects, locale }) {
       </div>
 
       <div className='projects__gallery' ref={galleryRef}>
-        {visible.map(project => (
+        {ordered.map(project => (
           <ProjectsGalleryCard
             key={project.title}
+            hidden={!visible.includes(project)}
             title={project.title}
             description={project.description}
             image={project.cover?.src ?? project.images[0].src}
@@ -176,8 +185,8 @@ export default function ProjectsGallery({ projects, locale }) {
             image_alt={project.images[0].alt}
             title_url={
               locale === 'es'
-                ? `/projects/${convertTitleToURL(project.title)}`
-                : `/en/projects/${convertTitleToURL(project.title)}`
+                ? `/projects/${convertTitleToURL(project.title)}/`
+                : `/en/projects/${convertTitleToURL(project.title)}/`
             }
             link_code={project.github}
             link_demo={project.deploy.demo}
@@ -188,7 +197,7 @@ export default function ProjectsGallery({ projects, locale }) {
         ))}
       </div>
 
-      {visible.length < ordered.length && (
+      {visible.length < matching.length && (
         <button
           type='button'
           className='projects__btn'

@@ -1,6 +1,6 @@
 ---
 name: verificar-cambios
-description: Qué comando corre para comprobar cada tipo de cambio en el portafolio de Rodrigo y qué agarra cada uno — check:content, lint, build, check:site (HTML compilado), check:ui (medidas en Chrome), check:reveal (animaciones) y capture (capturas en los dos temas, idiomas y tamaños). Usala SIEMPRE antes de decir que algo quedó listo, antes de commitear o abrir un PR, después de actualizar dependencias, y cuando algo "anda en dev pero no en producción", no aparece, o hay que mostrar cómo quedó una pantalla.
+description: Qué comando corre para comprobar cada tipo de cambio en el portafolio de Rodrigo y qué agarra cada uno — check:content, lint, build, check:site (HTML compilado), check:ui (medidas en Chrome), check:reveal (animaciones), check:project (páginas de proyecto) y capture (capturas en los dos temas, idiomas y tamaños). Usala SIEMPRE antes de decir que algo quedó listo, antes de commitear o abrir un PR, después de actualizar dependencias, y cuando algo "anda en dev pero no en producción", no aparece, o hay que mostrar cómo quedó una pantalla.
 ---
 
 # Verificar un cambio
@@ -13,17 +13,18 @@ más caro. Corré los que correspondan al cambio, no todos siempre.
 | `npm run check:content` | 1 s | Un idioma sin el otro, slugs repetidos, imágenes que faltan |
 | `npm run lint` | segundos | Errores de JS y de accesibilidad en el marcado |
 | `npm run build` | segundos | Imports rotos, `getStaticPaths`, APIs de Astro mal usadas |
-| `npm run check:site` | 1 s | En el HTML **compilado**: links, anclas e imágenes rotas, `id` repetidos, canonical, hreflang recíproco, JSON-LD que apunta a la nada, `llms.txt` y sitemap completos, animación ligada al scroll que lightningcss rompió, peso de la home |
+| `npm run check:site` | 1 s | En el HTML **compilado**: links, anclas e imágenes rotas, `id` repetidos, canonical, hreflang recíproco, JSON-LD que apunta a la nada, `llms.txt` y sitemap completos, todos los proyectos enlazados desde la home, la 404, animación ligada al scroll que lightningcss rompió, peso de la home |
 | `npm run check:ui` | ~30 s | En Chrome: contenido cortado de 320 a 1920 px, contraste AA en los dos temas, zonas táctiles chicas, controles sin nombre, imágenes que no cargan, tipografía que no es la del sitio |
-| `npm run check:reveal` | ~2 min | Entradas por scroll, ClientRouter, movimiento reducido, sin JS, foco, header y nav |
+| `npm run check:reveal` | ~2 min | Entradas por scroll, ClientRouter, movimiento reducido, sin JS, foco, header y nav, "Ver todos", filtros y el panel de Tecnologías |
+| `npm run check:project` | ~2 min | En las 32 páginas de proyecto: que la portada encaje en el visor y que responda cada bloque interactivo. Además miniaturas, lightbox, tira y pantalla apaisada en celular, ida y vuelta, movimiento reducido, sin JS |
 | `npm run capture` | ~1 min | Nada por sí solo: saca las capturas para **mirarlas** |
 
-`npm run check` encadena los cuatro primeros. Los tres últimos
+`npm run check` encadena los cuatro primeros. Los cuatro últimos
 necesitan el sitio servido, y un comando lo levanta y lo baja solo:
 
 ```bash
 npm run build
-npm run check:browser                                    # check:ui + check:reveal
+npm run check:browser                                    # check:ui + check:reveal + check:project
 npm run with:preview -- "npm run capture -- --lang=es"   # cualquier otro
 ```
 
@@ -34,7 +35,9 @@ npm run with:preview -- "npm run capture -- --lang=es"   # cualquier otro
 | Textos, proyectos, experiencia | `check:content`, `build`, `check:site` |
 | Estilos, componentes, layout | `check`, `check:ui` y **mirar** `capture` |
 | `data-reveal`, `reveal.js`, header, nav, `<html>`, ClientRouter | lo anterior + `check:reveal` |
-| La galería (Preact) | lo anterior: `check:reveal` prueba "Ver todos" |
+| Página de proyecto, visor, un bloque interactivo, `accent`/`toy` | `check`, `check:ui`, `check:project` y **mirar** `capture` |
+| La galería (Preact) | lo anterior: `check:reveal` prueba "Ver todos" y los filtros |
+| El panel de Tecnologías, `stack.js`, `technologies` de un proyecto | `check`, `check:ui`, `check:reveal` y **mirar** `capture` |
 | SEO, JSON-LD, `llms.txt`, rutas | `check` |
 | Dependencias | todo |
 | Solo documentación o skills | nada de esto |
@@ -54,6 +57,8 @@ antes y después, sacá las del `main` con `--out=.captures/antes`.
 
 ## Trampas
 
+- **El Chrome de los chequeos no tiene mouse.** Una regla con `(hover: none)` a secas
+  se activa ahí y las capturas de desktop mienten: sumale `(pointer: coarse)`.
 - **Dev no es producción.** Vite minifica el CSS en el build y puede romper reglas
   que en dev andan. Todo se comprueba sobre el build.
 - **Un cuadradito en lugar de un emoji** en una captura es una fuente que le falta

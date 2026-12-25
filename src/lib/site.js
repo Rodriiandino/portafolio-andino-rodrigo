@@ -16,11 +16,21 @@ export const DEFAULT_LOCALE = 'es'
 export const PERSON_ID = `${SITE_URL}/#person`
 export const WEBSITE_ID = `${SITE_URL}/#website`
 
+/**
+ * Day the visible content last changed: `dateModified` of the profile and
+ * `lastmod` of the sitemap. Edit it by hand when a text, a job or a project
+ * changes, never with the build date: a date that moves alone is ignored.
+ */
+export const CONTENT_UPDATED = '2026-12-25'
+
 export const PERSON_NAME = 'Rodrigo Agustín Andino'
 export const PERSON_SHORT_NAME = 'Rodrigo Andino'
 export const EMAIL = 'andinorodrigo.job@gmail.com'
-export const CV_URL =
-  'https://drive.google.com/drive/folders/1ubdQQywhXjspH7phjBvDsFDLFQEtBPiU?usp=sharing'
+/** The PDF itself, one per language: replace the file in Drive (same link). */
+export const CV_URL = {
+  es: 'https://drive.google.com/file/d/1T6mP-XFye90Zen8TjfvMZi_ynmrrIAhp/view',
+  en: 'https://drive.google.com/file/d/1ynpIPfE7KrFeoWwEtWrQ7_L2JziBwxg-/view'
+}
 export const SOCIAL = {
   github: 'https://github.com/Rodriiandino',
   linkedin: 'https://www.linkedin.com/in/rodrigoandino03/',
@@ -144,13 +154,38 @@ export function truncate(text, max = 155) {
   return `${head.replace(/[,.;:]$/, '')}…`
 }
 
+/**
+ * Whole sentences that fit in `max`, so the text never ends halfway. Falls
+ * back to truncate() when not even the first one fits (or it says too little).
+ */
+export function fitSentences(text, max = 160, min = 70) {
+  const clean = text.replace(/\s+/g, ' ').trim()
+  let fitted = ''
+  // Needs the space: "Next.js" does not end a sentence
+  for (const sentence of clean.split(/(?<=[.!?]) (?=[\p{Lu}¿¡])/u)) {
+    const next = fitted ? `${fitted} ${sentence}` : sentence
+    if (next.length > max) break
+    fitted = next
+  }
+  return fitted.length >= min ? fitted : truncate(clean, max)
+}
+
+const TITLE_MAX = 65
+
+/**
+ * <title> of a project: its short name plus what it is. The visible title and
+ * the slug keep the full one; this only has to fit in a search result.
+ */
+export function projectSeoTitle(project) {
+  const base = `${project.title.split(' | ')[0]}: ${project.features}`
+  const full = `${base} | ${PERSON_SHORT_NAME}`
+  return full.length <= TITLE_MAX ? full : base
+}
+
 /** First year found in a project date like "2023 - 2024". */
 export const firstYear = date => date.match(/\d{4}/)?.[0]
 
 const SKILL_ALIASES = {
-  JS: 'JavaScript',
-  TS: 'TypeScript',
-  'Next js': 'Next.js',
   RAG: 'Retrieval-Augmented Generation (RAG)',
   MCP: 'Model Context Protocol (MCP)'
 }
@@ -199,6 +234,7 @@ function personNode(locale) {
     givenName: 'Rodrigo Agustín',
     familyName: 'Andino',
     url: `${SITE_URL}/`,
+    image: absoluteUrl('/img/rodrigo-andino.webp'),
     email: `mailto:${EMAIL}`,
     jobTitle: job.title,
     description: t(locale, 'bento.description'),
@@ -252,6 +288,7 @@ export function homeSchema(locale, { title, description }) {
         name: title,
         description,
         inLanguage: locale,
+        dateModified: CONTENT_UPDATED,
         isPartOf: { '@id': WEBSITE_ID },
         mainEntity: personRef,
         about: personRef
@@ -275,7 +312,8 @@ export function projectSchema(locale, index, { title, description }) {
     url: project.deploy.demo || pageUrl,
     mainEntityOfPage: pageUrl,
     inLanguage: locale,
-    image: project.images.map(image => absoluteUrl(image.src)),
+    // Only the cover is published at a stable URL (public/projects)
+    image: absoluteUrl(project.images[0].src),
     keywords: project.technologies.join(', '),
     genre: project.features,
     creativeWorkStatus: project.status,

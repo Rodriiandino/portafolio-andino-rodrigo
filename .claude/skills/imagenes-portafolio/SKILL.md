@@ -19,7 +19,9 @@ nombra `<dir>_1.webp`, `<dir>_2.webp`…, copia la portada a `public/` e imprime
 bloque para los dos JSON. Los `alt` van vacíos a propósito: escribilos en es y en.
 
 - `<dir>` es snake_case y **no depende del título** (`omni_resto`).
-- El orden de los archivos es el orden del carrusel. **El primero es la portada**.
+- El orden de los archivos es el orden del visor. **El primero es la portada**, que
+  en la página de proyecto se ve a pantalla completa: lo importante, lejos de los
+  bordes, porque en el celular se recorta a los costados.
 - Si el proyecto ya tiene imágenes, no pisa nada sin `--replace`. Mirá antes qué
   hay: con menos archivos nuevos que viejos, los que sobran quedan.
 
@@ -76,7 +78,11 @@ lleva `width` y `height`; `check:site` avisa si falta.
 
 ## Imagen para compartir (`og:image`)
 
-- La home usa `public/og-image.jpg`; cada proyecto, su portada.
+- La home usa `public/og-image.jpg` (es) y `og-image-en.jpg` (en). **No se editan a
+  mano**: `npm run og` las dibuja con el nombre, el cargo y la foto actuales. Corrélo
+  cuando cambie alguno. Cada proyecto usa su portada.
+- `public/img/rodrigo-andino.webp` es el retrato para buscadores (JSON-LD). Si cambia
+  la foto del bento, cambiala también.
 - El recorte habitual es **1,91:1 (1200×630)**. Lo que queda arriba y abajo de esa
   franja se corta: nada importante cerca de los bordes.
 - Menos de 600 KB, o WhatsApp puede no mostrarla.

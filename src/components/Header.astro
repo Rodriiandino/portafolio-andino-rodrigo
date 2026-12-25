@@ -12,7 +12,7 @@ const { currentLocale = 'es' } = Astro
 
 const t = useTranslations(currentLocale)
 
-const changeLang = currentLocale === 'en' ? '' : 'en'
+const otherLang = currentLocale === 'en' ? 'es' : 'en'
 ---
 
 <header class='header' id='header'>
@@ -20,7 +20,7 @@ const changeLang = currentLocale === 'en' ? '' : 'en'
     {t('a11y.skipToContent')}
   </a>
   <a
-    href={`/${currentLocale === 'es' ? '' : 'en'}`}
+    href={currentLocale === 'es' ? '/' : '/en/'}
     class='header__logo'
     aria-label={t('aria.logoHome')}
   >
@@ -30,7 +30,7 @@ const changeLang = currentLocale === 'en' ? '' : 'en'
   <nav class='header__nav' aria-label={t('aria.mainNav')}>
     <ul class='nav__lists'>
       <li class='list'>
-        <a href={`/${currentLocale === 'es' ? '' : 'en'}`}>{t('nav.home')}</a>
+        <a href={currentLocale === 'es' ? '/' : '/en/'}>{t('nav.home')}</a>
       </li>
       <li class='list'>
         <a href='#experience'>{t('nav.experience')}</a>
@@ -48,9 +48,9 @@ const changeLang = currentLocale === 'en' ? '' : 'en'
   </nav>
   <div class='header__utils'>
     <a
-      href={`/${changeLang}`}
+      href={otherLang === 'en' ? '/en/' : '/'}
       class='utils__button'
-      hreflang={changeLang || 'es'}
+      hreflang={otherLang}
       aria-label={t('aria.changeLang')}
     >
       <IconLanguage />
@@ -83,12 +83,16 @@ const changeLang = currentLocale === 'en' ? '' : 'en'
 
     /* Longhands on purpose: the CSS minifier (lightningcss, Vite 8) folds the
        `animation` shorthand + `animation-timeline` into one invalid shorthand
-       that browsers drop, which kills the scroll animation in production */
-    animation-name: fadeOut;
-    animation-timing-function: linear;
-    animation-fill-mode: both;
-    animation-timeline: scroll();
-    animation-range: 0 300px;
+       that browsers drop, which kills the scroll animation in production.
+       @supports: without scroll timelines the animation would run at once and
+       leave the header invisible */
+    @supports (animation-timeline: scroll()) {
+      animation-name: fadeOut;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll();
+      animation-range: 0 300px;
+    }
   }
 
   /* The scroll animation hides the header; keep it visible while a control

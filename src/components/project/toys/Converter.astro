@@ -1,0 +1,67 @@
+---
+const { copy } = Astro.props
+---
+
+<div class='converter'>
+  <label class='toy__field'>
+    <span>{copy.kind}</span>
+    <select data-kind>
+      {copy.kinds.map(({ id, text, unit }) => (
+        <option value={id} data-unit={unit}>
+          {text}
+        </option>
+      ))}
+    </select>
+  </label>
+  <label class='toy__field'>
+    <span>{copy.amount}</span>
+    <input
+      type='number'
+      inputmode='decimal'
+      step='any'
+      value='10'
+      data-amount
+    />
+  </label>
+</div>
+<p class='toy__result' data-result></p>
+
+<script>
+  import { onToy } from '../../dom/on-toy.js'
+
+  const convert: Record<string, Function> = {
+    length: km => km / 1.609344,
+    temperature: celsius => (celsius * 9) / 5 + 32,
+    time: hours => hours * 60,
+    area: meters => meters / 0.3048 ** 2
+  }
+
+  onToy('converter', (root: HTMLElement) => {
+    const kind = root.querySelector<HTMLSelectElement>('[data-kind]')!
+    const amount = root.querySelector<HTMLInputElement>('[data-amount]')!
+    const result = root.querySelector<HTMLElement>('[data-result]')!
+    const format = new Intl.NumberFormat(document.documentElement.lang, {
+      maximumFractionDigits: 2
+    })
+    const draw = () => {
+      const value = amount.valueAsNumber
+      result.textContent = Number.isNaN(value)
+        ? '–'
+        : `${format.format(convert[kind.value](value))} ${kind.selectedOptions[0].dataset.unit}`
+    }
+    kind.addEventListener('change', draw)
+    amount.addEventListener('input', draw)
+    draw()
+    // From here on, each change is announced
+    result.setAttribute('role', 'status')
+  })
+</script>
+
+<style>
+  .converter {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: 0.9rem;
+    width: 100%;
+  }
+</style>

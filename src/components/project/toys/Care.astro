@@ -1,0 +1,36 @@
+---
+const { copy } = Astro.props
+---
+
+<div class='toy__row'>
+  {copy.facts.map(({ label, value }, index) => (
+    <button
+      type='button'
+      class='toy__chip'
+      aria-pressed={String(index === 0)}
+      data-value={value}
+    >
+      {label}
+    </button>
+  ))}
+</div>
+<p class='toy__result' role='status' data-result>
+  {copy.facts[0].value}
+</p>
+
+<script>
+  import { onToy } from '../../dom/on-toy.js'
+
+  onToy('care', (root: HTMLElement) => {
+    const result = root.querySelector<HTMLElement>('[data-result]')!
+    const buttons = [...root.querySelectorAll<HTMLElement>('[data-value]')]
+    buttons.forEach(button =>
+      button.addEventListener('click', () => {
+        buttons.forEach(other =>
+          other.setAttribute('aria-pressed', String(other === button))
+        )
+        result.textContent = button.dataset.value!
+      })
+    )
+  })
+</script>

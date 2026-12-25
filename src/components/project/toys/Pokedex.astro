@@ -1,0 +1,114 @@
+---
+const { copy } = Astro.props
+const number = index => `#${String(index + 1).padStart(3, '0')}`
+---
+
+<div class='pokedex' data-list={JSON.stringify(copy.list)}>
+  <span class='pokedex__lens' aria-hidden='true'></span>
+  <div class='pokedex__screen' role='status'>
+    <span data-number>{number(0)}</span>
+    <b data-name>{copy.list[0].name}</b>
+    <span data-kind>{copy.list[0].type}</span>
+  </div>
+  <div class='pokedex__keys'>
+    <button type='button' data-step='-1' aria-label={copy.prev}>
+      <svg viewBox='0 0 24 24' aria-hidden='true'>
+        <path d='m14 6-6 6 6 6'></path>
+      </svg>
+    </button>
+    <button type='button' data-step='1' aria-label={copy.next}>
+      <svg viewBox='0 0 24 24' aria-hidden='true'>
+        <path d='m10 6 6 6-6 6'></path>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<script>
+  import { onToy } from '../../dom/on-toy.js'
+
+  onToy('pokedex', (root: HTMLElement) => {
+    const device = root.querySelector<HTMLElement>('[data-list]')!
+    const list: { name: string; type: string }[] = JSON.parse(
+      device.dataset.list!
+    )
+    let current = 0
+    root.querySelectorAll<HTMLElement>('[data-step]').forEach(button =>
+      button.addEventListener('click', () => {
+        current =
+          (current + Number(button.dataset.step) + list.length) % list.length
+        const { name, type } = list[current]
+        root.querySelector('[data-number]')!.textContent =
+          `#${String(current + 1).padStart(3, '0')}`
+        root.querySelector('[data-name]')!.textContent = name
+        root.querySelector('[data-kind]')!.textContent = type
+      })
+    )
+  })
+</script>
+
+<style>
+  .pokedex {
+    width: min(100%, 18rem);
+    display: grid;
+    gap: 1rem;
+    padding: 1.2rem;
+    border: 3px solid #7d1220;
+    border-radius: 1.2rem 1.2rem 2.4rem;
+    background: #c9162b;
+  }
+
+  .pokedex__lens {
+    width: 2.6rem;
+    height: 2.6rem;
+    border: 4px solid #ffffff;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #d7f4ff, #2b9fe0 55%);
+  }
+
+  .pokedex__screen {
+    min-height: 8rem;
+    display: grid;
+    align-content: center;
+    gap: 0.2rem;
+    border: 6px solid #f3f4f6;
+    border-radius: 0.8rem;
+    background: #a8e6a1;
+    color: #10321a;
+  }
+
+  .pokedex__screen b {
+    font-size: 1.5rem;
+  }
+
+  .pokedex__keys {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.6rem;
+  }
+
+  .pokedex__keys button {
+    width: 2.9rem;
+    height: 2.9rem;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: #181823;
+    color: #ffffff;
+    cursor: pointer;
+  }
+
+  .pokedex__keys button:focus-visible {
+    outline-color: #ffffff;
+  }
+
+  .pokedex__keys svg {
+    width: 1.5rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+</style>

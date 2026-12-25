@@ -17,7 +17,7 @@ const HREFLANGS = [...LOCALES, 'x-default']
 const LIMITS = {
   title: 65,
   description: [70, 160],
-  htmlKb: 150,
+  htmlGzipKb: 45,
   // Everything the home downloads before any interaction, gzipped
   homeJsKb: 40,
   homeCssKb: 25,
@@ -127,6 +127,12 @@ for (const file of files) {
   pages.set(pagePath(file), { file, source, html, links, meta, rel, ids })
 }
 
+// The page for unknown addresses: outside of search, so without canonical,
+// translation, JSON-LD or a place in the sitemap
+const NOT_FOUND = '/404.html'
+const notFound = pages.get(NOT_FOUND)
+pages.delete(NOT_FOUND)
+
 const titles = new Map()
 const descriptions = new Map()
 
@@ -194,8 +200,8 @@ function checkMarkup(path, { file, source, html }) {
   if (jump !== -1)
     warn(file, `heading jumps from h${levels[jump - 1]} to h${levels[jump]}`)
 
-  const weight = kb(Buffer.byteLength(source))
-  if (weight > LIMITS.htmlKb) warn(file, `HTML weighs ${weight} KB`)
+  const weight = kb(gzipSync(source).length)
+  if (weight > LIMITS.htmlGzipKb) warn(file, `HTML weighs ${weight} KB gzipped`)
 }
 
 function checkHead(path, page) {
@@ -289,6 +295,11 @@ function checkStructuredData(path, { file, source }) {
         error(file, `JSON-LD has an empty value at ${trail}`)
       if (typeof node === 'string' && /undefined|\[object/.test(node))
         error(file, `JSON-LD has a broken value at ${trail}: ${node}`)
+      if (typeof node === 'string' && node.startsWith(`${SITE}/`)) {
+        const own = new URL(node)
+        if (!resolveFile(own.pathname))
+          error(file, `JSON-LD points to a missing file at ${trail}: ${node}`)
+      }
       if (Array.isArray(node))
         node.forEach((item, index) => visit(item, `${trail}[${index}]`))
       else if (node && typeof node === 'object') {
@@ -310,6 +321,24 @@ for (const [path, page] of pages) {
   checkMarkup(path, page)
   checkHead(path, page)
   checkStructuredData(path, page)
+}
+
+if (!notFound) error('404.html', 'missing: Vercel would show its own page')
+else {
+  checkReferences(NOT_FOUND, notFound)
+  checkMarkup(NOT_FOUND, notFound)
+  if (!/noindex/.test(notFound.meta('robots') ?? ''))
+    error('404.html', 'has to be noindex')
+}
+
+// Every project is one link away from the home, without running JS
+for (const path of pages.keys()) {
+  const home = path.startsWith('/en/') ? '/en/' : '/'
+  if (path === home) continue
+  const linked = tags(pages.get(home)?.html ?? '', 'a').some(
+    item => item.href === path
+  )
+  if (!linked) error(home, `does not link ${path}`)
 }
 
 // ---------- Stylesheets ----------

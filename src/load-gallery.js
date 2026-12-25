@@ -19,6 +19,8 @@ function initGallery() {
   lightbox = new PhotoSwipeLightbox({
     gallery: '#my-gallery',
     children: 'a',
+    // It would go back to the first image opened, which may be hidden by now
+    returnFocus: false,
     pswpModule: () => import('photoswipe'),
     closeTitle: t('gallery.close'),
     zoomTitle: t('gallery.zoom'),
@@ -53,6 +55,34 @@ function initGallery() {
         })
       }
     })
+  })
+
+  // The page follows the lightbox, so closing it lands on the same image
+  let current = 0
+  lightbox.on('change', () => {
+    current = lightbox.pswp.currIndex
+    document.dispatchEvent(
+      new CustomEvent('gallery:change', { detail: current })
+    )
+  })
+  lightbox.on('destroy', () => {
+    document
+      .querySelectorAll('#my-gallery > a')
+      [current]?.focus({ preventScroll: true })
+  })
+
+  // PhotoSwipe leaves the dialog without a name and describes its parts in
+  // English
+  lightbox.on('afterInit', () => {
+    const { element } = lightbox.pswp
+    element.setAttribute('aria-label', t('gallery.label'))
+    element.querySelector('.pswp__counter')?.setAttribute('role', 'status')
+    for (const role of ['carousel', 'slide'])
+      element
+        .querySelectorAll(`[aria-roledescription="${role}"]`)
+        .forEach(part =>
+          part.setAttribute('aria-roledescription', t(`gallery.${role}`))
+        )
   })
 
   lightbox.init()

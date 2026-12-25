@@ -16,6 +16,8 @@
     ],
     "features": "Plataforma E-commerce",
     "date": "2025",
+    "accent": "#b794f6",
+    "toy": "theme",
     "technologies": [
       "Next.js",
       "Payload CMS",
@@ -35,15 +37,15 @@
     "images": [
       {
         "src": "/projects/bp_importados/bp_importados_1.webp",
-        "alt": "BP Importados - Vista Principal modo oscuro"
+        "alt": "BP Importados - Inicio en modo oscuro"
       },
       {
         "src": "/projects/bp_importados/bp_importados_2.webp",
-        "alt": "BP Importados - Vista Principal modo claro"
+        "alt": "BP Importados - Inicio en modo claro"
       },
       {
         "src": "/projects/bp_importados/bp_importados_3.webp",
-        "alt": "BP Importados - Vista del catálogo"
+        "alt": "BP Importados - Categorías de la tienda: iPhone, vapers, PlayStation y Samsung"
       }
     ]
   },
@@ -52,13 +54,19 @@
     "description": "RSDesign es un estudio de diseño con una visión creativa y profesional, que ha trabajado con más de 20 empresas, creado más de 200 flyers y desarrollado múltiples identidades visuales completas. Para fortalecer su presencia, se desarrolló un sitio web moderno y altamente optimizado.",
     "what_i_learned": [
       "Arquitectura de sitios estáticos con Astro Framework",
-      "Implementación de diseño mobile-first con TailwindCSS",
+      "Implementación de diseño mobile-first con Tailwind CSS",
       "Desarrollo seguro y escalable con TypeScript",
       "Animaciones con Intersection Observer",
       "Optimización avanzada de rendimiento web y SEO"
     ],
     "features": "Sitio Web Corporativo",
     "date": "2025",
+    "accent": "#8ea8ff",
+    "toy": "cube",
+    "highlights": [
+      { "value": "+20", "label": "empresas" },
+      { "value": "+200", "label": "flyers creados" }
+    ],
     "technologies": [
       "Astro",
       "Tailwind CSS",
@@ -76,28 +84,28 @@
     "images": [
       {
         "src": "/projects/rsdesign/rsdesign_1.webp",
-        "alt": "RSDesign - Vista Principal"
+        "alt": "RSDesign - Proyecto de redes sociales e inicio en el celular"
       },
       {
         "src": "/projects/rsdesign/rsdesign_2.webp",
-        "alt": "RSDesign - Servicios Destacados"
+        "alt": "RSDesign - Credencial con el logo del estudio"
       },
       {
         "src": "/projects/rsdesign/rsdesign_3.webp",
-        "alt": "RSDesign - Galería de Proyectos"
+        "alt": "RSDesign - Marcas creadas y piezas para redes"
       },
       {
         "src": "/projects/rsdesign/rsdesign_4.webp",
-        "alt": "RSDesign - Branding"
+        "alt": "RSDesign - Caso Force One y contacto por WhatsApp o email"
       }
     ]
   },
   {
     "title": "Andino Trinidad | Portafolio de Diseño Gráfico",
-    "description": "Sitio web profesional para una diseñadora gráfica con más de 4 años de experiencia en el campo visual. Diseñado para mostrar un portfolio de más de 60 proyectos visuales y 20 identidades de marca, con un enfoque en la experiencia del usuario y rendimiento óptimo. El sitio destaca por su velocidad excepcional, accesibilidad y optimización SEO.",
+    "description": "Sitio web profesional para una diseñadora gráfica con más de 4 años de experiencia en el campo visual. Diseñado para mostrar un portafolio de más de 60 proyectos visuales y 20 identidades de marca, con un enfoque en la experiencia del usuario y rendimiento óptimo. El sitio destaca por su velocidad excepcional, accesibilidad y optimización SEO.",
     "what_i_learned": [
       "Arquitectura de sitios estáticos con Astro Framework",
-      "Implementación de diseño mobile-first con TailwindCSS",
+      "Implementación de diseño mobile-first con Tailwind CSS",
       "Optimización avanzada de rendimiento web y SEO",
       "Implementación de animaciones fluidas con Intersection Observer API",
       "Optimización de assets visuales (imágenes y SVG)",
@@ -109,6 +117,12 @@
     ],
     "features": "Portafolio Profesional",
     "date": "2025",
+    "accent": "#ff8fc7",
+    "toy": "deck",
+    "highlights": [
+      { "value": "+60", "label": "proyectos visuales" },
+      { "value": "20", "label": "identidades de marca" }
+    ],
     "technologies": [
       "Astro",
       "Tailwind CSS",
@@ -126,19 +140,19 @@
     "images": [
       {
         "src": "/projects/portafolio_trini/portafolio_trini_1.webp",
-        "alt": "Portafolio Trinidad - Vista Principal"
+        "alt": "Portafolio de Trinidad Andino - Inicio en el celular"
       },
       {
         "src": "/projects/portafolio_trini/portafolio_trini_2.webp",
-        "alt": "Portafolio Trinidad - Proyectos"
+        "alt": "Portafolio de Trinidad Andino - Logos de las marcas que diseñó"
       },
       {
         "src": "/projects/portafolio_trini/portafolio_trini_3.webp",
-        "alt": "Portafolio Trinidad - Experiencia"
+        "alt": "Portafolio de Trinidad Andino - Redes sociales e inicio"
       },
       {
         "src": "/projects/portafolio_trini/portafolio_trini_4.webp",
-        "alt": "Portafolio Trinidad - Contacto"
+        "alt": "Portafolio de Trinidad Andino - Trabajos y \"¿Quién soy?\""
       }
     ]
   },
@@ -154,11 +168,13 @@
       "Integración de sistemas de impresión para comandas de cocina/barra",
       "Desarrollo de sistemas complejos de reportes financieros y análisis",
       "Mejores prácticas de desarrollo multiplataforma",
-      "Desarrollo seguro con tipos usando Rust y TypeScript",
+      "Desarrollo con tipado seguro en Rust y TypeScript",
       "Optimización de consultas y relaciones en base de datos SQLite"
     ],
     "features": "Sistema de Gestión de Escritorio",
     "date": "2025",
+    "accent": "#dfe36a",
+    "toy": "ticket",
     "technologies": [
       "Rust",
       "React",
@@ -174,35 +190,35 @@
       "page": "Aplicación de Escritorio",
       "demo": ""
     },
-    "github": "https://github.com/Rodriiandino/omni-resto",
+    "github": "",
     "images": [
       {
         "src": "/projects/omni_resto/omni_resto_1.webp",
-        "alt": "Omni Resto - Vista del Dashboard"
+        "alt": "Omni Resto - Panel de inicio"
       },
       {
         "src": "/projects/omni_resto/omni_resto_2.webp",
-        "alt": "Omni Resto - Gestión de Comandas"
+        "alt": "Omni Resto - Inventario con estado de stock"
       },
       {
         "src": "/projects/omni_resto/omni_resto_3.webp",
-        "alt": "Omni Resto - Reportes Financieros"
+        "alt": "Omni Resto - Ficha de un plato con receta y costos"
       },
       {
         "src": "/projects/omni_resto/omni_resto_4.webp",
-        "alt": "Omni Resto - Control de Inventario"
+        "alt": "Omni Resto - Pedido de una mesa y recibo para imprimir"
       }
     ]
   },
   {
     "title": "Servicios Rimoldi | Plataforma Web Corporativa de Alto Rendimiento",
-    "description": "Sitio web empresarial altamente optimizado para una compañía líder en movimientos de suelos, con más de 40 años en el mercado. Implementación de prácticas avanzadas de SEO técnico, performance perfecta (100/100 en PageSpeed Insights) y experiencia de usuario excepcional con diseño responsivo de vanguardia.",
+    "description": "Sitio web empresarial altamente optimizado para una compañía líder en movimiento de suelos, con más de 40 años en el mercado. Implementación de prácticas avanzadas de SEO técnico, rendimiento perfecto (100/100 en PageSpeed Insights) y experiencia de usuario excepcional con diseño responsivo de vanguardia.",
     "what_i_learned": [
       "Arquitectura de sitios estáticos con Astro Framework",
       "Optimización avanzada de performance web (100/100 en PageSpeed Insights)",
       "Implementación de animaciones de bajo impacto con Intersection Observer API",
       "Técnicas de optimización extrema de imágenes y assets estáticos",
-      "Diseño responsivo profesional con TailwindCSS",
+      "Diseño responsivo profesional con Tailwind CSS",
       "Desarrollo seguro con TypeScript",
       "Implementación de estrategias avanzadas de SEO técnico",
       "Configuración de meta tags dinámicos y schema markup",
@@ -211,6 +227,11 @@
     ],
     "features": "Sitio Web Corporativo",
     "date": "2025",
+    "accent": "#ffa62b",
+    "toy": "score",
+    "highlights": [
+      { "value": "+40", "label": "años de la empresa en el mercado" }
+    ],
     "technologies": [
       "Astro",
       "Tailwind CSS",
@@ -224,23 +245,23 @@
       "page": "Vercel",
       "demo": "https://www.serviciosrimoldi.com/"
     },
-    "github": "https://github.com/Rodriiandino/servicios-rimoldi",
+    "github": "",
     "images": [
       {
         "src": "/projects/rimoldi/rimoldi_1.webp",
-        "alt": "Homepage - Vista principal"
+        "alt": "Servicios Rimoldi - Página de inicio"
       },
       {
         "src": "/projects/rimoldi/rimoldi_2.webp",
-        "alt": "Mobile View - Diseño responsivo - datos de contacto"
+        "alt": "Servicios Rimoldi - Inicio y proyectos realizados en el celular"
       },
       {
         "src": "/projects/rimoldi/rimoldi_3.webp",
-        "alt": "Maquinaria - Vista de productos"
+        "alt": "Servicios Rimoldi - Flota de maquinaria"
       },
       {
         "src": "/projects/rimoldi/rimoldi_4.webp",
-        "alt": "Servicios - Vista de servicios"
+        "alt": "Servicios Rimoldi - Servicios que ofrece la empresa"
       }
     ]
   },
@@ -250,19 +271,21 @@
     "what_i_learned": [
       "Arquitectura backend empresarial con Spring Boot y PostgreSQL",
       "Implementación de sistema de autenticación JWT con Spring Security",
-      "Optimización de rendimiento con sistema de caché distribuido (Spring Boot y Caffeine)",
+      "Optimización de rendimiento con caché en memoria (Spring Boot y Caffeine)",
       "Desarrollo de sistema de limitación de peticiones con anotaciones personalizadas",
       "Integración con servicios cloud para almacenamiento de imágenes (Cloudflare R2 con API S3)",
       "Gestión avanzada de migraciones de bases de datos con Flyway",
       "Optimización de desarrollo con Lombok y herramientas de generación de código",
       "Documentación profesional de API utilizando especificaciones OpenAPI y Swagger",
       "Desarrollo frontend profesional con React y Next.js",
-      "Implementación de estrategias avanzadas de caché y gestión de datos con TanStack/React-Query",
-      "Interfaz de usuario profesional con TailwindCSS y componentes personalizados",
+      "Implementación de estrategias avanzadas de caché y gestión de datos con TanStack Query",
+      "Interfaz de usuario profesional con Tailwind CSS y componentes personalizados",
       "Arquitectura de seguridad frontend con middleware de autorización en Next.js"
     ],
-    "features": "E-commerce",
+    "features": "Backend y Panel Administrativo",
     "date": "2025",
+    "accent": "#5fd39a",
+    "toy": "admin",
     "technologies": [
       "Spring Boot",
       "Java",
@@ -288,19 +311,19 @@
     "images": [
       {
         "src": "/projects/vivero_irupe/backend_1.webp",
-        "alt": "Panel Administrativo - Dashboard"
+        "alt": "Panel de Vivero Irupé - Listado y detalle de productos en el celular"
       },
       {
         "src": "/projects/vivero_irupe/backend_2.webp",
-        "alt": "Panel Administrativo - Dashboard"
+        "alt": "Panel de Vivero Irupé - Formularios para crear color, temporada y tamaño"
       },
       {
         "src": "/projects/vivero_irupe/backend_3.webp",
-        "alt": "Panel Administrativo - Dashboard"
+        "alt": "Panel de Vivero Irupé - Listado de plantas en modo claro"
       },
       {
         "src": "/projects/vivero_irupe/backend_4.webp",
-        "alt": "Panel Administrativo - Dashboard"
+        "alt": "Panel de Vivero Irupé - Productos con buscador y filtros en desktop"
       }
     ]
   },
@@ -319,8 +342,11 @@
       "Integración de sistemas de comunicación por email con Resend API",
       "Despliegue y configuración avanzada en plataformas cloud"
     ],
-    "features": "Comercio electrónico",
+    "features": "Tienda Online",
     "date": "2025",
+    "accent": "#8ee07a",
+    "toy": "care",
+    "highlights": [{ "value": "+200", "label": "productos en el catálogo" }],
     "technologies": [
       "Astro",
       "React",
@@ -337,42 +363,44 @@
     "images": [
       {
         "src": "/projects/vivero_irupe/vivero_1.webp",
-        "alt": "Página de Vivero Irupe"
+        "alt": "Vivero Irupé - Ficha de un anturio con cuidados y productos similares"
       },
       {
         "src": "/projects/vivero_irupe/vivero_2.webp",
-        "alt": "Página de Vivero Irupe"
+        "alt": "Vivero Irupé - Producto, inicio y ubicación en el celular"
       },
       {
         "src": "/projects/vivero_irupe/vivero_3.webp",
-        "alt": "Página de Vivero Irupe"
+        "alt": "Vivero Irupé - Catálogo de productos en una notebook"
       },
       {
         "src": "/projects/vivero_irupe/vivero_4.webp",
-        "alt": "Página de Vivero Irupe"
+        "alt": "Vivero Irupé - Menú y página \"Nosotros\" en el celular"
       },
       {
         "src": "/projects/vivero_irupe/vivero_5.webp",
-        "alt": "Página de Vivero Irupe"
+        "alt": "Vivero Irupé - Catálogo con los filtros abiertos"
       }
     ]
   },
   {
     "title": "Aprende Japonés | Plataforma Educativa Interactiva con IA",
-    "description": "Aplicación educativa interactiva potenciada por IA para el aprendizaje efectivo de alfabetos japoneses. Sistema avanzado de flashcards con algoritmos de repetición espaciada, generación de ejemplos contextuales mediante IA, chat interactivo para consultas, y experiencia de usuario gamificada para maximizar la retención y el compromiso del estudiante.",
+    "description": "Aplicación educativa interactiva potenciada por IA para el aprendizaje efectivo de los silabarios japoneses (hiragana y katakana). Sistema avanzado de flashcards con algoritmos de repetición espaciada, generación de ejemplos contextuales mediante IA, chat interactivo para consultas, y experiencia de usuario gamificada para maximizar la retención y el compromiso del estudiante.",
     "what_i_learned": [
       "Arquitectura de aplicación web moderna con Next.js",
       "Implementación avanzada de TypeScript para aplicaciones educativas",
-      "Integración de Vercel SDK AI para funcionalidades de IA generativa",
+      "Integración de Vercel AI SDK para funcionalidades de IA generativa",
       "Desarrollo de sistema de generación de ejemplos contextuales con IA",
       "Implementación de chat interactivo con procesamiento de lenguaje natural",
-      "Diseño de interfaz de usuario con TailwindCSS para experiencias de aprendizaje optimizadas",
+      "Diseño de interfaz de usuario con Tailwind CSS para experiencias de aprendizaje optimizadas",
       "Gestión de estado global eficiente con Zustand",
       "Desarrollo de componentes UI escalables con shadcn/ui",
       "Optimización de prompts para generación de contenido educativo"
     ],
     "features": "Plataforma Educativa con IA",
     "date": "2024",
+    "accent": "#ff7a7a",
+    "toy": "kana",
     "technologies": [
       "Next.js",
       "React",
@@ -381,7 +409,7 @@
       "Zustand",
       "Vercel AI SDK"
     ],
-    "status": "En Progreso",
+    "status": "Completo",
     "deploy": {
       "page": "Vercel",
       "demo": "https://aprender-japones-flashcards.vercel.app/"
@@ -390,19 +418,19 @@
     "images": [
       {
         "src": "/projects/learn_japanese/learn_japanese_1.webp",
-        "alt": "Aprende Japonés"
+        "alt": "Aprende Japonés - Tabla de katakana y progreso"
       },
       {
         "src": "/projects/learn_japanese/learn_japanese_2.webp",
-        "alt": "Aprende Japonés"
+        "alt": "Aprende Japonés - Práctica de hiragana en el celular"
       },
       {
         "src": "/projects/learn_japanese/learn_japanese_3.webp",
-        "alt": "Aprende Japonés"
+        "alt": "Aprende Japonés - Tabla de hiragana antes de empezar"
       },
       {
         "src": "/projects/learn_japanese/learn_japanese_4.webp",
-        "alt": "Aprende Japonés"
+        "alt": "Aprende Japonés - Tarjeta de katakana con campo para responder"
       }
     ]
   },
@@ -421,6 +449,8 @@
     ],
     "features": "Sistema de Gestión",
     "date": "2024",
+    "accent": "#ffe066",
+    "toy": "notes",
     "technologies": [
       "Java",
       "Spring Boot",
@@ -438,19 +468,19 @@
     "images": [
       {
         "src": "/projects/note_creation/note_creation_1.webp",
-        "alt": "Note Creation FullStack"
+        "alt": "Note Creation - Página de inicio"
       },
       {
         "src": "/projects/note_creation/note_creation_2.webp",
-        "alt": "Note Creation FullStack"
+        "alt": "Note Creation - Registro, inicio y acceso en el celular"
       },
       {
         "src": "/projects/note_creation/note_creation_3.webp",
-        "alt": "Note Creation FullStack"
+        "alt": "Note Creation - Bienvenida en el celular"
       },
       {
         "src": "/projects/note_creation/note_creation_4.webp",
-        "alt": "Note Creation FullStack"
+        "alt": "Note Creation - Notas, categorías y buscador en desktop"
       }
     ]
   },
@@ -468,6 +498,8 @@
     ],
     "features": "Plataforma IA",
     "date": "2024",
+    "accent": "#ff9a76",
+    "toy": "interview",
     "technologies": [
       "Next.js",
       "React",
@@ -484,25 +516,25 @@
     "images": [
       {
         "src": "/projects/ai_interview/ai_interview_1.webp",
-        "alt": "AI Interview Odyssey"
+        "alt": "AI Interview Odyssey - Página de inicio"
       },
       {
         "src": "/projects/ai_interview/ai_interview_2.webp",
-        "alt": "AI Interview Odyssey"
+        "alt": "AI Interview Odyssey - Elección del entrevistador y del tipo de entrevista"
       },
       {
         "src": "/projects/ai_interview/ai_interview_3.webp",
-        "alt": "AI Interview Odyssey"
+        "alt": "AI Interview Odyssey - Pregunta de la entrevista con respuestas"
       },
       {
         "src": "/projects/ai_interview/ai_interview_4.webp",
-        "alt": "AI Interview Odyssey"
+        "alt": "AI Interview Odyssey - Resultados y resumen al terminar"
       }
     ]
   },
   {
     "title": "Foro API SpringBoot | API RESTful Escalable",
-    "description": "API RESTful de alto rendimiento desarrollada con Spring Boot. Implementa autenticación JWT, autorización basada en roles, persistencia optimizada con JPA y documentación OpenAPI completa. Sistema extensible con gestión avanzada de excepciones y validación de datos.",
+    "description": "API RESTful para un foro, desarrollada con Spring Boot, con autenticación JWT, autorización por roles y documentación OpenAPI completa. Persistencia optimizada con JPA, gestión avanzada de excepciones y validación de datos.",
     "what_i_learned": [
       "Arquitectura avanzada con Spring Framework",
       "Implementación de seguridad empresarial con Spring Security",
@@ -515,12 +547,10 @@
     ],
     "features": "API RESTful",
     "date": "2023",
-    "technologies": [
-      "Java",
-      "Spring Boot",
-      "MySQL"
-    ],
-    "status": "En Progreso",
+    "accent": "#61affe",
+    "toy": "routes",
+    "technologies": ["Java", "Spring Boot", "MySQL"],
+    "status": "Completo",
     "deploy": {
       "page": "No Deploy",
       "demo": ""
@@ -529,15 +559,15 @@
     "images": [
       {
         "src": "/projects/foro_api_springboot/foro_api_springboot_1.webp",
-        "alt": "Foro API SpringBoot"
+        "alt": "Foro API - Endpoints de comentarios, temas y categorías en Swagger"
       },
       {
         "src": "/projects/foro_api_springboot/foro_api_springboot_2.webp",
-        "alt": "Foro API SpringBoot"
+        "alt": "Foro API - Endpoints de publicaciones, usuarios y autenticación en Swagger"
       },
       {
         "src": "/projects/foro_api_springboot/foro_api_springboot_3.webp",
-        "alt": "Foro API SpringBoot"
+        "alt": "Foro API - Diagrama de la base de datos"
       }
     ]
   },
@@ -553,12 +583,9 @@
     ],
     "features": "Sistema de Gestión",
     "date": "2023",
-    "technologies": [
-      "Java",
-      "JDBC",
-      "MySQL",
-      "JavaFX"
-    ],
+    "accent": "#e0b080",
+    "toy": "stay",
+    "technologies": ["Java", "JDBC", "MySQL", "JavaFX"],
     "status": "Completo",
     "deploy": {
       "page": "Aplicación de Escritorio",
@@ -568,17 +595,18 @@
     "images": [
       {
         "src": "/projects/hotel_alura/hotel_alura_1.webp",
-        "alt": "Hotel Alura"
+        "alt": "Hotel Alura - Inicio de sesión"
       },
       {
         "src": "/projects/hotel_alura/hotel_alura_2.webp",
-        "alt": "Hotel Alura"
+        "alt": "Hotel Alura - Formularios de reserva y registro de huésped"
       },
       {
         "src": "/projects/hotel_alura/hotel_alura_3.webp",
-        "alt": "Hotel Alura"
+        "alt": "Hotel Alura - Listado de huéspedes y reservas"
       }
-    ]
+    ],
+    "archived": true
   },
   {
     "title": "Inmobiliaria Next.js | Plataforma Inmobiliaria Moderna",
@@ -593,11 +621,9 @@
     ],
     "features": "Plataforma Web",
     "date": "2023 - 2024",
-    "technologies": [
-      "Next.js",
-      "React",
-      "MySQL"
-    ],
+    "accent": "#d9b665",
+    "toy": "finder",
+    "technologies": ["Next.js", "React", "MySQL"],
     "status": "Completo",
     "deploy": {
       "page": "No Deploy",
@@ -607,15 +633,15 @@
     "images": [
       {
         "src": "/projects/inmobiliaria_next14/inmobiliaria_next14_1.webp",
-        "alt": "Inmobiliaria con Next.js 14"
+        "alt": "Inmobiliaria con Next.js - Página de inicio"
       },
       {
         "src": "/projects/inmobiliaria_next14/inmobiliaria_next14_2.webp",
-        "alt": "Inmobiliaria con Next.js 14"
+        "alt": "Inmobiliaria con Next.js - Ficha de una casa en el celular"
       },
       {
         "src": "/projects/inmobiliaria_next14/inmobiliaria_next14_3.webp",
-        "alt": "Inmobiliaria con Next.js 14"
+        "alt": "Inmobiliaria con Next.js - Propiedades con filtros"
       }
     ],
     "archived": true
@@ -631,12 +657,9 @@
     ],
     "features": "Aplicación Web",
     "date": "2023",
-    "technologies": [
-      "HTML",
-      "CSS",
-      "JavaScript",
-      "Astro"
-    ],
+    "accent": "#ff6b6b",
+    "toy": "pokedex",
+    "technologies": ["HTML", "CSS", "JavaScript", "Astro"],
     "status": "Completo",
     "deploy": {
       "page": "Netlify",
@@ -646,11 +669,11 @@
     "images": [
       {
         "src": "/projects/1erGeneracion_pokedex/1erGeneracion_pokedex_1.webp",
-        "alt": "1erGeneracionPokedex"
+        "alt": "Pokedex Gen 1 - Ficha de Bulbasaur en desktop"
       },
       {
         "src": "/projects/1erGeneracion_pokedex/1erGeneracion_pokedex_2.webp",
-        "alt": "1erGeneracionPokedex"
+        "alt": "Pokedex Gen 1 - Ficha de Bulbasaur en el celular"
       }
     ],
     "archived": true
@@ -659,16 +682,15 @@
     "title": "Conversor Universal de Unidades en Java",
     "description": "Aplicación de conversión potente y versátil basada en Java que maneja sin problemas tasas de cambio de divisas en tiempo real, cálculos precisos de temperatura, conversiones exactas de tiempo y mediciones completas de área y longitud. Construida con JavaFX para una interfaz de usuario intuitiva, esta herramienta de conversión todo en uno integra datos de API de divisas en vivo para garantizar conversiones financieras actualizadas, mientras proporciona conversiones instantáneas sin conexión para unidades físicas. Perfecta para estudiantes, profesionales y cualquier persona que necesite conversiones de unidades rápidas y precisas.",
     "what_i_learned": [
-      "Usar una API externa para obtener tasas de cambio actualizadas",
-      "Crear diseños con JavaFX",
-      "Mejorar mis habilidades de programación en Java"
+      "Uso de una API externa para obtener tasas de cambio actualizadas",
+      "Creación de interfaces con JavaFX",
+      "Mejora de mis habilidades de programación en Java"
     ],
     "features": "Aplicación de Escritorio",
     "date": "2023",
-    "technologies": [
-      "Java",
-      "JavaFX"
-    ],
+    "accent": "#3df5c4",
+    "toy": "converter",
+    "technologies": ["Java", "JavaFX"],
     "status": "Completo",
     "deploy": {
       "page": "No Deploy",
@@ -678,41 +700,39 @@
     "images": [
       {
         "src": "/projects/conversor/conversor_1.webp",
-        "alt": "Converter"
+        "alt": "Conversor de unidades - Dólar a peso argentino"
       }
     ],
     "archived": true
   },
   {
     "title": "Encriptador Texto | Cifrado de Mensajes",
-    "description": "Innovadora aplicación web de encriptación que transforma mensajes en texto cifrado de forma segura y elegante. Desarrollada con tecnologías web modernas como parte del programa Oracle Next Education. Interfaz intuitiva que permite encriptar y desencriptar texto instantáneamente con animaciones fluidas y diseño responsive.",
+    "description": "Aplicación web que codifica y decodifica mensajes sustituyendo vocales, desarrollada como desafío del programa Oracle Next Education. Interfaz intuitiva, con animaciones y diseño responsivo.",
     "what_i_learned": [
-      "Implementación de algoritmos de encriptación y manejo seguro de datos",
+      "Implementación de un algoritmo de sustitución de texto",
       "Desarrollo de interfaces interactivas y responsivas con JavaScript moderno",
       "Optimización del rendimiento y experiencia de usuario en aplicaciones web",
       "Mejores prácticas de diseño UI/UX y accesibilidad web"
     ],
     "features": "Aplicación Web",
     "date": "2023",
-    "technologies": [
-      "HTML",
-      "CSS",
-      "JavaScript"
-    ],
+    "accent": "#f3e6a8",
+    "toy": "cipher",
+    "technologies": ["HTML", "CSS", "JavaScript"],
     "status": "Completo",
     "deploy": {
-      "page": "github",
+      "page": "GitHub Pages",
       "demo": "https://rodriiandino.github.io/Challenge_One_Encriptador_G5/"
     },
     "github": "https://github.com/Rodriiandino/Challenge_One_Encriptador_G5",
     "images": [
       {
         "src": "/projects/encriptador/encriptador_1.webp",
-        "alt": "Encriptado de Texto"
+        "alt": "Encriptador de texto - Mensaje y resultado en desktop"
       },
       {
         "src": "/projects/encriptador/encriptador_2.webp",
-        "alt": "Encriptado de Texto"
+        "alt": "Encriptador de texto - Mensaje y resultado en el celular"
       }
     ],
     "archived": true

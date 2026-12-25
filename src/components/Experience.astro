@@ -3,12 +3,33 @@ import { IconExperience } from './icons/icons'
 
 import { useTranslations } from '../i18n/utils'
 import ExperienceTimeLineItem from './ExperienceTimeLineItem.astro'
-import experience_es from '../data/experience_es.json'
-import experience_en from '../data/experience_en.json'
+import { getExperience } from '../lib/site.js'
 
 const { currentLocale = 'es' } = Astro
 
 const t = useTranslations(currentLocale)
+const { workExperience, education, professionalCourses } =
+  getExperience(currentLocale)
+
+const groups = [
+  {
+    title: t('experience.work'),
+    items: workExperience,
+    linkText: t('experience.btn'),
+    // On small screens the details start folded, except the current job
+    openFirst: true
+  },
+  {
+    title: t('experience.education'),
+    items: education,
+    linkText: t('experience.btn')
+  },
+  {
+    title: t('experience.course'),
+    items: professionalCourses,
+    linkText: t('experience.btnCourse')
+  }
+]
 ---
 
 <section class='experience' id='experience'>
@@ -19,72 +40,24 @@ const t = useTranslations(currentLocale)
     {t('experience.description')}
   </p>
   <article class='experience__timeline'>
-    <div>
-      <h3 class='timeline__title-theme' data-reveal='up'>
-        {t('experience.work')}
-      </h3>
-      <ol class='timeline'>
-        {currentLocale === 'es'
-          ? experience_es?.map(item =>
-              item.workExperience?.map(workItem => (
-                <li class='timeline__item' data-reveal='up'>
-                  <ExperienceTimeLineItem {...workItem} />
-                </li>
-              ))
-            )
-          : experience_en?.map(item =>
-              item.workExperience?.map(workItem => (
-                <li class='timeline__item' data-reveal='up'>
-                  <ExperienceTimeLineItem {...workItem} />
-                </li>
-              ))
-            )}
-      </ol>
-    </div>
-    <div>
-      <h3 class='timeline__title-theme' data-reveal='up'>
-        {t('experience.education')}
-      </h3>
-      <ol class='timeline'>
-        {currentLocale === 'es'
-          ? experience_es?.map(item =>
-              item.education?.map(educationItem => (
-                <li class='timeline__item' data-reveal='up'>
-                  <ExperienceTimeLineItem {...educationItem} />
-                </li>
-              ))
-            )
-          : experience_en?.map(item =>
-              item.education?.map(educationItem => (
-                <li class='timeline__item' data-reveal='up'>
-                  <ExperienceTimeLineItem {...educationItem} />
-                </li>
-              ))
-            )}
-      </ol>
-    </div>
-    <div>
-      <h3 class='timeline__title-theme' data-reveal='up'>
-        {t('experience.course')}
-      </h3>
-      <ol class='timeline'>
-        {currentLocale === 'es'
-          ? experience_es?.map(item =>
-              item.professionalCourses?.map(coursesItem => (
-                <li class='timeline__item' data-reveal='up'>
-                  <ExperienceTimeLineItem {...coursesItem} />
-                </li>
-              ))
-            )
-          : experience_en?.map(item =>
-              item.professionalCourses?.map(coursesItem => (
-                <li class='timeline__item' data-reveal='up'>
-                  <ExperienceTimeLineItem {...coursesItem} />
-                </li>
-              ))
-            )}
-      </ol>
-    </div>
+    {groups.map(({ title, items, linkText, openFirst }) => (
+      <div>
+        <h3 class='timeline__title-theme' data-reveal='up'>
+          {title}
+        </h3>
+        <ol class='timeline'>
+          {items.map((item, index) => (
+            <li class='timeline__item' data-reveal='up'>
+              <ExperienceTimeLineItem
+                {...item}
+                linkText={linkText}
+                open={openFirst && index === 0}
+              />
+            </li>
+          ))}
+        </ol>
+      </div>
+    ))}
   </article>
 </section>
 

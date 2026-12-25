@@ -1,0 +1,102 @@
+---
+const { copy } = Astro.props
+---
+
+<div class='toy__row'>
+  {copy.dishes.map((dish, index) => (
+    <button type='button' class='toy__chip' data-dish={index}>
+      + {dish}
+    </button>
+  ))}
+</div>
+<div class='ticket' data-ticket>
+  <p class='ticket__head'>
+    <b>{copy.table}</b>
+    <span role='status' data-state data-open={copy.open} data-sent={copy.sent}>
+      {copy.open}
+    </span>
+  </p>
+  <ul>
+    {copy.dishes.map((dish, index) => (
+      <li data-line={index} hidden={index > 0}>
+        <span data-count>1</span> × {dish}
+      </li>
+    ))}
+  </ul>
+</div>
+<p class='sr-only' role='status' data-added></p>
+<button type='button' class='toy__button' data-send>
+  {copy.send}
+</button>
+
+<script>
+  import { onToy } from '../../dom/on-toy.js'
+
+  onToy('ticket', (root: HTMLElement) => {
+    const ticket = root.querySelector<HTMLElement>('[data-ticket]')!
+    const state = root.querySelector<HTMLElement>('[data-state]')!
+    const added = root.querySelector<HTMLElement>('[data-added]')!
+    const lines = [...root.querySelectorAll<HTMLElement>('[data-line]')]
+    const counts = lines.map((_, index) => (index === 0 ? 1 : 0))
+
+    const draw = () =>
+      lines.forEach((line, index) => {
+        line.hidden = !counts[index]
+        line.querySelector('[data-count]')!.textContent = String(counts[index])
+      })
+
+    root.querySelectorAll<HTMLElement>('[data-dish]').forEach(button =>
+      button.addEventListener('click', () => {
+        // A sent order is closed: the next dish starts a new one
+        if (ticket.hasAttribute('data-gone')) {
+          counts.fill(0)
+          ticket.removeAttribute('data-gone')
+          state.textContent = state.dataset.open!
+        }
+        const index = Number(button.dataset.dish)
+        counts[index] = Math.min(counts[index] + 1, 9)
+        draw()
+        added.textContent = lines[index].textContent
+      })
+    )
+    root.querySelector('[data-send]')!.addEventListener('click', () => {
+      ticket.setAttribute('data-gone', '')
+      state.textContent = state.dataset.sent!
+    })
+  })
+</script>
+
+<style>
+  .ticket {
+    width: min(100%, 17rem);
+    min-height: 10rem;
+    padding: 1.1rem 1.2rem 1.6rem;
+    background: #fffdf5;
+    color: #181823;
+    text-align: left;
+    /* Torn paper */
+    mask:
+      linear-gradient(#000 0 0) top / 100% calc(100% - 0.6rem) no-repeat,
+      conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg)
+        bottom / 1.2rem 0.6rem repeat-x;
+    transition: transform 0.4s ease;
+  }
+
+  .ticket[data-gone] {
+    transform: translateY(-0.6rem) rotate(-2deg);
+  }
+
+  .ticket__head {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 0.6rem;
+    margin-bottom: 0.6rem;
+    border-bottom: 2px dashed #18182366;
+  }
+
+  .ticket li {
+    padding: 0.15rem 0;
+    font-variant-numeric: tabular-nums;
+  }
+</style>

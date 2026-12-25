@@ -1,907 +1,1264 @@
 ---
 import { useTranslations } from '../../i18n/utils'
 import Layout from '../../layouts/Layout.astro'
-import projects_es from '../../data/projects_es.json'
-import projects_en from '../../data/projects_en.json'
 import convertTitleToURL from '../utils/convert_title_to_url'
-import { IconCode, IconDemo } from '../../components/icons/icons'
-import { truncate } from '../../lib/site.js'
+import { IconCode, IconDemo, IconLanguage } from '../../components/icons/icons'
+import Toy from '../project/Toy.astro'
+import { skillsData } from '../../data/skills.js'
+import {
+  EMAIL,
+  PERSON_NAME,
+  fitSentences,
+  getProjects,
+  homePath,
+  projectPath,
+  projectSeoTitle
+} from '../../lib/site.js'
 import { getResponsiveImage } from '../utils/responsive_image'
 
 const { title } = Astro.params
 const { currentLocale = 'es' } = Astro
 const t = useTranslations(currentLocale)
 
-const project = (() => {
-  const projects = currentLocale === 'es' ? projects_es : projects_en
+const projects = getProjects(currentLocale)
+const index = projects.findIndex(
+  project => convertTitleToURL(project.title) === title
+)
+const project = projects[index]
 
-  return projects.find(project => convertTitleToURL(project.title) === title)
-})()
+// The visible heading is the whole title, in two sizes
+const splitTitle = ({ title, features }) => {
+  const [name, tagline = features] = title.split(' | ')
+  return { name, tagline }
+}
+const { name, tagline } = splitTitle(project)
 
-const images = import.meta.glob<{ default: ImageMetadata }>(
+// The first sentence says what it is; the rest is for whoever wants more
+const [lead, ...rest] = project.description.split(/(?<=\.)\s+/)
+
+const VISIBLE_LEARNINGS = 4
+const learnings = project.what_i_learned.slice(0, VISIBLE_LEARNINGS)
+const moreLearnings = project.what_i_learned.slice(VISIBLE_LEARNINGS)
+
+const NOT_DEPLOYED = ['No Deploy', 'Not Deployed']
+const facts = [
+  { label: t('project.date'), value: project.date },
+  { label: t('project.characteristics'), value: project.features },
+  !NOT_DEPLOYED.includes(project.deploy.page) && {
+    label: t('project.platform'),
+    value: project.deploy.page
+  }
+].filter(Boolean)
+
+const icons = new Map(
+  Object.values(skillsData)
+    .flat()
+    .map(({ name, icon }) => [name, icon])
+)
+const technologies = project.technologies.map(name => ({
+  name,
+  icon: icons.get(name.replace('Vercel AI SDK', 'AI SDK'))
+}))
+
+const links = [
+  project.deploy.demo && {
+    href: project.deploy.demo,
+    text: t('project.viewDemo'),
+    Icon: IconDemo
+  },
+  project.github && {
+    href: project.github,
+    text: t('project.viewCode'),
+    Icon: IconCode
+  }
+].filter(Boolean)
+
+// Projects are paired by position, so the translation has the same index
+const otherLocale = currentLocale === 'es' ? 'en' : 'es'
+
+// The next one in the list, going round and skipping the practice projects
+const nextIndex = projects
+  .map((_, offset) => (index + 1 + offset) % projects.length)
+  .find(i => i !== index && !projects[i].archived)!
+const next = projects[nextIndex]
+
+const files = import.meta.glob<{ default: ImageMetadata }>(
   '/src/assets/projects/**/*',
   { eager: true }
 )
 
-function getImagePath(fileName: string | undefined) {
-  if (!fileName) return null
-
-  let normalizedPath = fileName
-
-  if (normalizedPath.startsWith('/projects/')) {
-    normalizedPath = normalizedPath.substring('/projects/'.length)
-  }
-
-  const path = `/src/assets/projects/${normalizedPath}`
-
-  const imageModule = images[path]
-
-  if (!imageModule) {
-    console.error(`Image not found: ${path}`)
-    return null
-  }
-
-  return imageModule.default
+// `src` in the JSON is the public path; the originals have the same one inside
+// src/assets
+function getFile(src: string) {
+  const file = files[`/src/assets${src}`]
+  if (!file) throw new Error(`Image not found: ${src}`)
+  return file.default
 }
 
-// The page shows each image at most 700 CSS px wide (.project__image img), so
-// it gets a resized srcset (1x/2x) while the link keeps the original file for
-// the PhotoSwipe lightbox. Widths never upscale the original.
-const DISPLAY_WIDTHS = [700, 1400]
-const DISPLAY_SIZES = '(max-width: 700px) 100vw, 700px'
+// Some originals are close to 4000 px wide: only the lightbox gets those
+const MAX_WIDTH = 1920
 
-const galleryImages = await Promise.all(
-  project.images.map(async image => {
-    const original = getImagePath(image.src)
-    if (!original) return null
-
-    const display = await getResponsiveImage(original, {
-      widths: DISPLAY_WIDTHS,
-      width: DISPLAY_WIDTHS[0],
-      quality: 85
-    })
-
-    return { alt: image.alt, original, display }
+const shots = await Promise.all(
+  project.images.map(async ({ src, alt }) => {
+    const original = getFile(src)
+    const [display, thumb] = await Promise.all([
+      getResponsiveImage(original, {
+        widths: [480, 720, 960, 1440],
+        width: 720,
+        quality: 82,
+        max: MAX_WIDTH
+      }),
+      getResponsiveImage(original, { widths: [160], width: 160, quality: 70 })
+    ])
+    return { alt, original, display, thumb: thumb.src }
   })
 )
 
-const seoTitle = `${project.title} | Rodrigo Andino`
+const getCover = src =>
+  getResponsiveImage(getFile(src), {
+    widths: [480, 720, 960, 1440, 1920],
+    width: 960,
+    quality: 72,
+    max: MAX_WIDTH
+  })
+const cover = await getCover(project.images[0].src)
+const nextCover = await getCover(next.images[0].src)
 
-// Meta description: the project's own summary, cut to ~155 chars
-const seoDescription = truncate(project.description, 155)
+const ratio = cover.width / cover.height
+// On a phone the picture is cropped and has a gradient on top: the width of
+// the window is sharp enough, and it is the LCP
+const COVER_SIZES = `(max-width: 1100px) 100vw, max(100vw, ${Math.round(ratio * 100)}vh)`
+const SHOT_SIZES = '(max-width: 1100px) 84vw, 50vw'
+
+// Meta description: the first whole sentences of the project's own summary
+const seoTitle = projectSeoTitle(project)
+const seoDescription = fitSentences(project.description)
 ---
 
 <Layout
   title={seoTitle}
   description={seoDescription}
   image={project.images[0].src}
+  imageAlt={project.images[0].alt}
 >
-  <main class='project__page' id='main-content'>
-    <div class='back-button-container'>
-      <a
-        href={currentLocale === 'es' ? '/#projects' : '/en/#projects'}
-        class='back-button'
-      >
+  <main
+    class='project'
+    id='main-content'
+    data-project
+    style={`--accent-solid: ${project.accent}; --ratio: ${ratio.toFixed(4)}`}
+  >
+    <div class='project__bar'>
+      <a href={`${homePath(currentLocale)}#projects`} class='project__pill'>
         <svg
           aria-hidden='true'
-          focusable='false'
-          xmlns='http://www.w3.org/2000/svg'
-          fill='none'
           viewBox='0 0 24 24'
-          stroke-width='2'
+          fill='none'
           stroke='currentColor'
-          class='w-6 h-6'
+          stroke-width='2'
+          stroke-linecap='round'
+          stroke-linejoin='round'
         >
-          <path
-            stroke-linecap='round'
-            stroke-linejoin='round'
-            d='M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18'
-          ></path>
+          <path d='M10.5 19.5 3 12l7.5-7.5M3 12h18'></path>
         </svg>
-        <span class='back-button__text'>{t('project.back')}</span>
+        {t('project.back')}
+      </a>
+      <a
+        href={projectPath(otherLocale, index)}
+        hreflang={otherLocale}
+        class='project__pill project__pill--language'
+        aria-label={t('aria.changeLang')}
+      >
+        <IconLanguage />
       </a>
     </div>
 
-    <div class='project__buttons'>
-      <div class='buttons__container'>
-        <button
-          type='button'
-          class='project__image-button'
-          id='button-left'
-          aria-label={t('project.prevImage')}
-          aria-controls='my-gallery'
-        >
-          <svg
-            aria-hidden='true'
-            focusable='false'
-            xmlns='http://www.w3.org/2000/svg'
-            fill='none'
-            viewBox='0 0 24 24'
-            stroke-width='2'
-            stroke='currentColor'
-            class='w-6 h-6'
-          >
-            <path
-              stroke-linecap='round'
-              stroke-linejoin='round'
-              d='M6.75 15.75 3 12m0 0l3.75-3.75M3 12h18'
-            ></path>
-          </svg>
-        </button>
-        <button
-          type='button'
-          class='project__image-button'
-          id='button-right'
-          aria-label={t('project.nextImage')}
-          aria-controls='my-gallery'
-        >
-          <svg
-            aria-hidden='true'
-            focusable='false'
-            xmlns='http://www.w3.org/2000/svg'
-            fill='none'
-            viewBox='0 0 24 24'
-            stroke-width='2'
-            stroke='currentColor'
-            class='w-6 h-6'
-          >
-            <path
-              stroke-linecap='round'
-              stroke-linejoin='round'
-              d='M17.25 8.25 21 12m0 0-3.75 3.75M21 12H3'
-            ></path>
-          </svg>
-        </button>
+    {/* Decoration: the same image, with its text, is in the viewer */}
+    <div class='cover' data-cover aria-hidden='true'>
+      <div class='cover__box' data-cover-box>
+        <img
+          src={cover.src}
+          srcset={cover.srcset}
+          sizes={COVER_SIZES}
+          width={cover.width}
+          height={cover.height}
+          alt=''
+          loading='eager'
+          fetchpriority='high'
+        />
       </div>
-      <p
-        class='sr-only'
-        id='image-status'
-        role='status'
-        data-template={t('project.imageStatus')}
-      ></p>
+      <div class='cover__scrim' data-cover-scrim></div>
     </div>
-    <div class='project__image' id='my-gallery'>
-      {galleryImages.map((image, index) => {
-        if (!image) return null
-        const { original, display } = image
-        return (
-          <a
-            href={original.src}
-            data-cropped='true'
-            data-pswp-width={original.width}
-            data-pswp-height={original.height}
-            class={index === 0 ? 'gallery-item active' : 'gallery-item'}
-            style={index === 0 ? '' : 'display: none;'}
-          >
-            <img
-              src={display.src}
-              srcset={display.srcset}
-              sizes={DISPLAY_SIZES}
-              width={original.width}
-              height={original.height}
-              alt={image.alt}
-              id={`img-${index}`}
-              loading={index === 0 ? 'eager' : 'lazy'}
-              fetchpriority={index === 0 ? 'high' : undefined}
-              decoding='async'
-            />
-          </a>
-        )
-      })}
-    </div>
-    <div class='project__aside-container'>
-      <button
-        type='button'
-        class='aside__move-top'
-        aria-label={t('project.toggleDetails')}
-        aria-expanded='false'
-        aria-controls='project-aside'
-      >
-        <svg
-          aria-hidden='true'
-          focusable='false'
-          xmlns='http://www.w3.org/2000/svg'
-          fill='none'
-          viewBox='0 0 24 24'
-          stroke-width='2'
-          stroke='currentColor'
-          class='w-6 h-6'
-        >
-          <path
-            stroke-linecap='round'
-            stroke-linejoin='round'
-            d='M3.75 9h16.5m-16.5 6.75h16.5'
-          ></path>
-        </svg>
-      </button>
-      <aside class='project__aside' id='project-aside'>
-        <div>
-          <h1 class='aside__title' id='title'>
-            {project.title}
-          </h1>
-          <p class='aside__description'>{project.description}</p>
-        </div>
 
-        <div>
-          <h2 class='aside__title'>{t('project.learn')}</h2>
-          {project.what_i_learned?.map(learn => (
-            <p class='aside__learn'>{learn}</p>
+    <div class='hero'>
+      <div class='hero__content' data-hero-content>
+        <h1 class='hero__title'>
+          {name}
+          <span class='sr-only'>: </span>
+          <span class='hero__tagline'>{tagline}</span>
+        </h1>
+        <div class='hero__actions'>
+          {links.map(({ href, text }, i) => (
+            <a
+              href={href}
+              target='_blank'
+              rel='noopener noreferrer'
+              class:list={['button', { 'button--quiet': i > 0 }]}
+            >
+              {text}
+              <span class='sr-only'>({t('a11y.newTab')})</span>
+              <svg
+                aria-hidden='true'
+                viewBox='0 0 24 24'
+                fill='none'
+                stroke='currentColor'
+                stroke-width='2'
+                stroke-linecap='round'
+                stroke-linejoin='round'
+              >
+                <path d='M7 17 17 7M8 7h9v9'></path>
+              </svg>
+            </a>
+          ))}
+          <a
+            href='#details'
+            class:list={['button', links.length ? 'button--round' : '']}
+            aria-label={links.length ? t('project.viewDetails') : undefined}
+          >
+            {!links.length && t('project.viewDetails')}
+            <svg
+              aria-hidden='true'
+              viewBox='0 0 24 24'
+              fill='none'
+              stroke='currentColor'
+              stroke-width='2'
+              stroke-linecap='round'
+              stroke-linejoin='round'
+            >
+              <path d='M12 4v16m-6-6 6 6 6-6'></path>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class='details' id='details' data-details>
+      <div
+        class='viewer'
+        role='group'
+        aria-label={t('gallery.label')}
+        data-viewer
+      >
+        <div class='viewer__shots' id='my-gallery' data-shots>
+          {shots.map(({ original, display, alt }, i) => (
+            <a
+              href={original.src}
+              data-pswp-width={original.width}
+              data-pswp-height={original.height}
+              data-active={i === 0 ? '' : undefined}
+              class='viewer__shot'
+            >
+              <img
+                src={display.src}
+                srcset={display.srcset}
+                sizes={SHOT_SIZES}
+                width={original.width}
+                height={original.height}
+                alt={alt}
+                loading='lazy'
+                decoding='async'
+              />
+            </a>
           ))}
         </div>
+        {shots.length > 1 && (
+          <>
+            <div class='viewer__thumbs' data-thumbs>
+              {shots.map(({ thumb }, i) => (
+                <button
+                  type='button'
+                  aria-pressed={String(i === 0)}
+                  aria-label={t('project.imageStatus')
+                    .replace('{current}', String(i + 1))
+                    .replace('{total}', String(shots.length))}
+                >
+                  <img
+                    src={thumb}
+                    alt=''
+                    width='72'
+                    height='72'
+                    loading='lazy'
+                    decoding='async'
+                  />
+                </button>
+              ))}
+            </div>
+            <p class='viewer__marks' data-marks aria-hidden='true'>
+              {shots.map((_, i) => (
+                <i data-active={i === 0 ? '' : undefined} />
+              ))}
+            </p>
+          </>
+        )}
+      </div>
 
-        <table class='aside__table'>
-          <tbody class='aside__tbody'>
-            <tr class='aside__tr'>
-              <th scope='row'>{t('project.characteristics')}</th>
-              <td>{project.features}</td>
-            </tr>
-            <tr class='aside__tr'>
-              <th scope='row'>{t('project.date')}</th>
-              <td>{project.date}</td>
-            </tr>
-            <tr class='aside__tr'>
-              <th scope='row'>{t('project.technologies')}</th>
-              <td>
-                {project.technologies.map((tech, i) =>
-                  i === project.technologies.length - 1 ? tech : `${tech}, `
+      <div class='panel'>
+        <div class='block' data-shot='0'>
+          <h2 class='block__title'>{t('project.about')}</h2>
+          <p class='panel__lead'>{lead}</p>
+          {rest.length > 0 && <p>{rest.join(' ')}</p>}
+          {project.highlights && (
+            <ul class='highlights'>
+              {project.highlights.map(({ value, label }) => (
+                <li>
+                  <b>{value}</b> {label}
+                </li>
+              ))}
+            </ul>
+          )}
+          <dl class='facts'>
+            {facts.map(({ label, value }) => (
+              <div>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+
+        <div class='block' data-shot='1'>
+          <h2 class='block__title'>{t('project.builtWith')}</h2>
+          <ul class='stack'>
+            {technologies.map(({ name, icon }) => (
+              <li>
+                {icon && <span class='stack__icon' set:html={icon} />}
+                {name}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {project.toy && (
+          <div class='block' data-shot='2'>
+            <Toy
+              name={project.toy}
+              images={shots.map(({ display, alt }) => ({
+                ...display,
+                sizes: '22rem',
+                'data-alt': alt
+              }))}
+            />
+          </div>
+        )}
+
+        <div class='block' data-shot='3'>
+          <h2 class='block__title'>{t('project.learn')}</h2>
+          <ul class='learnings'>
+            {learnings.map(learning => (
+              <li>{learning}</li>
+            ))}
+          </ul>
+          {moreLearnings.length > 0 && (
+            <details class='more'>
+              <summary>
+                {t('project.learnMore').replace(
+                  '{count}',
+                  String(moreLearnings.length)
                 )}
-              </td>
-            </tr>
-            <tr class='aside__tr'>
-              <th scope='row'>{t('project.state')}</th>
-              <td>{project.status}</td>
-            </tr>
-            <tr class='aside__tr'>
-              <th scope='row'>{t('project.deploy')}</th>
-              <td>{project.deploy.page}</td>
-            </tr>
-          </tbody>
-        </table>
-
-        <footer class='aside__footer'>
-          {project.github && (
-            <a
-              href={project.github}
-              target='_blank'
-              rel='noopener noreferrer'
-              aria-label={`${t('aria.codeOf')} ${project.title} (${t('a11y.newTab')})`}
-            >
-              <IconCode /> {t('link.code')}
-            </a>
+              </summary>
+              <ul class='learnings'>
+                {moreLearnings.map(learning => (
+                  <li>{learning}</li>
+                ))}
+              </ul>
+            </details>
           )}
+        </div>
 
-          {project.deploy.demo && (
-            <a
-              href={project.deploy.demo}
-              target='_blank'
-              rel='noopener noreferrer'
-              aria-label={`${t('aria.demoOf')} ${project.title} (${t('a11y.newTab')})`}
-            >
-              <IconDemo /> {t('link.demo')}
-            </a>
-          )}
-        </footer>
-      </aside>
+        {links.length > 0 && (
+          <div class='block panel__links'>
+            {links.map(({ href, text, Icon }) => (
+              <a
+                href={href}
+                target='_blank'
+                rel='noopener noreferrer'
+                class='button button--quiet'
+              >
+                <Icon />
+                {text}
+                <span class='sr-only'>({t('a11y.newTab')})</span>
+              </a>
+            ))}
+          </div>
+        )}
+
+        <div class='block contact-card'>
+          <div>
+            <h2 class='block__title'>{t('project.idea')}</h2>
+            <p>
+              {t('project.author')}{' '}
+              <a href={homePath(currentLocale)}>{PERSON_NAME}</a>
+            </p>
+          </div>
+          <a
+            class='button'
+            href={`mailto:${EMAIL}?subject=${encodeURIComponent(`${t('project.mailSubject')}: ${name}`)}`}
+          >
+            {t('project.write')}
+          </a>
+        </div>
+      </div>
     </div>
+
+    <nav class='next' aria-label={t('project.more')} data-next-project>
+      <img
+        src={nextCover.src}
+        srcset={nextCover.srcset}
+        sizes='100vw'
+        width={nextCover.width}
+        height={nextCover.height}
+        alt=''
+        loading='lazy'
+        decoding='async'
+        class='next__cover'
+      />
+      <div class='next__content'>
+        <a href={projectPath(currentLocale, nextIndex)} class='next__link'>
+          <span class='next__intro'>{t('project.next')}</span>
+          <span class='next__name'>{splitTitle(next).name}</span>
+          <span class='next__tagline'>{splitTitle(next).tagline}</span>
+        </a>
+        <a href={`${homePath(currentLocale)}#projects`} class='next__all'>
+          {t('project.all')}
+        </a>
+      </div>
+    </nav>
   </main>
 
   <script>
     import '../../load-gallery.js'
-
-    const handleProjectLogic = () => {
-      const $html = document.querySelector('html') as HTMLHtmlElement
-      const $moveTop = document.querySelector(
-        '.aside__move-top'
-      ) as HTMLButtonElement
-      const $asideContainer = document.querySelector(
-        '.project__aside-container'
-      ) as HTMLDivElement
-      const $projectImage = document.querySelector(
-        '.project__image'
-      ) as HTMLDivElement
-      const $buttonsContainer = document.querySelector(
-        '.buttons__container'
-      ) as HTMLDivElement
-      const $buttonLeft = document.querySelector(
-        '#button-left'
-      ) as HTMLButtonElement
-      const $buttonRight = document.querySelector(
-        '#button-right'
-      ) as HTMLButtonElement
-      const $title = document.querySelector('#title') as HTMLHeadingElement
-      const $imageStatus = document.querySelector(
-        '#image-status'
-      ) as HTMLParagraphElement | null
-
-      if (
-        !$html ||
-        !$moveTop ||
-        !$asideContainer ||
-        !$projectImage ||
-        !$buttonsContainer ||
-        !$buttonLeft ||
-        !$buttonRight ||
-        !$title
-      ) {
-        return
-      }
-
-      const breakpoint = window.matchMedia('(max-width: 1100px)')
-      let translate = 0
-      let currentImg = 0
-
-      const adjustAsideHeight = () => {
-        if (window.innerWidth > 1100) return
-        const windowHeight = window.innerHeight
-        const asideHeight = $asideContainer.scrollHeight
-
-        if (asideHeight > windowHeight) {
-          $asideContainer.style.height = `100%`
-          $asideContainer.style.overflowY = 'auto'
-        } else {
-          $asideContainer.style.maxHeight = 'none'
-          $asideContainer.style.overflowY = 'hidden'
-        }
-      }
-
-      const updateProjectImg = (def = true) => {
-        if (def) {
-          $projectImage.style.cursor = 'default'
-          $projectImage.style.backdropFilter = 'none'
-          const activeImg = $projectImage.querySelector(
-            '.gallery-item.active img'
-          )
-          if (activeImg) {
-            ;(activeImg as HTMLElement).style.filter = 'none'
-          }
-          $projectImage.style.userSelect = 'auto'
-        } else {
-          $projectImage.style.cursor = 'pointer'
-          $projectImage.style.backdropFilter = 'saturate(100%) brightness(60%)'
-          const activeImg = $projectImage.querySelector(
-            '.gallery-item.active img'
-          )
-          if (activeImg) {
-            ;(activeImg as HTMLElement).style.filter =
-              'saturate(100%) brightness(60%)'
-          }
-          $projectImage.style.userSelect = 'none'
-        }
-      }
-
-      // translate === 90 means the mobile details panel is open
-      const syncExpanded = () => {
-        $moveTop.setAttribute('aria-expanded', String(translate === 90))
-      }
-
-      const handleMoveTopClick = () => {
-        if (translate == 0) {
-          updateProjectImg(false)
-          $asideContainer.style.transform = `translateY(${translate}%)`
-          translate = 90
-        } else {
-          updateProjectImg()
-          $asideContainer.style.transform = `translateY(${translate}%)`
-          translate = 0
-        }
-        syncExpanded()
-        adjustAsideHeight()
-      }
-
-      const handleProjectImageClick = () => {
-        if (translate == 90) {
-          updateProjectImg()
-          $asideContainer.style.transform = `translateY(${translate}%)`
-          translate = 0
-        }
-        syncExpanded()
-        adjustAsideHeight()
-      }
-
-      // On mobile the collapsed panel sits off-screen: open it when keyboard
-      // focus moves into it so the focused link is not hidden (WCAG 2.4.11)
-      const handleAsideFocusIn = (event: FocusEvent) => {
-        if (!breakpoint.matches || translate === 90) return
-        if (event.target === $moveTop) return
-        handleMoveTopClick()
-      }
-
-      const handleBreakpointChange = (e: MediaQueryListEvent) => {
-        if (e.matches) {
-          updateProjectImg()
-          $asideContainer.style.transform = `translateY(90%)`
-          translate = 0
-        }
-        syncExpanded()
-        adjustAsideHeight()
-      }
-
-      const handleResize = () => {
-        if (window.innerWidth > 1100) {
-          updateProjectImg()
-          $asideContainer.style.removeProperty('transform')
-          $asideContainer.style.removeProperty('overflow-y')
-          $asideContainer.style.removeProperty('height')
-          $asideContainer.style.removeProperty('max-height')
-          translate = 0
-        }
-        syncExpanded()
-        adjustAsideHeight()
-      }
-
-      // One .gallery-item per project image (rendered at build time), so the
-      // project JSON does not need to be bundled into this script
-      const imgLength = $projectImage.querySelectorAll('.gallery-item').length
-
-      if (!imgLength) return
-
-      if (imgLength === 1) {
-        $buttonsContainer.style.display = 'none'
-      }
-
-      const showImage = (index: number) => {
-        currentImg = index
-        const galleryItems = $projectImage.querySelectorAll('.gallery-item')
-        galleryItems.forEach(item => {
-          ;(item as HTMLElement).style.display = 'none'
-          item.classList.remove('active')
-        })
-
-        const currentItem = galleryItems[currentImg]
-        if (currentItem) {
-          ;(currentItem as HTMLElement).style.display = ''
-          currentItem.classList.add('active')
-        }
-
-        // Polite status so screen readers hear which image is now shown
-        if ($imageStatus?.dataset.template) {
-          $imageStatus.textContent = $imageStatus.dataset.template
-            .replace('{current}', String(currentImg + 1))
-            .replace('{total}', String(imgLength))
-        }
-      }
-
-      const handleLeftClick = () => {
-        showImage(currentImg === 0 ? imgLength - 1 : currentImg - 1)
-      }
-
-      const handleRightClick = () => {
-        showImage(currentImg === imgLength - 1 ? 0 : currentImg + 1)
-      }
-
-      const cleanup = () => {
-        $moveTop.removeEventListener('click', handleMoveTopClick)
-        $asideContainer.removeEventListener('focusin', handleAsideFocusIn)
-        $projectImage.removeEventListener('click', handleProjectImageClick)
-        breakpoint.removeEventListener('change', handleBreakpointChange)
-        window.removeEventListener('resize', handleResize)
-        $buttonLeft.removeEventListener('click', handleLeftClick)
-        $buttonRight.removeEventListener('click', handleRightClick)
-      }
-
-      cleanup()
-      $moveTop.addEventListener('click', handleMoveTopClick)
-      $asideContainer.addEventListener('focusin', handleAsideFocusIn)
-      $projectImage.addEventListener('click', handleProjectImageClick)
-      breakpoint.addEventListener('change', handleBreakpointChange)
-      window.addEventListener('resize', handleResize)
-      $buttonLeft.addEventListener('click', handleLeftClick)
-      $buttonRight.addEventListener('click', handleRightClick)
-
-      adjustAsideHeight()
-    }
-
-    document.addEventListener('DOMContentLoaded', handleProjectLogic)
-    document.addEventListener('astro:page-load', handleProjectLogic)
-    document.addEventListener('astro:before-preparation', () => {
-      const cleanup = () => {
-        const $moveTop = document.querySelector('.aside__move-top')
-        const $projectImage = document.querySelector('.project__image')
-        const $buttonLeft = document.querySelector('#button-left')
-        const $buttonRight = document.querySelector('#button-right')
-
-        if ($moveTop) $moveTop.replaceWith($moveTop.cloneNode(true))
-        if ($projectImage)
-          $projectImage.replaceWith($projectImage.cloneNode(true))
-        if ($buttonLeft) $buttonLeft.replaceWith($buttonLeft.cloneNode(true))
-        if ($buttonRight) $buttonRight.replaceWith($buttonRight.cloneNode(true))
-      }
-      cleanup()
-    })
+    import projectStage from '../dom/project-stage.js'
+    import projectViewer from '../dom/project-viewer.js'
+    projectStage()
+    projectViewer()
   </script>
-  <style is:global>
-    .project__page {
+</Layout>
+
+<style>
+  .project {
+    --accent-ink: #181823;
+    /* As a text color, light tones only work on the dark theme */
+    --accent: var(--accent-solid);
+    --gutter: 1.25rem;
+    position: relative;
+    isolation: isolate;
+    gap: 0;
+    /* main hides its overflow, which would unstick the viewer */
+    overflow: visible;
+  }
+
+  :global([data-theme='light']) .project {
+    --accent: color-mix(in oklab, var(--accent-solid) 34%, #0a2233);
+  }
+
+  /* Same lightness for all of them, so all of them can be read */
+  @supports (color: oklch(from red l c h)) {
+    :global([data-theme='light']) .project {
+      --accent: oklch(from var(--accent-solid) 0.45 c h);
+    }
+  }
+
+  /* The color of the project in the air, behind everything */
+  .project::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(
+      60vw 70vh at 28% 50%,
+      color-mix(in srgb, var(--accent-solid) 24%, transparent),
+      transparent
+    );
+    pointer-events: none;
+  }
+
+  /* Back and language */
+  .project__bar {
+    position: absolute;
+    inset: 1.25rem var(--gutter) auto;
+    z-index: 5;
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    view-transition-name: project-bar;
+  }
+
+  .project__pill {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--accent-solid);
+    border-radius: 99px;
+    background: var(--black);
+    color: var(--white);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .project__pill svg {
+    width: 1.2rem;
+    height: 1.2rem;
+  }
+
+  .project__pill--language {
+    padding: 0.5rem;
+  }
+
+  .project__pill--language :global(svg) {
+    width: 1.8rem;
+    height: 1.8rem;
+  }
+
+  /* Cover. On phones it stays behind and the sheet slides over it; on wide
+     windows project-stage.js sets data-morph and it travels to the viewer */
+  .cover {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 1;
+    height: 100svh;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .project[data-morph] .cover {
+    position: fixed;
+  }
+
+  .cover__box {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    /* Covers the window without cropping the image, so shrinking it is only a
+       change of scale. The extra 8% keeps its round corners outside */
+    width: calc(max(100vw, 100svh * var(--ratio)) * 1.08);
+    aspect-ratio: var(--ratio);
+    translate: -50% -50%;
+    overflow: hidden;
+    border-radius: var(--cover-radius, 0);
+    box-shadow: 0 0 var(--cover-glow, 0) calc(var(--cover-glow, 0px) / -5)
+      var(--accent-solid);
+    view-transition-name: project-cover;
+  }
+
+  .cover__box img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .cover__scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to top,
+      var(--dark-background) 6%,
+      color-mix(in srgb, var(--dark-background) 90%, transparent) 34%,
+      transparent 80%
+    );
+  }
+
+  /* First screen */
+  .hero {
+    position: relative;
+    z-index: 2;
+    min-height: max(100svh, 30rem);
+    display: flex;
+    align-items: flex-end;
+    padding: 6rem var(--gutter) 4.5rem;
+  }
+
+  .hero__content {
+    display: grid;
+    gap: 1.5rem;
+    view-transition-name: project-hero;
+  }
+
+  .hero__title {
+    font-size: clamp(2.3rem, 1.4rem + 4.2vw, 5rem);
+    font-weight: 700;
+    line-height: 1.05;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+
+  .hero__tagline {
+    display: block;
+    margin-top: 0.75rem;
+    color: var(--accent);
+    font-size: var(--step-0);
+    font-weight: 600;
+    line-height: 1.3;
+    text-transform: none;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .button {
+    min-height: 3rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1.35rem;
+    border: 2px solid var(--accent-solid);
+    border-radius: 99px;
+    background: var(--accent-solid);
+    color: var(--accent-ink);
+    font-weight: 700;
+    text-decoration: none;
+    transition: transform 0.2s ease;
+  }
+
+  .button:active {
+    transform: scale(0.97);
+  }
+
+  .button svg {
+    width: 1.35rem;
+    height: 1.35rem;
+  }
+
+  .button--quiet,
+  .button--round {
+    background: var(--black);
+    color: var(--white);
+  }
+
+  .button--round {
+    width: 3rem;
+    padding: 0;
+  }
+
+  /* Sheet: images to swipe and the text. Its edge shows at the bottom of the
+     first screen, so there is no doubt that the page goes on */
+  .details {
+    position: relative;
+    z-index: 2;
+    margin-top: -2.25rem;
+    padding: 1.75rem 0 3rem;
+    border-top: 2px solid var(--accent-solid);
+    border-radius: 2rem 2rem 0 0;
+    background:
+      radial-gradient(
+        120% 34rem at 50% 0,
+        color-mix(in srgb, var(--accent-solid) 16%, transparent),
+        transparent
+      ),
+      var(--black);
+  }
+
+  .viewer__shots {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    padding: 0 var(--gutter);
+    scrollbar-width: none;
+  }
+
+  .viewer__shots::-webkit-scrollbar {
+    display: none;
+  }
+
+  .viewer__shot {
+    flex: none;
+    width: min(84%, 34rem);
+    overflow: hidden;
+    border-radius: 1.4rem;
+    scroll-snap-align: center;
+    cursor: zoom-in;
+  }
+
+  .viewer__shot:only-child {
+    width: 100%;
+  }
+
+  /* The strip clips whatever is drawn outside */
+  .viewer__shot:focus-visible {
+    outline-offset: -4px;
+  }
+
+  .viewer__shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .viewer__thumbs {
+    display: none;
+  }
+
+  .viewer__marks {
+    display: flex;
+    justify-content: center;
+    gap: 0.4rem;
+    margin-top: 1rem;
+  }
+
+  .viewer__marks i {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--white) 28%, transparent);
+    transition:
+      width 0.25s ease,
+      background-color 0.25s ease;
+  }
+
+  .viewer__marks i[data-active] {
+    width: 1.6rem;
+    background: var(--accent);
+  }
+
+  .panel {
+    max-width: 44rem;
+    margin: 0 auto;
+    padding: 2.25rem var(--gutter) 0;
+    display: grid;
+    gap: 3rem;
+    line-height: 1.55;
+  }
+
+  /* A grid item does not shrink below its content by itself */
+  .block {
+    min-width: 0;
+  }
+
+  .block :global(.block__title),
+  .block__title {
+    width: auto;
+    display: block;
+    margin-bottom: 0.9rem;
+    border: 0;
+    box-shadow: none;
+    font-size: var(--step-1);
+    font-weight: 650;
+    line-height: 1.25;
+    text-transform: none;
+  }
+
+  .block :global(.toy .block__title) {
+    margin-bottom: 0;
+  }
+
+  .panel__lead {
+    margin-bottom: 0.75rem;
+    font-size: var(--step-0);
+    line-height: 1.45;
+  }
+
+  .highlights {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2.25rem;
+    margin-top: 1.5rem;
+  }
+
+  .highlights b {
+    display: block;
+    color: var(--accent);
+    font-size: var(--step-4);
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2rem;
+    margin-top: 1.5rem;
+  }
+
+  .facts dt {
+    font-size: 0.95rem;
+  }
+
+  .facts dd {
+    color: var(--accent);
+    font-size: var(--step-0);
+    font-weight: 650;
+  }
+
+  .stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .stack li {
+    min-height: 2.4rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.95rem;
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    border-radius: 99px;
+    font-weight: 550;
+  }
+
+  .stack__icon :global(svg) {
+    display: block;
+    width: 1.4rem;
+    height: 1.4rem;
+    color: var(--accent);
+  }
+
+  .learnings {
+    display: grid;
+    gap: 0.7rem;
+    padding-left: 1.1rem;
+    list-style: disc;
+  }
+
+  .learnings li::marker {
+    color: var(--accent);
+  }
+
+  .more {
+    margin-top: 0.4rem;
+  }
+
+  .more summary {
+    width: max-content;
+    min-height: 2.75rem;
+    display: flex;
+    align-items: center;
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .more summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .more[open] summary {
+    display: none;
+  }
+
+  .more[open] {
+    margin-top: 0.7rem;
+  }
+
+  .panel__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .contact-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.4rem;
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    border-radius: 1.6rem;
+  }
+
+  .contact-card .block__title {
+    margin-bottom: 0.3rem;
+  }
+
+  .contact-card p a {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* To be continued… */
+  .next {
+    position: relative;
+    z-index: 2;
+    min-height: 60svh;
+    display: flex;
+    align-items: flex-end;
+    padding: 7rem var(--gutter) 3rem;
+    overflow: hidden;
+    background: var(--black);
+    isolation: isolate;
+  }
+
+  .next__cover {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: scale 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .next::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+      to top,
+      var(--dark-background) 8%,
+      color-mix(in srgb, var(--dark-background) 88%, transparent) 42%,
+      transparent
+    );
+  }
+
+  .next__content {
+    display: grid;
+    justify-items: start;
+    gap: 1.25rem;
+  }
+
+  .next__link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* The whole picture opens the project */
+  .next__link::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .next__link:focus-visible {
+    outline: none;
+  }
+
+  .next__link:focus-visible::before {
+    outline: 3px solid var(--light-blue);
+    outline-offset: -8px;
+  }
+
+  .next__link span {
+    display: block;
+  }
+
+  .next__intro {
+    font-size: var(--step-0);
+  }
+
+  .next__name {
+    font-size: clamp(2rem, 1.3rem + 3.4vw, 4rem);
+    font-weight: 700;
+    line-height: 1.1;
+    text-transform: uppercase;
+  }
+
+  .next__tagline {
+    margin-top: 0.4rem;
+    font-weight: 600;
+  }
+
+  .next__all {
+    position: relative;
+    min-height: 2.75rem;
+    display: flex;
+    align-items: center;
+    color: inherit;
+    font-weight: 600;
+    text-underline-offset: 0.25em;
+  }
+
+  @media (hover: hover) {
+    .button:hover {
+      transform: translateY(-2px);
+    }
+
+    .next:has(.next__link:hover) .next__cover {
+      scale: 1.04;
+    }
+  }
+
+  @media (max-width: 1100px) {
+    .cover {
+      position: fixed;
+      /* The largest the window can be: the address bar does not move it */
+      height: 100lvh;
+    }
+
+    .cover__box {
+      width: max(100vw, 100lvh * var(--ratio));
+    }
+
+    /* A long name climbs above the gradient of the cover: it brings its own */
+    .hero__content {
       position: relative;
       width: 100%;
-      height: 100dvh;
     }
 
-    .back-button-container {
-      position: fixed;
-      top: 1.5rem;
-      left: 1.5rem;
-      z-index: 900;
-    }
-
-    .back-button {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0.5rem 1rem;
-      background-color: var(--black);
-      color: var(--white);
-      border-radius: var(--border-radius);
-      text-decoration: none;
-      font-weight: 600;
-      transition: all 0.3s ease;
-      border: 1px solid var(--sky-blue);
-    }
-
-    .back-button:hover {
-      background-color: var(--dark-blue);
-      transform: translateX(-5px);
-    }
-
-    .back-button svg {
-      width: 1.2rem;
-      height: 1.2rem;
-      color: var(--light-blue);
-    }
-
-    .project__image {
-      position: fixed;
-      inset: 0;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.3s ease-in-out;
-      z-index: 800;
-    }
-
-    .pswp__scroll-wrap {
-      max-width: 100%;
-      padding: 0;
-    }
-
-    .project__image img {
-      max-width: 700px;
-      max-height: fit-content;
-      width: 100%;
-      height: 100%;
-      transform: translateX(-208.558px) translateY(0px) translateZ(0px);
-      transition: all 0.3s ease-in-out;
-      object-fit: contain;
-      border-radius: 8px;
-      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
-    }
-
-    .project__image img:hover {
-      transform: translateX(-208.558px) translateY(0px) translateZ(0px)
-        scale(1.02);
-    }
-
-    .project__buttons {
-      z-index: 900;
-      position: fixed;
-      bottom: 1rem;
-      right: 0;
-      left: 0;
-      display: flex;
-      gap: 0.5rem;
-      pointer-events: none;
-    }
-
-    .buttons__container {
-      display: flex;
-      gap: 1.5rem;
-      pointer-events: all;
-      background-color: var(--black);
-      border-radius: var(--border-radius);
-      padding: 0.4rem;
-      margin: 0 auto;
-      transform: translateX(-208.558px) translateY(0px) translateZ(0px);
-    }
-
-    .project__image-button {
-      width: 2.3rem;
-      height: 2.3rem;
-      border-radius: 50%;
-      background-color: var(--dark-blue);
-      border: none;
-      cursor: pointer;
-      transition: all 0.3s ease-in-out;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .project__image-button svg {
-      color: var(--light-background);
-      width: 1.3rem;
-      height: 1.3rem;
-    }
-
-    .project__image-button:hover {
-      transform: scale(1.15);
-      background-color: var(--dark-background);
-    }
-
-    .project__image-button:hover svg {
-      color: var(--white);
-    }
-
-    .project__image .gallery-item {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .project__image .gallery-item.active {
-      display: flex;
-    }
-
-    .project__aside-container {
+    .hero__content::before {
+      content: '';
       position: absolute;
-      inset: 0;
-      display: flex;
-      justify-content: flex-end;
-      overflow-x: hidden;
-      overflow-y: scroll;
+      inset: -6rem calc(var(--gutter) * -1) -4.5rem;
+      z-index: -1;
+      background: linear-gradient(
+        to top,
+        color-mix(in srgb, var(--dark-background) 82%, transparent)
+          calc(100% - 7rem),
+        transparent
+      );
     }
 
-    .project__aside {
-      z-index: 900;
-      position: relative;
-      width: 100%;
-      max-width: 30%;
-      min-width: 25rem;
-      height: fit-content;
-      min-height: 100%;
-      padding: 2.3rem 2.6rem;
-      background-color: var(--black);
-      border-radius: var(--border-radius) 0 0 var(--border-radius);
+    .next::after {
+      background: linear-gradient(
+        to top,
+        var(--dark-background) 8%,
+        color-mix(in srgb, var(--dark-background) 86%, transparent) 62%,
+        transparent
+      );
+    }
+  }
 
+  /* No room for a third button: the edge of the sheet already says it goes on */
+  @media (max-width: 480px) {
+    .button--round:nth-child(3) {
+      display: none;
+    }
+  }
+
+  /* A phone on its side: the buttons and a whole image fit in the window */
+  @media (max-width: 1100px) and (max-height: 480px) {
+    .hero {
+      min-height: 100svh;
+      padding: 4.5rem var(--gutter) 3.25rem;
+    }
+
+    .hero__content {
+      gap: 0.9rem;
+    }
+
+    .hero__title {
+      font-size: clamp(1.8rem, 9svh, 2.6rem);
+    }
+
+    .hero__tagline {
+      margin-top: 0.4rem;
+    }
+
+    .viewer__shot,
+    .viewer__shot:only-child {
+      width: min(84%, (100svh - 5rem) * var(--ratio));
+      margin-inline: auto;
+    }
+
+    .next::after {
+      background: color-mix(in srgb, var(--dark-background) 82%, transparent);
+    }
+  }
+
+  @media (min-width: 1101px) {
+    .project {
+      --gutter: 3.5rem;
+      --panel: clamp(28rem, 38vw, 40rem);
+    }
+
+    .project__bar {
+      position: fixed;
+      inset: 1.5rem auto auto 1.5rem;
+    }
+
+    .hero {
+      padding-bottom: 4rem;
+    }
+
+    .hero__tagline {
+      font-size: var(--step-1);
+    }
+
+    .details {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) var(--panel);
+      z-index: auto;
+      margin-top: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: none;
+    }
+
+    .viewer {
+      position: sticky;
+      top: 0;
+      z-index: 0;
+      height: 100svh;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 2rem;
-    }
-
-    .aside__move-top {
-      z-index: 100;
-      display: none;
-      border: none;
-      padding: 0;
-      font: inherit;
-    }
-
-    .aside__move-top svg {
-      color: var(--light-background);
-      width: 1rem;
-    }
-
-    /* The bar is always --sky-blue; in the dark theme --light-background is
-       almost white on it (1.1:1), so use the dark navy there (WCAG 1.4.11) */
-    [data-theme='dark'] .aside__move-top svg {
-      color: var(--dark-blue);
-    }
-
-    /* Theme-independent ring: the bar background never changes */
-    .aside__move-top:focus-visible {
-      outline: 3px solid #06283d;
-      outline-offset: -3px;
-    }
-
-    .aside__title {
-      font-size: var(--step-1);
-      font-weight: 600;
-      text-transform: uppercase;
-      border-bottom: 5px solid var(--sky-blue);
-      box-shadow: 0 6px 3px -5px var(--sky-blue);
-      margin-bottom: 0.5rem;
-    }
-
-    .aside__description {
-      font-size: var(--step--1);
-      font-weight: 400;
-    }
-
-    .aside__learn {
-      font-size: var(--step--1);
-      font-weight: 400;
-      color: var(--white);
-      margin-bottom: 0.5rem;
-    }
-
-    .aside__table {
-      width: 100%;
-      border-collapse: collapse;
-    }
-
-    .aside__tbody {
-      width: 100%;
-    }
-
-    .aside__tr {
-      width: 100%;
-      padding: 0.5rem 0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      border-bottom: 3px solid var(--sky-blue);
-    }
-
-    .aside__tr th {
-      font-size: var(--step--1);
-      font-weight: 600;
-      color: var(--light-blue);
-      text-align: left;
-      text-transform: capitalize;
-    }
-
-    .aside__tr td {
-      font-size: var(--step--1);
-      font-weight: 500;
-      color: var(--white);
-      text-align: right;
-    }
-
-    .aside__footer {
-      padding: 0;
-      width: 100%;
-      display: flex;
-      gap: 1rem;
-    }
-
-    .aside__footer a {
-      display: flex;
       align-items: center;
       justify-content: center;
-      gap: 0.5rem;
-      color: var(--white);
-      font-size: var(--step-0);
-      font-weight: 600;
-      text-decoration: none;
-      transition: all 0.2s ease-in-out;
+      gap: 1.25rem;
+      padding: 5.5rem 3.5rem 2rem;
     }
 
-    .aside__footer a:hover {
-      color: var(--light-blue);
-      text-decoration: underline;
+    .viewer__shots {
+      flex: none;
+      display: grid;
+      /* Images with other proportions must not stretch the frame */
+      grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+      min-height: 0;
+      width: min(100%, (100svh - 14rem) * var(--ratio));
+      aspect-ratio: var(--ratio);
+      padding: 0;
+      overflow: visible;
+      border-radius: 1.5rem;
+      box-shadow: 0 0 4rem -0.8rem var(--accent-solid);
     }
 
-    .aside__footer a svg {
-      color: var(--light-blue);
+    .viewer__shot,
+    .viewer__shot:only-child {
+      grid-area: 1 / 1;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      border-radius: inherit;
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        opacity 0.45s ease,
+        visibility 0s 0.45s;
     }
 
-    @media (max-width: 1100px) {
-      .back-button-container {
-        top: 1rem;
-        left: 1rem;
-      }
-
-      .back-button {
-        padding: 0.4rem 0.8rem;
-        font-size: 0.9rem;
-      }
-
-      .project__buttons {
-        bottom: 6.5rem;
-        right: 0;
-        left: 0;
-        justify-content: center;
-      }
-
-      .buttons__container {
-        transform: none;
-      }
-
-      .project__image {
-        width: 100%;
-        transition: all 0.3s ease-in-out;
-      }
-
-      .project__image img {
-        height: fit-content;
-        transform: none;
-        transition: all 0.3s ease-in-out;
-        margin: 0 auto;
-      }
-
-      .project__image img:hover {
-        transform: scale(1.02);
-      }
-
-      .project__aside-container {
-        position: fixed;
-        inset: auto 0 0 0;
-        width: 100%;
-        transform: translateY(93%);
-        height: fit-content;
-        overflow: none;
-        transition: all 0.3s ease-in-out;
-        z-index: 900;
-      }
-
-      .project__aside-container:hover {
-        transform: translateY(91%);
-      }
-
-      .project__aside {
-        width: 100%;
-        max-width: 100%;
-        height: 100%;
-        min-height: auto;
-        padding: 1.5rem 1.6rem 1.3rem;
-        border-radius: var(--border-radius) var(--border-radius) 0 0;
-        overflow: auto;
-      }
-
-      .aside__move-top {
-        z-index: 950;
-        display: block;
-        width: 100%;
-        /* 24 px: minimum tap target (WCAG 2.5.8) */
-        height: 1.5rem;
-        position: absolute;
-        top: 0;
-        right: 0;
-        font-size: var(--step-0);
-        font-weight: 600;
-        color: var(--black);
-        background-color: var(--sky-blue);
-        border-radius: var(--border-radius) var(--border-radius) 0 0;
-        cursor: pointer;
-        text-align: center;
-        transition: all 0.3s ease-in-out;
-        user-select: none;
-      }
-
-      .aside__move-top:hover {
-        transform: scaleY(1.1);
-        background-color: var(--light-blue);
-      }
-
-      .aside__move-top:active {
-        transform: scaleY(1.2);
-        background-color: var(--light-blue);
-      }
-
-      .aside__title {
-        padding-top: 0.5rem;
-      }
+    .viewer__shot[data-active] {
+      z-index: 1;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.45s ease;
     }
 
-    @media (max-width: 480px) {
-      /* Visually hidden, still the link's accessible name */
-      .back-button__text {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        margin: -1px;
-        overflow: hidden;
-        clip: rect(0, 0, 0, 0);
-        white-space: nowrap;
-      }
-
-      .back-button {
-        padding: 0.4rem;
-      }
-
-      .project__aside {
-        padding: 1rem 1.3rem;
-        min-width: fit-content;
-      }
-
-      .aside__tr td {
-        font-size: var(--step--2);
-      }
-
-      .aside__footer a {
-        font-size: var(--step--1);
-      }
+    .viewer__shot img {
+      height: 100%;
+      object-fit: contain;
+      background: var(--black);
     }
-  </style>
-</Layout>
+
+    .viewer__shot:focus-visible {
+      outline-offset: 3px;
+    }
+
+    .viewer__marks {
+      display: none;
+    }
+
+    .viewer__thumbs {
+      display: flex;
+      gap: 0.6rem;
+    }
+
+    .viewer__thumbs button {
+      width: 4rem;
+      height: 4rem;
+      overflow: hidden;
+      border: 2px solid transparent;
+      border-radius: 1rem;
+      background: none;
+      cursor: pointer;
+      opacity: 0.6;
+      transition:
+        opacity 0.2s ease,
+        border-color 0.2s ease;
+    }
+
+    .viewer__thumbs button:hover {
+      opacity: 1;
+    }
+
+    .viewer__thumbs button[aria-pressed='true'] {
+      border-color: var(--accent);
+      opacity: 1;
+    }
+
+    .viewer__thumbs img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 0.8rem;
+    }
+
+    .panel {
+      position: relative;
+      z-index: 2;
+      max-width: none;
+      width: 100%;
+      min-height: 100svh;
+      margin: 0;
+      padding: 4rem 3rem 5rem;
+      gap: 4rem;
+      border-left: 2px solid var(--accent-solid);
+      border-radius: 2rem 0 0 2rem;
+      background: color-mix(in srgb, var(--black) 88%, transparent);
+      backdrop-filter: blur(1.25rem);
+    }
+
+    .next {
+      min-height: 72svh;
+      padding-bottom: 4rem;
+    }
+  }
+
+  @media print {
+    .cover,
+    .next,
+    .project__bar {
+      display: none;
+    }
+
+    .hero {
+      min-height: 0;
+    }
+
+    /* Wherever the scroll left them */
+    .hero__content,
+    .viewer__shots {
+      opacity: 1 !important;
+    }
+  }
+</style>
+
+<style is:global>
+  /* PhotoSwipe hides its arrows on touch screens: not everyone can swipe */
+  .pswp.pswp--touch .pswp__button--arrow {
+    visibility: visible;
+  }
+
+  /* The picture that was followed grows into the cover (cover-transition.js) */
+  ::view-transition-group(project-cover) {
+    animation-duration: 0.5s;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  ::view-transition-old(project-cover),
+  ::view-transition-new(project-cover) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  ::view-transition-new(project-hero),
+  ::view-transition-new(project-bar) {
+    animation-delay: 0.2s;
+    animation-fill-mode: both;
+  }
+</style>

@@ -57,19 +57,12 @@
   opacity: 1;
 }
 
-@media (max-width: 768px) {
+/* Rodrigo's choice: with a mouse, the cover is seen alone and the text comes up
+   on hover. A touch screen has no hover, whatever its width: always visible.
+   `pointer: coarse` too, so a computer that reports no mouse is left out */
+@media (hover: none) and (pointer: coarse) {
   .gallery__item-info {
     opacity: 1;
-  }
-
-  .projects__gallery-item {
-    grid-column: 1;
-    min-height: 200px;
-  }
-
-  .projects__gallery-item.highlight {
-    grid-column: 1;
-    grid-row: auto;
   }
 }
 
@@ -90,14 +83,22 @@
   text-overflow: ellipsis;
   overflow: hidden;
   display: -webkit-box;
-  line-clamp: 1;
-  -webkit-line-clamp: 1;
+  /* On one line the title was cut before saying what the project is */
+  line-clamp: 2;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 }
 
 .item__title a:hover {
   text-decoration: underline;
-  transform: translateY(-2px) translateX(2px);
+}
+
+/* The whole card opens the project. No transform on the link: it would become
+   the containing block and shrink this area to the title */
+.item__title a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
 }
 
 .item__title-icon {
@@ -132,6 +133,10 @@
 }
 
 .footer__links a {
+  /* Above the area that opens the project */
+  position: relative;
+  z-index: 1;
+  min-height: 1.5rem;
   font-size: var(--step--1);
   font-weight: 500;
   color: var(--white);
@@ -158,10 +163,6 @@
   color: var(--white);
 }
 
-.opacity {
-  opacity: 1;
-}
-
 /* Practice / older projects, only visible when the gallery switch is on */
 .item__badge {
   position: absolute;
@@ -176,4 +177,33 @@
   font-weight: 700;
   letter-spacing: 0.02em;
   box-shadow: var(--shadow-elevation-low);
+}
+
+@media (max-width: 768px) {
+  .gallery__item-info {
+    opacity: 1;
+    /* Measured from the bottom: on short cards a percentage leaves the title
+       over the bare photo */
+    background: linear-gradient(
+      180deg,
+      transparent,
+      var(--black-transparent-08) calc(100% - 9.5rem),
+      var(--black-transparent-09)
+    );
+  }
+
+  .item__description {
+    line-clamp: 2;
+    -webkit-line-clamp: 2;
+  }
+
+  .projects__gallery-item {
+    grid-column: 1;
+    min-height: 200px;
+  }
+
+  .projects__gallery-item.highlight {
+    grid-column: 1;
+    grid-row: auto;
+  }
 }

@@ -41,14 +41,16 @@ limitate a lo que se prueba en el código.
    sin aire, secciones que en el celular no se terminan nunca.
 5. **Consistencia.** Mismo tipo de cosa, misma forma: botones, títulos, íconos,
    espacios. Compará claro contra oscuro y es contra en.
-6. **Estados.** Filtro activo, "Ver todos", panel de detalles del proyecto en mobile,
-   última imagen del carrusel.
+6. **Estados.** Filtro activo, "Ver todos", detalle plegado de Experiencia en mobile,
+   visor de imágenes y bloque interactivo de cada proyecto.
 7. **Textos.** Botones que no dicen qué hacen, tildes, tono mezclado, un concepto con
    dos nombres.
 
 ## Lo que no es un hallazgo
 
 - Un cuadradito en lugar de un emoji: le falta la fuente a la máquina de la captura.
+- Las cards de proyectos que muestran el texto al pasar el mouse: lo decidió Rodrigo.
+  En táctil, celular y con teclado sí tiene que verse.
 - El bento, el celeste y las cards redondeadas: son la identidad. Se afinan.
 - El tema que sigue al del sistema, el header que se esconde al scrollear y el nav
   que aparece abajo: es a propósito.

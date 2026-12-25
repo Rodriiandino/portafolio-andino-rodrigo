@@ -1,0 +1,70 @@
+---
+const { copy, images } = Astro.props
+---
+
+<div class='deck' data-deck aria-hidden='true'>
+  {images.map((image, index) => (
+    <img {...image} alt='' loading='lazy' decoding='async' data-place={index} />
+  ))}
+</div>
+<p class='sr-only' role='status' data-status></p>
+<button type='button' class='toy__button' data-next>
+  {copy.action}
+</button>
+
+<script>
+  import { onToy } from '../../dom/on-toy.js'
+
+  onToy('deck', (root: HTMLElement) => {
+    const deck = root.querySelector<HTMLElement>('[data-deck]')!
+    const cards = [...deck.children] as HTMLElement[]
+    const status = root.querySelector<HTMLElement>('[data-status]')!
+    const next = () =>
+      cards.forEach(card => {
+        const place =
+          (Number(card.dataset.place) - 1 + cards.length) % cards.length
+        card.dataset.place = String(place)
+        if (!place) status.textContent = card.dataset.alt!
+      })
+    deck.addEventListener('click', next)
+    root.querySelector('[data-next]')!.addEventListener('click', next)
+  })
+</script>
+
+<style>
+  .deck {
+    position: relative;
+    width: 17rem;
+    height: 15rem;
+    cursor: pointer;
+  }
+
+  .deck img {
+    position: absolute;
+    inset: 0;
+    width: 9.5rem;
+    height: 11.9rem;
+    margin: auto;
+    object-fit: cover;
+    border: 4px solid #ffffff;
+    border-radius: 1.1rem;
+    box-shadow: 0 8px 18px -8px #00000080;
+    transition: transform 0.45s cubic-bezier(0.3, 1.3, 0.5, 1);
+  }
+
+  .deck img[data-place='0'] {
+    z-index: 4;
+  }
+  .deck img[data-place='1'] {
+    z-index: 3;
+    transform: translateX(3.8rem) rotate(11deg);
+  }
+  .deck img[data-place='2'] {
+    z-index: 1;
+    transform: scale(0.9);
+  }
+  .deck img[data-place='3'] {
+    z-index: 2;
+    transform: translateX(-3.8rem) rotate(-11deg);
+  }
+</style>

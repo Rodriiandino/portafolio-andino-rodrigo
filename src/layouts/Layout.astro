@@ -14,9 +14,11 @@ interface Props {
   description: string
   canonical?: string
   image?: string
+  imageAlt?: string
+  noindex?: boolean
 }
 
-const { title, description, canonical, image } = Astro.props
+const { title, description, canonical, image, imageAlt, noindex } = Astro.props
 
 const fontFace = `@font-face{font-family:'Onest Variable';font-style:normal;font-display:swap;font-weight:100 900;src:url(${onestLatin}) format('woff2-variations');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}`
 ---
@@ -69,8 +71,10 @@ const fontFace = `@font-face{font-family:'Onest Variable';font-style:normal;font
       // script above
       import themeChange from '../components/dom/theme-change.js'
       import reveal from '../components/dom/reveal.js'
+      import coverTransition from '../components/dom/cover-transition.js'
       themeChange()
       reveal()
+      coverTransition()
     </script>
     <link
       rel='preload'
@@ -86,6 +90,8 @@ const fontFace = `@font-face{font-family:'Onest Variable';font-style:normal;font
       description={description}
       canonical={canonical}
       image={image}
+      imageAlt={imageAlt}
+      noindex={noindex}
     />
     <ClientRouter />
   </head>
@@ -236,6 +242,14 @@ const fontFace = `@font-face{font-family:'Onest Variable';font-style:normal;font
         scroll-behavior: smooth;
         overflow-x: hidden;
         font-size: 16px;
+        /* The bottom nav covers this strip: a control that receives focus
+           stops above it (WCAG 2.4.11) */
+        scroll-padding-bottom: 5.5rem;
+      }
+
+      /* A component's own `display` would beat the browser's rule */
+      [hidden] {
+        display: none !important;
       }
 
       .dark {
@@ -442,7 +456,7 @@ const fontFace = `@font-face{font-family:'Onest Variable';font-style:normal;font
 
       /* `translate`/`scale` instead of `transform`, so the keyframes never
          fight a component's own transform (pick a variant whose property the
-         element does not animate on hover: .icon__svg scales, so it uses up). Only `from`: the end state is the
+         element does not animate on hover). Only `from`: the end state is the
          element's real style. left/right name the direction of the motion */
       @keyframes reveal-up {
         from {

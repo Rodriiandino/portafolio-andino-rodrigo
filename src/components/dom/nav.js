@@ -1,7 +1,7 @@
 export default function nav() {
   const handleHomeClick = event => {
     event.preventDefault()
-    const isEnglish = window.location.pathname.includes('/en')
+    const isEnglish = window.location.pathname.startsWith('/en')
     const section = document.getElementById('home')
 
     if (section) {
@@ -9,7 +9,7 @@ export default function nav() {
         '(prefers-reduced-motion: reduce)'
       ).matches
       section.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' })
-      window.history.pushState({}, '', isEnglish ? '/en' : '/')
+      window.history.pushState({}, '', isEnglish ? '/en/' : '/')
     }
   }
 

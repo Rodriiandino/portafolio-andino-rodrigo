@@ -1,0 +1,142 @@
+---
+const { copy } = Astro.props
+---
+
+<p>{copy.hint}</p>
+<div class='admin'>
+  <ul class='admin__panel'>
+    {copy.plants.map((plant, index) => (
+      <li>
+        <label>
+          {plant}
+          <input
+            type='checkbox'
+            role='switch'
+            checked={index < 2}
+            data-plant={index}
+          />
+        </label>
+      </li>
+    ))}
+  </ul>
+  <div class='admin__store'>
+    <b>{copy.store}</b>
+    <ul>
+      {copy.plants.map((plant, index) => (
+        <li data-item={index} hidden={index > 1}>
+          <svg viewBox='0 0 24 24' aria-hidden='true'>
+            <path d='M12 21v-8m0 0c0-4 2-8 8-9 0 6-3 9-8 9Zm0 3c0-3-2-6-7-7 0 5 3 7 7 7Z'></path>
+          </svg>
+          {plant}
+        </li>
+      ))}
+    </ul>
+    <p data-empty hidden>
+      {copy.empty}
+    </p>
+  </div>
+</div>
+<p
+  class='sr-only'
+  role='status'
+  data-status
+  data-on={copy.on}
+  data-off={copy.off}
+></p>
+
+<script>
+  import { onToy } from '../../dom/on-toy.js'
+
+  onToy('admin', (root: HTMLElement) => {
+    const items = [...root.querySelectorAll<HTMLElement>('[data-item]')]
+    const empty = root.querySelector<HTMLElement>('[data-empty]')!
+    const inputs = [...root.querySelectorAll<HTMLInputElement>('[data-plant]')]
+    const draw = () => {
+      inputs.forEach((input, index) => (items[index].hidden = !input.checked))
+      empty.hidden = inputs.some(input => input.checked)
+    }
+    const status = root.querySelector<HTMLElement>('[data-status]')!
+    inputs.forEach((input, index) =>
+      input.addEventListener('change', () => {
+        draw()
+        const { on, off } = status.dataset
+        status.textContent = `${items[index].textContent!.trim()}: ${input.checked ? on : off}`
+      })
+    )
+    draw()
+  })
+</script>
+
+<style>
+  .admin {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    width: 100%;
+    text-align: left;
+  }
+
+  .admin label {
+    min-height: 2.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    cursor: pointer;
+  }
+
+  .admin input {
+    appearance: none;
+    position: relative;
+    flex: none;
+    width: 2.75rem;
+    height: 1.6rem;
+    border: 2px solid var(--accent);
+    border-radius: 99px;
+    cursor: pointer;
+  }
+
+  .admin input::after {
+    content: '';
+    position: absolute;
+    top: 0.2rem;
+    left: 0.2rem;
+    width: 0.95rem;
+    height: 0.95rem;
+    border-radius: 50%;
+    background: var(--accent);
+    transition: transform 0.25s ease;
+  }
+
+  .admin input:checked {
+    background: color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+
+  .admin input:checked::after {
+    transform: translateX(1.1rem);
+  }
+
+  .admin__store {
+    min-height: 11rem;
+    padding: 0.9rem 1rem;
+    border-radius: 1.1rem;
+    background: color-mix(in srgb, var(--accent-solid) 16%, var(--black));
+  }
+
+  .admin__store li {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0;
+  }
+
+  .admin__store svg {
+    width: 1.6rem;
+    height: 1.6rem;
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+</style>

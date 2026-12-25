@@ -1,0 +1,74 @@
+---
+const { copy } = Astro.props
+---
+
+<p class='interview__question' id='interview-question'>
+  {copy.question}
+</p>
+<div class='interview' role='group' aria-labelledby='interview-question'>
+  {copy.options.map(({ text, answer, right }) => (
+    <button
+      type='button'
+      aria-pressed='false'
+      data-answer={answer}
+      data-right={right}
+    >
+      {text}
+    </button>
+  ))}
+</div>
+<p class='interview__answer' role='status' data-result></p>
+
+<script>
+  import { onToy } from '../../dom/on-toy.js'
+
+  onToy('interview', (root: HTMLElement) => {
+    const result = root.querySelector<HTMLElement>('[data-result]')!
+    const buttons = [...root.querySelectorAll<HTMLElement>('[data-answer]')]
+    buttons.forEach(button =>
+      button.addEventListener('click', () => {
+        buttons.forEach(other =>
+          other.setAttribute('aria-pressed', String(other === button))
+        )
+        result.textContent = button.dataset.answer!
+      })
+    )
+  })
+</script>
+
+<style>
+  .interview__question {
+    font-weight: 600;
+  }
+
+  .interview {
+    display: grid;
+    gap: 0.6rem;
+    width: 100%;
+  }
+
+  .interview button {
+    min-height: 2.75rem;
+    padding: 0.6rem 1rem;
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    border-radius: 1rem;
+    background: none;
+    color: inherit;
+    font-size: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .interview button[aria-pressed='true'] {
+    border: 2px dashed var(--accent);
+  }
+
+  .interview button[aria-pressed='true'][data-right] {
+    border-style: solid;
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+
+  .interview__answer {
+    min-height: 3.2em;
+  }
+</style>

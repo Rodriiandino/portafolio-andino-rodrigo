@@ -1,12 +1,15 @@
 // Measures the rendered interface in a real headless Chrome, where reading the
 // CSS is not enough: content cut at some width, tap targets that are too small,
 // low contrast in one of the two themes, controls without a name, images that
-// never load. It covers the home and one project page, in es and en.
+// never load. It covers the home and one project page, in es and en, and the
+// colors and the width of every project, since each one has its own accent.
 //
 // Usage: npm run build && npm run check:browser, which serves the build. Against
 // a server of yours: npm run check:ui -- http://localhost:4321
 // CHROME_PATH and CHROME_ARGS: see scripts/lib/chrome.mjs.
 // Errors fail (exit code 1). Warnings need a pair of eyes: use npm run capture.
+import convertTitleToURL from '../src/components/utils/convert_title_to_url.js'
+import projects from '../src/data/projects_es.json' with { type: 'json' }
 import { launchChrome, requireServer, sleep } from './lib/chrome.mjs'
 
 const BASE = (
@@ -44,6 +47,25 @@ const HELPERS = `
 `
 
 const run = body => `(() => { ${HELPERS} ${body} })()`
+
+// <main> hides its overflow: with a fixed height, whatever does not fit is lost
+// and there is no scroll bar to reach it
+const CUT_BELOW = run(`
+  const clipped = e => {
+    for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) {
+      const { position, overflowY } = getComputedStyle(p)
+      if (/auto|scroll/.test(overflowY) || position === 'fixed') return false
+      if (/hidden|clip/.test(overflowY) &&
+        e.getBoundingClientRect().top >= p.getBoundingClientRect().bottom)
+        return true
+    }
+    return false
+  }
+  return all('body *')
+    .filter(e => ownText(e) || e.matches('a, button, input'))
+    .filter(clipped)
+    .map(describe)
+`)
 
 // <html> and <main> hide the horizontal overflow, so scrollWidth lies: look for
 // content that ends outside the window without a scroller to reach it
@@ -208,6 +230,7 @@ try {
       await sleep(200)
       const where = `${path} ${width}`
       report(errors, 'cut off by the window', where, await evaluate(CUT_OFF))
+      report(errors, 'out of reach below', where, await evaluate(CUT_BELOW))
       if (width > MOBILE_MAX) continue
       report(errors, 'tap target under 24x24', where, await evaluate(TARGETS))
       report(warnings, 'text under 12 px', where, await evaluate(TINY_TEXT))
@@ -229,6 +252,21 @@ try {
     report(errors, 'control without a name', path, await evaluate(NAMELESS))
     report(warnings, 'not in the site font', path, await evaluate(OTHER_FONT))
     console.log(`checked ${path}`)
+  }
+
+  for (const { title } of projects) {
+    const path = `/projects/${convertTitleToURL(title)}/`
+    if (paths.includes(path)) continue
+    for (const theme of THEMES) {
+      await viewport(1440, 900)
+      await open(`${BASE}${path}`, theme)
+      const where = `${path} ${theme}`
+      report(errors, 'contrast under AA', where, await evaluate(CONTRAST))
+    }
+    await viewport(320, 700, true)
+    await sleep(200)
+    report(errors, 'cut off by the window', path, await evaluate(CUT_OFF))
+    report(errors, 'tap target under 24x24', path, await evaluate(TARGETS))
   }
   report(errors, 'uncaught error', 'any page', pageErrors)
 } catch (error) {

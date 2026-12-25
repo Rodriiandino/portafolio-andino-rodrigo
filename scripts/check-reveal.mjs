@@ -6,12 +6,15 @@
 // - ClientRouter keeps `html.js` and the theme across a swap
 // - reduced motion and no-JS never hide content
 // - keyboard focus shows a hidden block at once, without animating it
+// - the skills panel lights the projects of each technology without moving
 // - the header hides and the bottom nav shows on scroll (issue fixed in #15)
 //
 // Usage: npm run build && npm run check:browser, which serves the build. Against
 // a server of yours: npm run check:reveal -- http://localhost:4321
 // CHROME_PATH and CHROME_ARGS: see scripts/lib/chrome.mjs.
 // Exit code 1 when something fails.
+import projects from '../src/data/projects_es.json' with { type: 'json' }
+import { core } from '../src/data/stack.js'
 import { launchChrome, requireServer, sleep } from './lib/chrome.mjs'
 
 const BASE = (
@@ -47,7 +50,9 @@ const GAPS = `[...document.querySelectorAll('[data-reveal]')]
   .filter(e => Number(getComputedStyle(e).opacity) < 0.99)
   .map(e => e.tagName.toLowerCase() + '.' + String(e.className).split(' ')[0])`
 
-const UNREVEALED = `document.querySelectorAll('[data-reveal]:not([data-revealed])').length`
+// Filtered-out cards are `hidden`: they are revealed when they show
+const UNREVEALED = `[...document.querySelectorAll('[data-reveal]:not([data-revealed])')]
+  .filter(e => !e.closest('[hidden]')).length`
 
 const ROOT_STATE = `({
   js: document.documentElement.classList.contains('js'),
@@ -101,15 +106,69 @@ try {
   )
   await sleep(1200)
   const before = await evaluate(
-    `document.querySelectorAll('.projects__gallery-item').length`
+    `document.querySelectorAll('.projects__gallery-item:not([hidden])').length`
   )
   await evaluate(`document.querySelector('.projects__btn')?.click()`)
   await sleep(300)
   const after = await evaluate(
-    `document.querySelectorAll('.projects__gallery-item').length`
+    `document.querySelectorAll('.projects__gallery-item:not([hidden])').length`
   )
   check(after > before, `"See all" renders more cards (${before} → ${after})`)
   await walk('after "See all"')
+
+  // Skills panel: each technology lights exactly the projects that use it, and
+  // nothing changes size
+  const panel = await evaluate(`(() => {
+    const root = document.querySelector('[data-stack]')
+    const height = root.offsetHeight
+    const lit = {}
+    let moved = 0
+    let pressed = 0
+    let silent = 0
+    root.querySelectorAll('[data-key]').forEach(key => {
+      key.click()
+      lit[key.textContent.trim()] = [
+        ...root.querySelectorAll('a[data-on]:not([href="#experience"])')
+      ].length
+      if (root.offsetHeight !== height) moved++
+      if (root.querySelectorAll('[aria-pressed=true]').length === 1) pressed++
+      if (!root.querySelector('[data-stack-status]').textContent.trim()) silent++
+    })
+    return { lit, moved, pressed, silent, notes:
+      root.querySelectorAll('[data-note][data-on]').length }
+  })()`)
+  const wrong = core.filter(
+    ({ name }) =>
+      panel.lit[name] !==
+      projects.filter(
+        ({ archived, technologies }) => !archived && technologies.includes(name)
+      ).length
+  )
+  check(
+    wrong.length === 0 && panel.pressed === core.length && panel.notes === 1,
+    `skills panel lights the right projects (${JSON.stringify(panel.lit)})`
+  )
+  check(
+    panel.moved === 0 && panel.silent === 0,
+    'skills panel keeps its size and announces every choice'
+  )
+  await sleep(1000)
+  const cards = await evaluate(`(async () => {
+    const shown = () =>
+      document.querySelectorAll('.projects__gallery-item:not([hidden])').length
+    const wait = () => new Promise(done => setTimeout(done, 200))
+    const before = shown()
+    document.querySelector('.projects__switch').click()
+    await wait()
+    const practice = shown()
+    document.querySelectorAll('.projects__chip')[1].click()
+    await wait()
+    return { before, practice, filtered: shown() }
+  })()`)
+  check(
+    cards.practice > cards.before && cards.filtered < cards.practice,
+    `project filters work (${cards.before} → ${cards.practice} → ${cards.filtered})`
+  )
 
   // 3. ClientRouter round trip: `js` and the theme survive both swaps
   await evaluate(`localStorage.setItem('darkMode-portafolio-andino', 'true')`)

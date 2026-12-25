@@ -1,0 +1,98 @@
+---
+const { copy } = Astro.props
+---
+
+<label class='toy__field'>
+  <span>{copy.label}</span>
+  <input
+    type='text'
+    maxlength='120'
+    value={copy.sample}
+    autocomplete='off'
+    data-text
+  />
+</label>
+<div class='toy__row'>
+  <button
+    type='button'
+    class='toy__chip'
+    aria-pressed='true'
+    data-mode='encode'
+  >
+    {copy.encode}
+  </button>
+  <button
+    type='button'
+    class='toy__chip'
+    aria-pressed='false'
+    data-mode='decode'
+  >
+    {copy.decode}
+  </button>
+</div>
+<p class='toy__result cipher__result' data-result></p>
+<p class='sr-only' role='status' data-announce data-label={copy.result}></p>
+
+<script>
+  import { onToy } from '../../dom/on-toy.js'
+
+  // The rule of the original challenge: each vowel becomes a word
+  const KEYS: Record<string, string> = {
+    e: 'enter',
+    i: 'imes',
+    a: 'ai',
+    o: 'ober',
+    u: 'ufat'
+  }
+  const encode = (text: string) =>
+    text.toLowerCase().replace(/[aeiou]/g, vowel => KEYS[vowel])
+  const decode = (text: string) =>
+    text.toLowerCase().replace(/enter|imes|ai|ober|ufat/g, word => word[0])
+
+  onToy('cipher', (root: HTMLElement) => {
+    const input = root.querySelector<HTMLInputElement>('[data-text]')!
+    const result = root.querySelector<HTMLElement>('[data-result]')!
+    const buttons = [...root.querySelectorAll<HTMLElement>('[data-mode]')]
+    const announce = root.querySelector<HTMLElement>('[data-announce]')!
+    let mode = 'encode'
+    let timer: ReturnType<typeof setTimeout>
+
+    // Said once the person stops writing, not on every key
+    const say = () => {
+      clearTimeout(timer)
+      timer = setTimeout(() => {
+        announce.textContent = `${announce.dataset.label}: ${result.textContent}`
+      }, 800)
+    }
+
+    const draw = () => {
+      result.textContent =
+        (mode === 'encode' ? encode : decode)(input.value) || '–'
+    }
+    buttons.forEach(button =>
+      button.addEventListener('click', () => {
+        if (button.dataset.mode === mode) return
+        // The result becomes the message, so going back returns the original
+        input.value = result.textContent === '–' ? '' : result.textContent!
+        mode = button.dataset.mode!
+        buttons.forEach(other =>
+          other.setAttribute('aria-pressed', String(other === button))
+        )
+        draw()
+        say()
+      })
+    )
+    input.addEventListener('input', () => {
+      draw()
+      say()
+    })
+    draw()
+  })
+</script>
+
+<style>
+  .cipher__result {
+    font-size: var(--step-0);
+    overflow-wrap: anywhere;
+  }
+</style>

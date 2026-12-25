@@ -1,0 +1,145 @@
+---
+// The block that belongs to one project only: something to touch that shows
+// what the project does. `toy` in the project JSON names it; its texts are in
+// i18n/toys.js. Only the script of the block that is rendered reaches the page.
+import { toys } from '../../i18n/toys.js'
+import Admin from './toys/Admin.astro'
+import Care from './toys/Care.astro'
+import Cipher from './toys/Cipher.astro'
+import Converter from './toys/Converter.astro'
+import Cube from './toys/Cube.astro'
+import Deck from './toys/Deck.astro'
+import Finder from './toys/Finder.astro'
+import Interview from './toys/Interview.astro'
+import Kana from './toys/Kana.astro'
+import Notes from './toys/Notes.astro'
+import Pokedex from './toys/Pokedex.astro'
+import Routes from './toys/Routes.astro'
+import Score from './toys/Score.astro'
+import Stay from './toys/Stay.astro'
+import Theme from './toys/Theme.astro'
+import Ticket from './toys/Ticket.astro'
+
+const components = {
+  admin: Admin,
+  care: Care,
+  cipher: Cipher,
+  converter: Converter,
+  cube: Cube,
+  deck: Deck,
+  finder: Finder,
+  interview: Interview,
+  kana: Kana,
+  notes: Notes,
+  pokedex: Pokedex,
+  routes: Routes,
+  score: Score,
+  stay: Stay,
+  theme: Theme,
+  ticket: Ticket
+}
+
+interface Props {
+  name: keyof typeof components
+  images: { src: string; width: number; height: number }[]
+}
+
+const { name, images } = Astro.props
+const { currentLocale = 'es' } = Astro
+const Component = components[name]
+const copy = toys[currentLocale][name]
+---
+
+<div class='toy' data-toy={name}>
+  <h2 class='block__title'>{copy.title}</h2>
+  <Component copy={copy} images={images} />
+</div>
+
+<style is:global>
+  .toy {
+    display: grid;
+    justify-items: center;
+    gap: 1.25rem;
+    text-align: center;
+  }
+
+  .toy ul {
+    padding: 0;
+  }
+
+  .toy__row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.6rem;
+  }
+
+  .toy__button,
+  .toy__chip {
+    min-height: 2.75rem;
+    padding: 0.5rem 1.15rem;
+    border: 2px solid var(--accent-solid);
+    border-radius: 99px;
+    font-size: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .toy__button,
+  .toy__chip[aria-pressed='true'] {
+    background: var(--accent-solid);
+    color: var(--accent-ink);
+  }
+
+  .toy__chip {
+    border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+    background: none;
+    color: inherit;
+  }
+
+  .toy__button:active,
+  .toy__chip:active {
+    transform: scale(0.97);
+  }
+
+  .toy__field {
+    display: grid;
+    gap: 0.35rem;
+    width: 100%;
+    text-align: left;
+  }
+
+  .toy__field input:not([type='range']),
+  .toy__field select {
+    width: 100%;
+    min-width: 0;
+    min-height: 2.9rem;
+    padding: 0.5rem 0.9rem;
+    border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
+    border-radius: 0.9rem;
+    background: var(--dark-background);
+    color: var(--white);
+    /* Under 16 px, a phone zooms the page in when the field gets focus */
+    font:
+      500 1rem 'Onest Variable',
+      sans-serif;
+  }
+
+  .toy__field input[type='range'] {
+    width: 100%;
+    height: 2.75rem;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .toy__result {
+    color: var(--accent);
+    font-size: var(--step-2);
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .toy__result[data-small] {
+    font-size: var(--step-0);
+  }
+</style>

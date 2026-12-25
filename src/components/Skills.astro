@@ -1,166 +1,587 @@
 ---
 import { useTranslations } from '../i18n/utils'
 import { IconTech } from './icons/icons'
+import { skillsData } from '../data/skills.js'
+import { core } from '../data/stack.js'
+import projectsEs from '../data/projects_es.json'
+import projectsEn from '../data/projects_en.json'
+import convertTitleToURL from './utils/convert_title_to_url'
 
 const { currentLocale = 'es' } = Astro
 
 const t = useTranslations(currentLocale)
+
+const home = currentLocale === 'es' ? '/' : `/${currentLocale}/`
+const projects = (currentLocale === 'es' ? projectsEs : projectsEn).filter(
+  project => !project.archived
+)
+const allSkills = Object.values(skillsData).flat()
+
+// Ids of the core technologies that pass the test, for `data-uses`
+const usedIn = test =>
+  core.flatMap((tech, id) => (test(tech) ? [id] : [])).join(' ')
+
+// Everything that can light up: the current job, each project and the thesis
+const lights = [
+  {
+    name: t('skills.light.job'),
+    href: '#experience',
+    uses: usedIn(tech => tech.job)
+  },
+  ...projects.map(({ title, accent, technologies }) => ({
+    name: title.split(' | ')[0],
+    href: `${home}projects/${convertTitleToURL(title)}/`,
+    uses: usedIn(tech => technologies.includes(tech.name)),
+    accent
+  })),
+  {
+    name: t('skills.light.thesis'),
+    href: '#experience',
+    uses: usedIn(tech => tech.thesis)
+  }
+]
+
+const INITIAL = 0
+const isOn = uses => uses.split(' ').includes(String(INITIAL))
+
+const technologies = core.map((tech, id) => {
+  const count = projects.filter(project =>
+    project.technologies.includes(tech.name)
+  ).length
+  return {
+    id,
+    name: tech.name,
+    icon: allSkills.find(skill => skill.name === tech.name)?.icon,
+    note: t(`skills.note.${tech.note}`).replace('{count}', String(count)),
+    where: lights
+      .filter(light => light.uses.split(' ').includes(String(id)))
+      .map(light => light.name)
+      .join(', ')
+  }
+})
+
+const labels = {
+  aiAgents: t('skills.ai'),
+  frontEnd: t('skills.frontend'),
+  backEnd: t('skills.backend'),
+  databases: t('skills.database'),
+  else: t('skills.other')
+}
+const isCore = name => core.some(tech => tech.name === name)
+const others = Object.entries(skillsData).map(([key, skills]) => ({
+  label: labels[key],
+  names: skills.map(skill => skill.name).filter(name => !isCore(name))
+}))
 ---
 
 <section class='skills' id='skills'>
-  <h2 data-reveal='up'>
-    <IconTech /> {t('title.skills')}
-  </h2>
-  <div
-    class='btn__container'
-    role='group'
-    data-reveal='up'
-    aria-label={t('skills.filterLabel')}
-  >
-    <button type='button' class='skills__btn' id='all' aria-pressed='false'>
-      {t('skills.all')}
-    </button>
-    <button
-      type='button'
-      class='skills__btn active'
-      id='aiAgents'
-      aria-pressed='true'
-    >
-      {t('skills.ai')}
-    </button>
-    <button
-      type='button'
-      class='skills__btn'
-      id='frontEnd'
-      aria-pressed='false'
-    >
-      {t('skills.frontend')}
-    </button>
-    <button type='button' class='skills__btn' id='backEnd' aria-pressed='false'>
-      {t('skills.backend')}
-    </button>
-    <button
-      type='button'
-      class='skills__btn'
-      id='databases'
-      aria-pressed='false'
-    >
-      {t('skills.database')}
-    </button>
-    <button type='button' class='skills__btn' id='else' aria-pressed='false'>
-      {t('skills.other')}
-    </button>
+  <div class='skills__head' data-reveal='up'>
+    <h2>
+      <IconTech /> {t('title.skills')}
+    </h2>
+    <p class='skills__intro'>{t('skills.intro')}</p>
   </div>
-  <article class='skills_container'>
-    <ul class='skills__list'></ul>
-  </article>
+
+  <div class='stack' data-stack>
+    <div
+      class='stack__keys'
+      role='group'
+      aria-label={t('skills.coreLabel')}
+      data-reveal='up'
+    >
+      {technologies.map(({ id, name, icon }) => (
+        <button
+          type='button'
+          class='stack__key'
+          data-key={id}
+          aria-pressed={String(id === INITIAL)}
+        >
+          <span class='stack__key-icon' set:html={icon} />
+          {name}
+        </button>
+      ))}
+    </div>
+
+    <div class='stack__panel' data-stack-panel data-reveal='up'>
+      <div class='stack__notes'>
+        {technologies.map(({ id, name, note, where }) => (
+          <p
+            class='stack__note'
+            data-note
+            data-uses={id}
+            data-on={id === INITIAL ? '' : undefined}
+          >
+            <strong>{name}</strong> <span>{note}</span>{' '}
+            <span class='sr-only'>{where}.</span>
+          </p>
+        ))}
+      </div>
+      <ul
+        class='stack__lights'
+        role='list'
+        aria-label={t('skills.lightsLabel')}
+      >
+        {lights.map(({ name, href, uses, accent }, i) => (
+          <li>
+            <a
+              class:list={['stack__light', !accent && 'stack__light--plain']}
+              href={href}
+              data-uses={uses}
+              data-on={isOn(uses) ? '' : undefined}
+              style={`--i:${i}${accent ? `;--light:${accent}` : ''}`}
+            >
+              {name}
+              <span class='stack__used'>({t('skills.used')})</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class='sr-only' aria-live='polite' data-stack-status></p>
+    </div>
+  </div>
+
+  <div class='skills__more' data-reveal='up'>
+    <h3>{t('skills.more')}</h3>
+    <dl>
+      {others.map(({ label, names }) => (
+        <div>
+          <dt>{label}</dt>
+          {names.map(name => (
+            <dd>{name}</dd>
+          ))}
+        </div>
+      ))}
+    </dl>
+  </div>
 </section>
 
 <script>
-  import skillsList from './dom/skills-list'
+  import stackPanel from './dom/stack-panel'
 
-  skillsList()
+  stackPanel()
 </script>
 
-<style is:global>
+<style>
   .skills {
     display: flex;
     flex-direction: column;
     gap: 2rem;
   }
 
-  .btn__container {
-    width: 100%;
-    display: flex;
-    justify-content: space-around;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 1rem;
-    border-bottom: 1px solid var(--sky-blue);
-    box-shadow: var(--shadow-elevation-medium);
-    padding-bottom: 0.5rem;
+  .skills__head {
+    display: grid;
+    gap: 1.25rem;
   }
 
-  .skills__btn {
-    padding: 0.5rem 1rem 0 1rem;
-    border-radius: 5px;
+  .skills__intro {
+    max-width: 60ch;
+    font-size: var(--step-0);
+    line-height: 1.5;
+  }
+
+  .stack {
+    --lit-ink: var(--black);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  /* The accents are light colors: on the light theme they need a dark edge */
+  :global([data-theme='light']) .stack {
+    --lit-ink: var(--white);
+  }
+
+  .stack__keys {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: minmax(8.75rem, 1fr);
+    gap: 20px;
+  }
+
+  /* Same surface as the cards of the bento */
+  .stack__key,
+  .stack__panel {
+    border: 5px solid var(--dark-background);
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-elevation-medium);
+  }
+
+  .stack__key {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 1rem;
+    background: linear-gradient(
+      180deg,
+      var(--dark-blue) 32.81%,
+      var(--black) 100%
+    );
     color: var(--white);
     font-size: var(--step-0);
-    font-weight: 500;
-    background-color: transparent;
-    border: none;
+    font-weight: 600;
+    line-height: 1.15;
+    text-align: left;
     cursor: pointer;
-    text-align: center;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .skills__btn:hover {
-    color: var(--light-blue);
-    transition: all 0.3s ease-in-out;
-  }
-
-  .active {
-    scale: 1.1;
-    color: var(--light-blue);
-  }
-
-  .active::after {
+  /* Ring of the chosen one */
+  .stack__key::after {
     content: '';
+    position: absolute;
+    inset: 0;
+    border: 3px solid var(--light-blue);
+    border-radius: calc(var(--border-radius) - 5px);
+    opacity: 0;
+    transition: opacity 0.16s ease-out;
+  }
+
+  .stack__key[aria-pressed='true']::after {
+    opacity: 1;
+  }
+
+  .stack__key-icon {
+    width: 2.75rem;
+  }
+
+  .stack__key-icon :global(svg) {
     display: block;
-    width: 100%;
-    height: 2px;
-    background-color: var(--sky-blue);
-    box-shadow: var(--shadow-elevation-high);
-  }
-
-  .skills_container {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 2rem 0;
-  }
-
-  .skills__list {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 1.5rem;
-    list-style: none;
-  }
-
-  .responsive-svg {
-    max-width: 70px;
     width: 100%;
     height: auto;
   }
 
-  .icon__svg {
-    cursor: pointer;
+  @media (hover: hover) {
+    .stack__key:hover {
+      transform: scale(1.02);
+    }
+
+    .stack__light:hover {
+      border-color: var(--light-blue);
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+  }
+
+  .stack__key:active {
+    transform: scale(0.97);
+    transition-duration: 0.1s;
+  }
+
+  .stack__panel {
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: var(--step-0);
-    font-weight: 500;
+    gap: 1.25rem;
+    padding: 1.25rem;
+    background-color: var(--dark-blue);
+  }
+
+  /* Every sentence shares one cell: the panel is always as tall as the longest,
+     so choosing never moves the page */
+  .stack__notes {
+    display: grid;
+  }
+
+  .stack__note {
+    grid-area: 1 / 1;
+    font-size: var(--step--1);
+    line-height: 1.4;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.16s ease-out,
+      visibility 0.16s;
+  }
+
+  .stack__note[data-on] {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .stack__note strong {
+    display: block;
+    color: var(--light-blue);
+    font-size: var(--step-2);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .stack__lights {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: minmax(3.25rem, 1fr);
+    gap: 8px;
+  }
+
+  .stack__lights li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stack__lights li:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .stack__light {
+    --light: var(--sky-blue);
+    --off-border: color-mix(in srgb, var(--light-blue) 25%, transparent);
+    --lit-border: var(--light);
+    --lit-shadow: 0 0 14px -2px var(--light);
+    position: relative;
+    display: grid;
+    place-items: center;
+    padding: 0.4rem;
+    border: 1.5px solid var(--off-border);
+    border-radius: 0.75rem;
+    background-color: var(--black);
     color: var(--white);
-
-    transition: all 0.3s ease-in-out;
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+    transition-property: color, background-color, border-color, box-shadow;
+    transition-duration: 0.16s;
+    transition-timing-function: ease-out;
   }
 
-  .icon__svg:hover {
-    filter: drop-shadow(0 1px 1px var(--sky-blue));
-    scale: 1.1;
+  .stack__light[data-on] {
+    border-color: var(--lit-border);
+    background-color: var(--light);
+    color: var(--lit-ink);
+    box-shadow: var(--lit-shadow);
+    transition-duration: 0.26s;
+    transition-delay: calc(var(--i) * 18ms);
   }
 
-  .icon__svg:active {
-    color: var(--sky-blue);
-    scale: 0.9;
+  /* Light on light: a thick edge tells them apart without the color */
+  :global([data-theme='light']) .stack__light {
+    --lit-border: color-mix(in oklab, var(--light) 45%, var(--white));
+    --lit-shadow: inset 0 0 0 1.5px var(--lit-border);
   }
 
-  @media screen and (max-width: 480px) {
-    .responsive-svg {
-      max-width: 60px;
+  /* What the color says, for screen readers */
+  .stack__used {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .stack__light:not([data-on]) .stack__used {
+    display: none;
+  }
+
+  /* The ones without an accent (job and thesis) would be light on light */
+  :global([data-theme='light']) .stack__light--plain {
+    --light: var(--light-blue);
+    --lit-ink: var(--black);
+  }
+
+  /* Lamp test: on arrival every light turns on once, as real panels do to prove
+     no bulb is burnt out. No last keyframe: each one ends in its own state */
+  @media (prefers-reduced-motion: no-preference) {
+    .stack__panel[data-test] .stack__light {
+      animation: lamp-test 1.1s linear calc(var(--i) * 35ms) backwards;
+    }
+  }
+
+  @keyframes lamp-test {
+    0% {
+      border-color: var(--off-border);
+      background-color: var(--black);
+      color: var(--white);
+      box-shadow: none;
+    }
+    22%,
+    62% {
+      border-color: var(--lit-border);
+      background-color: var(--light);
+      color: var(--lit-ink);
+      box-shadow: var(--lit-shadow);
+    }
+  }
+
+  .skills__more {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .skills__more h3 {
+    font-size: var(--step-1);
+    font-weight: 600;
+  }
+
+  .skills__more dl > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.4rem;
+    position: relative;
+    padding: 0.9rem 0 0.9rem 11.4rem;
+    border-bottom: 1px solid
+      color-mix(in srgb, var(--light-blue) 20%, transparent);
+    font-size: var(--step--1);
+  }
+
+  .skills__more dl > div:last-child {
+    border-bottom: 0;
+  }
+
+  .skills__more dt {
+    position: absolute;
+    left: 0;
+    color: var(--light-blue);
+    font-weight: 600;
+  }
+
+  @media (max-width: 1099px) {
+    .stack {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .stack__keys {
+      grid-auto-rows: minmax(7rem, 1fr);
+    }
+
+    .stack__lights {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 599px) {
+    .stack {
+      gap: 1rem;
+    }
+
+    .stack__keys {
+      grid-auto-rows: minmax(5.25rem, 1fr);
+      gap: 8px;
+    }
+
+    .stack__key,
+    .stack__panel {
+      border-width: 3px;
+      border-radius: 1.25rem;
+    }
+
+    .stack__key {
+      padding: 0.5rem;
+      font-size: 0.875rem;
+    }
+
+    .stack__key::after {
+      border-width: 2px;
+      border-radius: calc(1.25rem - 3px);
+    }
+
+    .stack__key-icon {
+      width: 1.75rem;
+    }
+
+    .stack__panel {
+      gap: 0.75rem;
+      padding: 0.6rem;
+    }
+
+    .stack__note {
+      padding: 0.25rem 0.25rem 0;
+    }
+
+    .stack__lights {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-auto-rows: minmax(3rem, 1fr);
+      gap: 6px;
+    }
+
+    .stack__light {
+      font-size: var(--step--2);
+    }
+
+    .skills__more dl > div {
+      padding-left: 0;
+    }
+
+    .skills__more dt {
+      position: static;
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 359px) {
+    .stack__key {
+      padding: 0.3rem;
+      font-size: 0.75rem;
+    }
+
+    .stack__lights {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stack *,
+    .stack *::before,
+    .stack *::after {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .stack__key[aria-pressed='true'] {
+      border-color: Highlight;
+    }
+
+    .stack__light[data-on] {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+  }
+
+  /* Without JS nothing can be chosen: all the sentences are listed and every
+     light is on */
+  :global(html:not(.js)) .stack {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :global(html:not(.js)) .stack__keys,
+  :global(html:not(.js)) .stack__used {
+    display: none;
+  }
+
+  :global(html:not(.js)) .stack__note {
+    grid-area: auto;
+    opacity: 1;
+    visibility: visible;
+  }
+
+  :global(html:not(.js)) .stack__light {
+    border-color: var(--lit-border);
+    background-color: var(--light);
+    color: var(--lit-ink);
+  }
+
+  @media print {
+    .stack__note {
+      grid-area: auto;
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .stack__note .sr-only {
+      position: static;
+      width: auto;
+      height: auto;
+      margin: 0;
+      clip: auto;
+      white-space: normal;
     }
   }
 </style>
