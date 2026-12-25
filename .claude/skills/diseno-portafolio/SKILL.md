@@ -6,8 +6,8 @@ description: Cómo escribir UI en el portafolio de Rodrigo sin romper sus conven
 # Escribir interfaz en el portafolio
 
 Astro 7 estático + CSS plano (sin Tailwind) + una sola isla de Preact (la
-galería de proyectos). El sitio tiene seis mecanismos propios que no se
-deducen leyendo un componente suelto. Esta skill trata de esos seis.
+galería de proyectos). El sitio tiene siete mecanismos propios que no se
+deducen leyendo un componente suelto. Esta skill trata de esos siete.
 
 Para decidir **qué** mostrar y con qué texto, antes pasá por `ux-portafolio`. Para
 imágenes, `imagenes-portafolio`.
@@ -70,12 +70,11 @@ Reglas que se rompen en silencio:
   `from`.** Con `animation-fill-mode: backwards`, al terminar el elemento vuelve
   a sus propios estilos: los `transform` de hover siguen funcionando. Si
   agregás un keyframe nuevo, respetá las tres cosas. La excepción es un
-  elemento que en hover anima la **misma** propiedad individual: durante la
-  entrada, la animación la pisa. Por eso los íconos de tecnologías
-  (`.icon__svg`, que escalan en hover) usan `up` y no `zoom`.
-- **Lo filtrado no se desmonta: lleva `hidden`.** Los 16 proyectos y todas las
-  tecnologías están siempre en el HTML (los leen los buscadores y los asistentes);
-  los filtros solo muestran y esconden. Un `[data-reveal]` con `hidden` se revela
+  elemento que en hover anima la **misma** propiedad individual (`scale` con
+  `zoom`): durante la entrada, la animación la pisa.
+- **Lo filtrado no se desmonta: lleva `hidden`.** Los 16 proyectos están
+  siempre en el HTML (los leen los buscadores y los asistentes); los filtros solo
+  muestran y esconden. Un `[data-reveal]` con `hidden` se revela
   recién cuando aparece. `Layout.astro` tiene `[hidden] { display: none !important }`
   porque un `display` propio le ganaría a la regla del navegador.
 - **El foco de teclado revela al instante** (`data-revealed='instant'`, sin
@@ -168,7 +167,20 @@ Un juguete chico que muestra qué hace el proyecto. Máximo 1 KB de JS.
 Que se entienda sin instrucciones, que ande con teclado, que un resultado que
 cambia esté en una región `aria-live` y que no parezca un formulario real.
 
-## 7. Lo que se rompe sin avisar
+## 7. El panel de Tecnologías
+
+`Skills.astro` es un anunciador, el panel de luces de una sala de control: elegir
+una tecnología enciende, con su `accent`, los proyectos donde la usó.
+
+- **Todo sale de los datos** (`stack.js`, `technologies`, `experience_*.json`) en el
+  build. `stack-panel.js` solo mueve `data-on`.
+- **Nada cambia de alto ni de lugar al elegir.** Las frases comparten una celda, así
+  el panel mide siempre lo que la más larga. `check:reveal` lo comprueba.
+- **La prueba de lámparas** (todas encienden una vez al llegar) corre una vez por
+  visita y no tiene último keyframe: cada luz termina en su estado real.
+- Es una referencia a su oficio, no un disfraz: sin agujas, tornillos ni rojo de alarma.
+
+## 8. Lo que se rompe sin avisar
 
 - **Las cards de proyectos muestran título y datos al pasar el mouse. Lo decidió
   Rodrigo por estética: no lo cambies ni lo propongas.** Lo que sí se cuida: con el

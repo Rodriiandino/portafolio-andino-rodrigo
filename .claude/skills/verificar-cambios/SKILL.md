@@ -15,7 +15,7 @@ más caro. Corré los que correspondan al cambio, no todos siempre.
 | `npm run build` | segundos | Imports rotos, `getStaticPaths`, APIs de Astro mal usadas |
 | `npm run check:site` | 1 s | En el HTML **compilado**: links, anclas e imágenes rotas, `id` repetidos, canonical, hreflang recíproco, JSON-LD que apunta a la nada, `llms.txt` y sitemap completos, todos los proyectos enlazados desde la home, la 404, animación ligada al scroll que lightningcss rompió, peso de la home |
 | `npm run check:ui` | ~30 s | En Chrome: contenido cortado de 320 a 1920 px, contraste AA en los dos temas, zonas táctiles chicas, controles sin nombre, imágenes que no cargan, tipografía que no es la del sitio |
-| `npm run check:reveal` | ~2 min | Entradas por scroll, ClientRouter, movimiento reducido, sin JS, foco, header y nav |
+| `npm run check:reveal` | ~2 min | Entradas por scroll, ClientRouter, movimiento reducido, sin JS, foco, header y nav, "Ver todos", filtros y el panel de Tecnologías |
 | `npm run check:project` | ~2 min | En las 32 páginas de proyecto: que la portada encaje en el visor y que responda cada bloque interactivo. Además miniaturas, lightbox, tira y pantalla apaisada en celular, ida y vuelta, movimiento reducido, sin JS |
 | `npm run capture` | ~1 min | Nada por sí solo: saca las capturas para **mirarlas** |
 
@@ -37,6 +37,7 @@ npm run with:preview -- "npm run capture -- --lang=es"   # cualquier otro
 | `data-reveal`, `reveal.js`, header, nav, `<html>`, ClientRouter | lo anterior + `check:reveal` |
 | Página de proyecto, visor, un bloque interactivo, `accent`/`toy` | `check`, `check:ui`, `check:project` y **mirar** `capture` |
 | La galería (Preact) | lo anterior: `check:reveal` prueba "Ver todos" y los filtros |
+| El panel de Tecnologías, `stack.js`, `technologies` de un proyecto | `check`, `check:ui`, `check:reveal` y **mirar** `capture` |
 | SEO, JSON-LD, `llms.txt`, rutas | `check` |
 | Dependencias | todo |
 | Solo documentación o skills | nada de esto |

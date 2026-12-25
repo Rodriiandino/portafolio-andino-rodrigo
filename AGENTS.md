@@ -73,15 +73,17 @@ src/
     project/Toy.astro, project/toys/*     -> el bloque interactivo propio de cada proyecto (uno por `toy`)
     Bento, Experience, Skills, Contact, Nav, Header, Footer (.astro)
     Projects/ProjectsGallery.jsx, ProjectsGalleryCard.jsx (Preact) + styles/*.css
-    dom/*.js                              -> JS vanilla de cada sección (tema, nav, bento, skills) + reveal.js (entradas por scroll)
+    dom/*.js                              -> JS vanilla de cada sección (tema, nav, bento) + reveal.js (entradas por scroll)
     dom/project-stage.js                  -> la portada que se achica con el scroll hasta el visor (desktop)
     dom/project-viewer.js                 -> visor: miniaturas en desktop, tira que se desliza en mobile
+    dom/stack-panel.js                    -> panel de Tecnologías: elegir una enciende dónde la usó
     dom/cover-transition.js, on-toy.js    -> transición card -> portada; arranque de cada bloque interactivo
     icons/icons.jsx, utils/convert_title_to_url.js, utils/responsive_image.js (srcset en build)
   data/
     projects_es.json / projects_en.json   -> proyectos (mismo orden en ambos)
     experience_es.json / experience_en.json
-    skills.js                             -> sección Tecnologías (frontEnd/backEnd/databases/else, SVG inline)
+    skills.js                             -> todas las tecnologías por área (nombre y, si se dibuja, SVG inline)
+    stack.js                              -> las nueve del panel de Tecnologías y de dónde sale cada luz
   i18n/ui.js, i18n/utils.js               -> strings de UI + useTranslations(lang)
   i18n/toys.js                            -> textos de los bloques interactivos, misma forma en es y en
   assets/                                 -> imágenes optimizadas (bento, contacto, projects/*)
@@ -115,9 +117,11 @@ scripts/lib/chrome.mjs                    -> control de Chrome por CDP, sin depe
 
 **Experiencia** (`src/data/experience_{es,en}.json`): `[ {education[], workExperience[]}, {professionalCourses[]} ]`, ítems `{date, title, complementary, description, link}`. Mismo largo y orden en es y en.
 
+**Tecnologías** (`src/data/skills.js` + `src/data/stack.js`): el panel enciende los proyectos no archivados cuyo `technologies` incluye ese nombre exacto; `job` y `thesis` salen de lo que dice `experience_*.json`. Sin niveles, porcentajes ni años. Un proyecto nuevo suma su luz solo.
+
 **Strings de UI** (`src/i18n/ui.js`): toda key existe en `es` y en `en`. `t(key)` hace fallback silencioso al español, así que una key que falta en en muestra texto en español en el sitio en inglés sin dar ningún error.
 
-**Perfil y SEO**: el cargo y los años de experiencia se repiten en varios lugares. Cuando cambia el perfil, revisarlos todos juntos: `ui.js` (`bento.*`, `experience.description`, `contact.*`), `components/page/Page.astro` (title/description por idioma), `components/SEO.astro` (keywords, og:site_name, alt de imagen), `README.md`.
+**Perfil y SEO**: el cargo y los años de experiencia se repiten en varios lugares. Cuando cambia el perfil, revisarlos todos juntos: `ui.js` (`bento.*`, `experience.description`, `contact.*`, `skills.light.job`, `skills.note.*`), `components/page/Page.astro` (title/description por idioma), `components/SEO.astro` (keywords, og:site_name, alt de imagen), `README.md`.
 
 **SEO/GEO generado** (`src/lib/site.js` + `src/lib/markdown.js`): no hay texto duplicado a mano; todo sale de los JSON y de `ui.js` en build.
 - JSON-LD: en la home, `ProfilePage` + `Person` (`@id` `/#person`) + `WebSite`; en cada proyecto, `WebPage` + `SoftwareSourceCode` (si tiene `github`) o `CreativeWork` + `BreadcrumbList`, con `author` apuntando a `/#person`. `jobTitle` y `worksFor` salen del **primer ítem** de `workExperience` (mantener el trabajo actual primero); `description` = `bento.description`; `alumniOf` = instituciones de `education`; `knowsAbout` = `skills.js` + tecnologías de los proyectos. Redes, email y link del CV viven en `SOCIAL`/`EMAIL`/`CV_URL` de `site.js` (redes y email se repiten en Bento/Contact/Footer: cambiarlos ahí también). El CV es un PDF por idioma en Drive: reemplazando el archivo ahí, el link no cambia.
@@ -147,7 +151,7 @@ Claude Code las carga solo. Si usás otro agente (Codex, Gemini), abrí la que c
 - **Las redirecciones van en `vercel.json` con `(/?)` al final.** Los `redirects` de `astro.config.mjs` generan solo la versión sin barra, y la URL indexada la lleva.
 - **`<html>` y `<main>` esconden el desborde horizontal**: lo que se sale del ancho queda cortado sin barra de scroll. Lo mide `check:ui`. La página de proyecto lo devuelve a `visible`: con `overflow` puesto, el `position: sticky` del visor no anda.
 - **`rangeStart`/`rangeEnd` de una animación con `ScrollTimeline` van como texto (`'0px'`).** Chrome ignora `CSS.px()` ahí sin dar error, y la animación se estira a toda la página. `project-stage.js` lo comprueba y, si el rango no quedó, mueve la animación desde el evento de scroll.
-- **Los proyectos y las tecnologías están siempre todos en el HTML**; la galería y los filtros solo ponen `hidden`. No volver a renderizar "solo los visibles": los buscadores y los asistentes dejan de verlos.
+- **Los proyectos y las tecnologías están siempre todos en el HTML**; los filtros de la galería solo ponen `hidden`. No volver a renderizar "solo los visibles": los buscadores y los asistentes dejan de verlos.
 - **`CONTENT_UPDATED`** (`src/lib/site.js`) es la fecha del último cambio de contenido (sitemap y JSON-LD). Se edita a mano al cambiar un texto, un trabajo o un proyecto.
 - **`compressHTML: true`** en `astro.config.mjs` es a propósito: el default de Astro 7 (`'jsx'`) borra los espacios entre elementos en línea (ícono + texto, links) y cambia el texto renderizado.
 - **La galería puede romperse sin dar error.** Tras actualizar Astro, Preact o `@astrojs/preact`, verificá en el navegador que en `#projects` el botón "Ver Todos" muestre más proyectos y que el filtro por tecnología funcione (`check:reveal` lo prueba). Si `<astro-island>` sigue con el atributo `ssr`, no hidrató.

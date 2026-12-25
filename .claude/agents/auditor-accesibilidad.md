@@ -39,8 +39,8 @@ se entiende, texto sobre fotos).
   prácticas" con `role='switch'` + `aria-checked`, contador con `aria-live`. Al
   tocar "Ver todos" el foco pasa a la primera card nueva (que por eso se revela
   al instante, sin animación).
-- **Tecnologías**: botones con `aria-pressed` que muestran y esconden ítems con
-  `hidden`.
+- **Tecnologías**: botones con `aria-pressed` que encienden luces (`data-on`). Cada
+  luz es un link y suma "la usé ahí"; la frase elegida se anuncia con `aria-live`.
 - **Página de proyecto**: visor con miniaturas (`aria-pressed`) en desktop y tira
   que se desliza en el celular; las imágenes que no se ven llevan `visibility:
   hidden`. Un bloque interactivo por proyecto (`components/project/toys`), y PhotoSwipe con nombre, roles y títulos localizados
