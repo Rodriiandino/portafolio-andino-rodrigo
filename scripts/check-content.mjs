@@ -5,6 +5,8 @@
 import { readFileSync, existsSync } from 'node:fs'
 import { ui } from '../src/i18n/ui.js'
 import { toys } from '../src/i18n/toys.js'
+import { skillsData } from '../src/data/skills.js'
+import { core } from '../src/data/stack.js'
 import convertTitleToURL from '../src/components/utils/convert_title_to_url.js'
 
 const root = new URL('../', import.meta.url)
@@ -102,6 +104,22 @@ for (const lang of ['es', 'en']) {
     if (!exists(`public${cover}`))
       errors.push(`${where}: cover public${cover} not found`)
   })
+}
+
+// Skills panel: every main technology has its icon, its sentence and somewhere
+// to light up
+const skills = Object.values(skillsData).flat()
+for (const { name, note, job, thesis } of core) {
+  const where = `stack.js "${name}"`
+  if (!skills.find(skill => skill.name === name)?.icon)
+    errors.push(`${where}: needs an icon in skills.js`)
+  if (!ui.es[`skills.note.${note}`])
+    errors.push(`${where}: ui.js has no "skills.note.${note}"`)
+  const used = projects.es.some(
+    project => !project.archived && project.technologies.includes(name)
+  )
+  if (!job && !thesis && !used)
+    errors.push(`${where}: no project uses it, nothing would light up`)
 }
 
 projects.es.forEach((es, i) => {
