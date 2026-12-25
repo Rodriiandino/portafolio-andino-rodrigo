@@ -1,0 +1,107 @@
+---
+const { copy } = Astro.props
+const cards = [
+  ['あ', 'a'],
+  ['か', 'ka'],
+  ['さ', 'sa'],
+  ['ね', 'ne'],
+  ['ア', 'a'],
+  ['キ', 'ki'],
+  ['ボ', 'bo']
+]
+---
+
+<div class='kana' data-card data-cards={JSON.stringify(cards)}>
+  <span class='kana__side' lang='ja' data-front>
+    {cards[0][0]}
+  </span>
+  <span class='kana__side kana__side--back' aria-hidden='true' data-back>
+    {cards[0][1]}
+  </span>
+</div>
+<p class='sr-only' role='status' data-status></p>
+<div class='toy__row'>
+  <button type='button' class='toy__button' aria-pressed='false' data-flip>
+    {copy.flip}
+  </button>
+  <button type='button' class='toy__chip' data-next>
+    {copy.next}
+  </button>
+</div>
+
+<script>
+  import { onToy } from '../../dom/on-toy.js'
+
+  onToy('kana', (root: HTMLElement) => {
+    const card = root.querySelector<HTMLElement>('[data-card]')!
+    const front = root.querySelector<HTMLElement>('[data-front]')!
+    const back = root.querySelector<HTMLElement>('[data-back]')!
+    const status = root.querySelector<HTMLElement>('[data-status]')!
+    const cards: string[][] = JSON.parse(card.dataset.cards!)
+    const button = root.querySelector<HTMLElement>('[data-flip]')!
+    let current = 0
+
+    const showReading = () => {
+      back.textContent = cards[current][1]
+    }
+    const flip = () => {
+      const open = card.toggleAttribute('data-flipped')
+      showReading()
+      button.setAttribute('aria-pressed', String(open))
+      status.removeAttribute('lang')
+      status.textContent = open ? cards[current][1] : ''
+    }
+    card.addEventListener('click', flip)
+    button.addEventListener('click', flip)
+    root.querySelector('[data-next]')!.addEventListener('click', () => {
+      card.removeAttribute('data-flipped')
+      current = (current + 1) % cards.length
+      button.setAttribute('aria-pressed', 'false')
+      front.textContent = cards[current][0]
+      status.lang = 'ja'
+      status.textContent = cards[current][0]
+      // The answer must not show while the card is still turning back
+      setTimeout(showReading, 250)
+    })
+  })
+</script>
+
+<style>
+  .kana {
+    position: relative;
+    width: 9.5rem;
+    height: 11.5rem;
+    perspective: 45rem;
+    cursor: pointer;
+  }
+
+  .kana__side {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    border: 2px solid var(--accent-solid);
+    border-radius: 1.4rem;
+    background: #0b0f1d;
+    color: #ffffff;
+    font-size: 5.2rem;
+    font-weight: 600;
+    line-height: 1;
+    backface-visibility: hidden;
+    transition: transform 0.45s ease;
+  }
+
+  .kana__side--back {
+    background: var(--accent-solid);
+    color: var(--accent-ink);
+    transform: rotateY(-180deg);
+  }
+
+  .kana[data-flipped] .kana__side {
+    transform: rotateY(180deg);
+  }
+
+  .kana[data-flipped] .kana__side--back {
+    transform: rotateY(0);
+  }
+</style>

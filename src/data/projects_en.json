@@ -16,6 +16,8 @@
     ],
     "features": "E-commerce Platform",
     "date": "2025",
+    "accent": "#b794f6",
+    "toy": "theme",
     "technologies": [
       "Next.js",
       "Payload CMS",
@@ -59,6 +61,12 @@
     ],
     "features": "Corporate Website",
     "date": "2025",
+    "accent": "#8ea8ff",
+    "toy": "cube",
+    "highlights": [
+      { "value": "20+", "label": "companies" },
+      { "value": "200+", "label": "flyers created" }
+    ],
     "technologies": [
       "Astro",
       "Tailwind CSS",
@@ -109,6 +117,12 @@
     ],
     "features": "Professional Portfolio",
     "date": "2025",
+    "accent": "#ff8fc7",
+    "toy": "deck",
+    "highlights": [
+      { "value": "60+", "label": "visual projects" },
+      { "value": "20", "label": "brand identities" }
+    ],
     "technologies": [
       "Astro",
       "Tailwind CSS",
@@ -159,6 +173,8 @@
     ],
     "features": "Desktop Management System",
     "date": "2025",
+    "accent": "#dfe36a",
+    "toy": "ticket",
     "technologies": [
       "Rust",
       "React",
@@ -211,6 +227,11 @@
     ],
     "features": "Corporate Website",
     "date": "2025",
+    "accent": "#ffa62b",
+    "toy": "score",
+    "highlights": [
+      { "value": "40+", "label": "years the company has been in business" }
+    ],
     "technologies": [
       "Astro",
       "Tailwind CSS",
@@ -263,6 +284,8 @@
     ],
     "features": "Backend & Admin Panel",
     "date": "2025",
+    "accent": "#5fd39a",
+    "toy": "admin",
     "technologies": [
       "Spring Boot",
       "Java",
@@ -321,6 +344,9 @@
     ],
     "features": "Online Store",
     "date": "2025",
+    "accent": "#8ee07a",
+    "toy": "care",
+    "highlights": [{ "value": "200+", "label": "products in the catalog" }],
     "technologies": [
       "Astro",
       "React",
@@ -373,6 +399,8 @@
     ],
     "features": "AI-Powered Educational Platform",
     "date": "2024",
+    "accent": "#ff7a7a",
+    "toy": "kana",
     "technologies": [
       "Next.js",
       "React",
@@ -421,6 +449,8 @@
     ],
     "features": "Management System",
     "date": "2024",
+    "accent": "#ffe066",
+    "toy": "notes",
     "technologies": [
       "Java",
       "Spring Boot",
@@ -468,6 +498,8 @@
     ],
     "features": "AI Platform",
     "date": "2024",
+    "accent": "#ff9a76",
+    "toy": "interview",
     "technologies": [
       "Next.js",
       "React",
@@ -515,6 +547,8 @@
     ],
     "features": "RESTful API",
     "date": "2023",
+    "accent": "#61affe",
+    "toy": "routes",
     "technologies": ["Java", "Spring Boot", "MySQL"],
     "status": "Complete",
     "deploy": {
@@ -549,6 +583,8 @@
     ],
     "features": "Management System",
     "date": "2023",
+    "accent": "#e0b080",
+    "toy": "stay",
     "technologies": ["Java", "JDBC", "MySQL", "JavaFX"],
     "status": "Complete",
     "deploy": {
@@ -585,6 +621,8 @@
     ],
     "features": "Web Platform",
     "date": "2023 - 2024",
+    "accent": "#d9b665",
+    "toy": "finder",
     "technologies": ["Next.js", "React", "MySQL"],
     "status": "Complete",
     "deploy": {
@@ -619,6 +657,8 @@
     ],
     "features": "Web Application",
     "date": "2023",
+    "accent": "#ff6b6b",
+    "toy": "pokedex",
     "technologies": ["HTML", "CSS", "JavaScript", "Astro"],
     "status": "Complete",
     "deploy": {
@@ -648,6 +688,8 @@
     ],
     "features": "Desktop Application",
     "date": "2023",
+    "accent": "#3df5c4",
+    "toy": "converter",
     "technologies": ["Java", "JavaFX"],
     "status": "Complete",
     "deploy": {
@@ -674,6 +716,8 @@
     ],
     "features": "Web Application",
     "date": "2023",
+    "accent": "#f3e6a8",
+    "toy": "cipher",
     "technologies": ["HTML", "CSS", "JavaScript"],
     "status": "Complete",
     "deploy": {

@@ -1,0 +1,98 @@
+---
+const { copy } = Astro.props
+const types = ['all', 'house', 'flat']
+---
+
+<div class='toy__row'>
+  {types.map(type => (
+    <button
+      type='button'
+      class='toy__chip'
+      aria-pressed={String(type === 'all')}
+      data-type={type}
+    >
+      {copy[type]}
+    </button>
+  ))}
+</div>
+<label class='finder__rooms'>
+  <input type='checkbox' data-rooms-filter />
+  {copy.rooms}
+</label>
+<ul class='finder'>
+  {copy.homes.map(({ type, rooms, text }) => (
+    <li data-home={type} data-rooms={rooms}>
+      {text}
+    </li>
+  ))}
+</ul>
+<p role='status' data-result data-one={copy.one} data-many={copy.many}>
+  {copy.many.replace('{count}', String(copy.homes.length))}
+</p>
+
+<script>
+  import { onToy } from '../../dom/on-toy.js'
+
+  onToy('finder', (root: HTMLElement) => {
+    const homes = [...root.querySelectorAll<HTMLElement>('[data-home]')]
+    const buttons = [...root.querySelectorAll<HTMLElement>('[data-type]')]
+    const big = root.querySelector<HTMLInputElement>('[data-rooms-filter]')!
+    const result = root.querySelector<HTMLElement>('[data-result]')!
+    let type = 'all'
+
+    const draw = () => {
+      homes.forEach(home => {
+        home.hidden =
+          (type !== 'all' && home.dataset.home !== type) ||
+          (big.checked && Number(home.dataset.rooms) < 3)
+      })
+      const count = homes.filter(home => !home.hidden).length
+      result.textContent =
+        count === 1
+          ? result.dataset.one!
+          : result.dataset.many!.replace('{count}', String(count))
+    }
+    buttons.forEach(button =>
+      button.addEventListener('click', () => {
+        type = button.dataset.type!
+        buttons.forEach(other =>
+          other.setAttribute('aria-pressed', String(other === button))
+        )
+        draw()
+      })
+    )
+    big.addEventListener('change', draw)
+  })
+</script>
+
+<style>
+  .finder__rooms {
+    min-height: 2.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    cursor: pointer;
+  }
+
+  .finder__rooms input {
+    width: 1.5rem;
+    height: 1.5rem;
+    accent-color: var(--accent);
+  }
+
+  .finder {
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+    width: 100%;
+    min-height: 14rem;
+    text-align: left;
+  }
+
+  .finder li {
+    padding: 0.65rem 1rem;
+    border-left: 4px solid var(--accent);
+    border-radius: 0.4rem 1rem 1rem 0.4rem;
+    background: color-mix(in srgb, var(--accent-solid) 12%, var(--black));
+  }
+</style>

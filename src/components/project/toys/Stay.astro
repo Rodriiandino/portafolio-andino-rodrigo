@@ -1,0 +1,72 @@
+---
+const { copy } = Astro.props
+---
+
+<div class='stay'>
+  <label class='toy__field'>
+    <span>{copy.from}</span>
+    <input type='date' data-from />
+  </label>
+  <label class='toy__field'>
+    <span>{copy.to}</span>
+    <input type='date' data-to />
+  </label>
+</div>
+<p
+  class='toy__result'
+  data-result
+  data-one={copy.one}
+  data-many={copy.many}
+  data-wrong={copy.wrong}
+></p>
+
+<script>
+  import { onToy } from '../../dom/on-toy.js'
+
+  const DAY = 24 * 60 * 60 * 1000
+  const inDays = (days: number) => {
+    const date = new Date(Date.now() + days * DAY)
+    const pad = (value: number) => String(value).padStart(2, '0')
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+  }
+
+  onToy('stay', (root: HTMLElement) => {
+    const from = root.querySelector<HTMLInputElement>('[data-from]')!
+    const to = root.querySelector<HTMLInputElement>('[data-to]')!
+    const result = root.querySelector<HTMLElement>('[data-result]')!
+    from.value ||= inDays(7)
+    to.value ||= inDays(10)
+
+    const draw = () => {
+      if (!from.value || !to.value) {
+        result.textContent = ''
+        return
+      }
+      const nights = Math.round(
+        (Date.parse(to.value) - Date.parse(from.value)) / DAY
+      )
+      const { one, many, wrong } = result.dataset
+      result.toggleAttribute('data-small', nights < 1)
+      result.textContent =
+        nights < 1
+          ? wrong!
+          : nights === 1
+            ? one!
+            : many!.replace('{count}', String(nights))
+    }
+    from.addEventListener('change', draw)
+    to.addEventListener('change', draw)
+    draw()
+    // From here on, each change is announced
+    result.setAttribute('role', 'status')
+  })
+</script>
+
+<style>
+  .stay {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+    gap: 0.9rem;
+    width: 100%;
+  }
+</style>

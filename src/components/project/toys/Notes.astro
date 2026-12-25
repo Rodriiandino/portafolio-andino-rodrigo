@@ -1,0 +1,90 @@
+---
+const { copy } = Astro.props
+---
+
+<form class='notes__form' data-form>
+  <label class='toy__field'>
+    <span>{copy.label}</span>
+    <input
+      type='text'
+      maxlength='40'
+      placeholder={copy.placeholder}
+      autocomplete='off'
+      data-text
+    />
+  </label>
+  <button type='submit' class='toy__button'>
+    {copy.add}
+  </button>
+</form>
+<ul class='notes' data-notes aria-live='polite'>
+  {copy.samples.map(text => (
+    <li>{text}</li>
+  ))}
+</ul>
+
+<script>
+  import { onToy } from '../../dom/on-toy.js'
+
+  const MAX_NOTES = 4
+
+  onToy('notes', (root: HTMLElement) => {
+    const list = root.querySelector<HTMLElement>('[data-notes]')!
+    const input = root.querySelector<HTMLInputElement>('[data-text]')!
+    root.querySelector('[data-form]')!.addEventListener('submit', event => {
+      event.preventDefault()
+      const text = input.value.trim()
+      if (!text) return input.focus()
+      const note = list.firstElementChild!.cloneNode() as HTMLElement
+      note.textContent = text
+      list.append(note)
+      if (list.children.length > MAX_NOTES) list.firstElementChild!.remove()
+      input.value = ''
+    })
+  })
+</script>
+
+<style>
+  .notes__form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem;
+    width: 100%;
+  }
+
+  .notes__form .toy__field {
+    flex: 1 1 12rem;
+  }
+
+  .notes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+    min-height: 8rem;
+  }
+
+  .notes li {
+    width: 8rem;
+    min-height: 7.5rem;
+    padding: 0.9rem;
+    background: #ffe066;
+    color: #181823;
+    box-shadow: 0 10px 16px -10px #000000a0;
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: left;
+    overflow-wrap: anywhere;
+    rotate: -3deg;
+  }
+
+  .notes li:nth-child(even) {
+    background: #8df0f5;
+    rotate: 2.5deg;
+  }
+
+  .notes li:nth-child(3n) {
+    background: #ff9ccb;
+  }
+</style>

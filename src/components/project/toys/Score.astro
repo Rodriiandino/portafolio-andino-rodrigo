@@ -1,0 +1,80 @@
+---
+const { copy } = Astro.props
+---
+
+<p class='score'>
+  <svg viewBox='0 0 120 120' role='img' aria-label={copy.label}>
+    <circle cx='60' cy='60' r='50'></circle>
+    <circle
+      class='score__value'
+      cx='60'
+      cy='60'
+      r='50'
+      pathLength='100'
+    ></circle>
+    <text x='60' y='72'>
+      100
+    </text>
+  </svg>
+  <span>{copy.caption}</span>
+</p>
+
+<script>
+  import { onToy } from '../../dom/on-toy.js'
+
+  // The ring fills when it is seen; without JS it is simply full
+  onToy('score', (root: HTMLElement) => {
+    const ring = root.querySelector('.score__value')!
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        observer.disconnect()
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+        ring.animate([{ strokeDashoffset: 100 }, { strokeDashoffset: 0 }], {
+          duration: 1200,
+          easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)'
+        })
+      },
+      { threshold: 0.6 }
+    )
+    observer.observe(root)
+    document.addEventListener(
+      'astro:before-swap',
+      () => observer.disconnect(),
+      { once: true }
+    )
+  })
+</script>
+
+<style>
+  .score {
+    display: grid;
+    justify-items: center;
+    gap: 0.75rem;
+  }
+
+  .score svg {
+    width: 11rem;
+  }
+
+  .score circle {
+    fill: none;
+    stroke: color-mix(in srgb, var(--white) 14%, transparent);
+    stroke-width: 9;
+  }
+
+  .score .score__value {
+    stroke: #22b35e;
+    stroke-dasharray: 100;
+    stroke-linecap: round;
+    transform: rotate(-90deg);
+    transform-origin: 60px 60px;
+  }
+
+  .score text {
+    fill: var(--white);
+    font-size: 34px;
+    font-weight: 700;
+    text-anchor: middle;
+  }
+</style>

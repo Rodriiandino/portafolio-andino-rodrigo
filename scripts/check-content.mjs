@@ -4,6 +4,7 @@
 // Usage: npm run check:content  (exit code 1 when something is wrong)
 import { readFileSync, existsSync } from 'node:fs'
 import { ui } from '../src/i18n/ui.js'
+import { toys } from '../src/i18n/toys.js'
 import convertTitleToURL from '../src/components/utils/convert_title_to_url.js'
 
 const root = new URL('../', import.meta.url)
@@ -30,6 +31,18 @@ for (const key of esKeys)
   if (!enKeys.includes(key)) errors.push(`ui.js: "${key}" missing in en`)
 for (const key of enKeys)
   if (!esKeys.includes(key)) errors.push(`ui.js: "${key}" missing in es`)
+
+// Texts of the interactive blocks: same keys and same lists in both languages
+const shape = value =>
+  Array.isArray(value)
+    ? value.map(shape)
+    : value && typeof value === 'object'
+      ? Object.fromEntries(
+          Object.entries(value).map(([key, inner]) => [key, shape(inner)])
+        )
+      : typeof value
+if (JSON.stringify(shape(toys.es)) !== JSON.stringify(shape(toys.en)))
+  errors.push('toys.js: es and en do not have the same shape')
 
 // Projects
 const projects = {
@@ -120,6 +133,17 @@ projects.es.forEach((es, i) => {
       errors.push(`${pair}: "archived" must be true or false (${lang})`)
   if (Boolean(es.archived) !== Boolean(en.archived))
     errors.push(`${pair}: "archived" differs between es and en`)
+  // Look of the project page
+  if (!/^#[0-9a-f]{6}$/i.test(es.accent ?? ''))
+    errors.push(`${pair}: "accent" must be a color like #a6d1e6`)
+  if (es.accent !== en.accent || es.toy !== en.toy)
+    errors.push(`${pair}: "accent" or "toy" differs between es and en`)
+  if (es.toy && !toys.es[es.toy])
+    errors.push(`${pair}: toy "${es.toy}" has no texts in i18n/toys.js`)
+  const digits = project =>
+    (project.highlights ?? []).map(({ value }) => value.replace(/\D/g, ''))
+  if (String(digits(es)) !== String(digits(en)))
+    errors.push(`${pair}: "highlights" do not match between es and en`)
   if (es.github !== en.github)
     warnings.push(`${pair}: github link differs between es and en`)
   if (es.deploy?.demo !== en.deploy?.demo)

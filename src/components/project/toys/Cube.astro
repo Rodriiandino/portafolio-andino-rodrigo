@@ -1,0 +1,88 @@
+---
+const { copy } = Astro.props
+const faces = ['front', 'back', 'right', 'left', 'top', 'bottom']
+---
+
+<div class='cube' aria-hidden='true'>
+  <div class='cube__body'>
+    {faces.map(face => (
+      <span class={`cube__face cube__face--${face}`}>RS</span>
+    ))}
+  </div>
+</div>
+<label class='toy__field'>
+  <span>{copy.label}</span>
+  <input type='range' min='-180' max='180' value='-32' data-turn />
+</label>
+
+<script>
+  import { onToy } from '../../dom/on-toy.js'
+
+  onToy('cube', (root: HTMLElement) => {
+    const body = root.querySelector<HTMLElement>('.cube__body')!
+    root
+      .querySelector<HTMLInputElement>('[data-turn]')!
+      .addEventListener('input', event =>
+        body.style.setProperty(
+          '--turn',
+          `${(event.target as HTMLInputElement).value}deg`
+        )
+      )
+  })
+</script>
+
+<style>
+  .cube {
+    --size: 8.5rem;
+    width: var(--size);
+    height: var(--size);
+    margin: 2.5rem;
+    perspective: 48rem;
+  }
+
+  .cube__body {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transform: rotateX(-22deg) rotateY(var(--turn, -32deg));
+  }
+
+  .cube__face {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    border: 1px solid #ffffff66;
+    border-radius: 0.5rem;
+    background: linear-gradient(
+      135deg,
+      #1b2bff,
+      #7a5cff 45%,
+      #6fe3ff 75%,
+      #ff9ade
+    );
+    color: #ffffff;
+    font-size: 3rem;
+    font-weight: 800;
+  }
+
+  .cube__face--front {
+    transform: translateZ(calc(var(--size) / 2));
+  }
+  .cube__face--back {
+    transform: rotateY(180deg) translateZ(calc(var(--size) / 2));
+  }
+  .cube__face--right {
+    transform: rotateY(90deg) translateZ(calc(var(--size) / 2));
+  }
+  .cube__face--left {
+    transform: rotateY(-90deg) translateZ(calc(var(--size) / 2));
+  }
+  .cube__face--top {
+    transform: rotateX(90deg) translateZ(calc(var(--size) / 2));
+  }
+  .cube__face--bottom {
+    transform: rotateX(-90deg) translateZ(calc(var(--size) / 2));
+  }
+</style>

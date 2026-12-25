@@ -1,0 +1,76 @@
+---
+const { copy } = Astro.props
+---
+
+<ul class='routes'>
+  {copy.list.map(({ method, path, text }) => (
+    <li>
+      <details name='routes'>
+        <summary>
+          <b data-method={method}>{method}</b>
+          <code>{path}</code>
+        </summary>
+        <p>{text}</p>
+      </details>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .routes {
+    display: grid;
+    gap: 0.6rem;
+    width: 100%;
+    text-align: left;
+  }
+
+  .routes details {
+    border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+    border-radius: 0.9rem;
+  }
+
+  .routes summary {
+    min-height: 2.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.5rem 0.7rem;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .routes summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .routes b {
+    flex: none;
+    width: 4.6rem;
+    padding: 0.2rem 0;
+    border-radius: 0.5rem;
+    background: #61affe;
+    color: #0b0f1d;
+    font-size: 0.85rem;
+    text-align: center;
+  }
+
+  .routes b[data-method='POST'] {
+    background: #49cc90;
+  }
+  .routes b[data-method='PUT'] {
+    background: #fca130;
+  }
+  .routes b[data-method='DELETE'] {
+    background: #ff8080;
+  }
+
+  .routes code {
+    font-family: inherit;
+    font-weight: 550;
+    overflow-wrap: anywhere;
+  }
+
+  .routes p {
+    padding: 0 0.9rem 0.8rem;
+  }
+</style>

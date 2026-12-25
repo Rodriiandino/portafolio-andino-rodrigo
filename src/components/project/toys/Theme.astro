@@ -1,0 +1,89 @@
+---
+// Same page in its two themes: the first two images of the project
+const { copy, images } = Astro.props
+const [dark, light] = images
+---
+
+<button
+  type='button'
+  class='theme'
+  role='switch'
+  aria-checked='false'
+  aria-label={copy.label}
+  data-switch
+>
+  <img {...dark} alt='' loading='lazy' decoding='async' />
+  <img {...light} alt='' loading='lazy' decoding='async' class='theme__light' />
+  <span class='theme__track' aria-hidden='true'></span>
+</button>
+
+<script>
+  import { onToy } from '../../dom/on-toy.js'
+
+  onToy('theme', (root: HTMLElement) => {
+    const button = root.querySelector<HTMLElement>('[data-switch]')!
+    button.addEventListener('click', () =>
+      button.setAttribute(
+        'aria-checked',
+        String(button.getAttribute('aria-checked') !== 'true')
+      )
+    )
+  })
+</script>
+
+<style>
+  .theme {
+    position: relative;
+    width: min(100%, 22rem);
+    overflow: hidden;
+    border: 0;
+    border-radius: 1.25rem;
+    background: none;
+    cursor: pointer;
+  }
+
+  .theme img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .theme .theme__light {
+    position: absolute;
+    inset: 0;
+    clip-path: circle(0 at 50% 92%);
+    transition: clip-path 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .theme[aria-checked='true'] .theme__light {
+    clip-path: circle(150% at 50% 92%);
+  }
+
+  .theme__track {
+    position: absolute;
+    bottom: 1rem;
+    left: 50%;
+    width: 4.25rem;
+    height: 2.25rem;
+    translate: -50% 0;
+    border: 2px solid var(--accent-solid);
+    border-radius: 99px;
+    background: var(--accent-ink);
+  }
+
+  .theme__track::after {
+    content: '';
+    position: absolute;
+    top: 0.25rem;
+    left: 0.25rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    background: var(--accent-solid);
+    transition: transform 0.3s ease;
+  }
+
+  .theme[aria-checked='true'] .theme__track::after {
+    transform: translateX(2rem);
+  }
+</style>
