@@ -19,7 +19,9 @@ nombra `<dir>_1.webp`, `<dir>_2.webp`…, copia la portada a `public/` e imprime
 bloque para los dos JSON. Los `alt` van vacíos a propósito: escribilos en es y en.
 
 - `<dir>` es snake_case y **no depende del título** (`omni_resto`).
-- El orden de los archivos es el orden del carrusel. **El primero es la portada**.
+- El orden de los archivos es el orden del visor. **El primero es la portada**, que
+  en la página de proyecto se ve a pantalla completa: lo importante, lejos de los
+  bordes, porque en el celular se recorta a los costados.
 - Si el proyecto ya tiene imágenes, no pisa nada sin `--replace`. Mirá antes qué
   hay: con menos archivos nuevos que viejos, los que sobran quedan.
 

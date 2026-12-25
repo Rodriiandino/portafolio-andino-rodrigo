@@ -49,7 +49,7 @@ npm run dev            # http://localhost:4321
 | `npm run format` / `npm run format:check` | Prettier (escribe / solo verifica)                                                 |
 | `npm run check:site`                      | Sobre el build: links, `hreflang`, JSON-LD, `llms.txt`, sitemap y peso             |
 | `npm run check`                           | `check:content` + `lint` + `build` + `check:site`: lo mínimo antes de un push      |
-| `npm run check:browser`                   | Medidas de interfaz y animaciones en Chrome headless, en los dos temas e idiomas   |
+| `npm run check:browser`                   | Medidas, animaciones y páginas de proyecto en Chrome headless                      |
 | `npm run og`                              | Redibuja las imágenes para compartir (una por idioma)                              |
 | `npm run images`                          | Convierte capturas de un proyecto a WebP y las ubica                               |
 

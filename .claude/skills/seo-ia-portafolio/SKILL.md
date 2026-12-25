@@ -47,7 +47,8 @@ dato, cambiá la fuente.
   primeras oraciones enteras de su `description` (`fitSentences`): si la primera es
   larguísima, se corta con "…". No la repitas entre páginas.
 - **Todo proyecto está enlazado desde la home en el HTML servido**, aunque la galería
-  lo tenga escondido, y cada página de proyecto enlaza a otros tres y al autor.
+  lo tenga escondido, y cada página de proyecto enlaza al siguiente
+  (el último, al primero), a la galería y al autor.
 - **Canonical absoluto con barra final**, igual que el sitemap y el hreflang.
 - **hreflang** es, en y x-default (= es), recíproco. Los proyectos se emparejan
   **por índice**: si el orden de los dos JSON difiere, apunta a otro proyecto.

@@ -42,7 +42,7 @@ limitate a lo que se prueba en el código.
 5. **Consistencia.** Mismo tipo de cosa, misma forma: botones, títulos, íconos,
    espacios. Compará claro contra oscuro y es contra en.
 6. **Estados.** Filtro activo, "Ver todos", detalle plegado de Experiencia en mobile,
-   última imagen del carrusel.
+   visor de imágenes y bloque interactivo de cada proyecto.
 7. **Textos.** Botones que no dicen qué hacen, tildes, tono mezclado, un concepto con
    dos nombres.
 

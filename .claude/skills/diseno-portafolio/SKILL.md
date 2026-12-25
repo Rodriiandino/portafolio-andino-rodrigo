@@ -6,8 +6,8 @@ description: Cómo escribir UI en el portafolio de Rodrigo sin romper sus conven
 # Escribir interfaz en el portafolio
 
 Astro 7 estático + CSS plano (sin Tailwind) + una sola isla de Preact (la
-galería de proyectos). El sitio tiene cinco mecanismos propios que no se
-deducen leyendo un componente suelto. Esta skill trata de esos cinco.
+galería de proyectos). El sitio tiene seis mecanismos propios que no se
+deducen leyendo un componente suelto. Esta skill trata de esos seis.
 
 Para decidir **qué** mostrar y con qué texto, antes pasá por `ux-portafolio`. Para
 imágenes, `imagenes-portafolio`.
@@ -133,7 +133,42 @@ hidrata y no da error. `Projects.astro` calcula en build el `srcset`, el
 campos que usa; mantené ese recorte. Para hooks y renders, la skill
 `vercel-react-best-practices` aplica casi entera a Preact.
 
-## 6. Lo que se rompe sin avisar
+## 6. La página de proyecto
+
+`Project.astro` es una sola plantilla; cada proyecto la hace suya con tres campos
+del JSON: `accent`, `toy` y `highlights`.
+
+- **El color sale de `accent`.** `--accent-solid` es el color tal cual (bordes,
+  brillos y botones, con `--accent-ink` encima). Para **texto** usá siempre
+  `--accent`: en el tema claro lo oscurece hasta que se pueda leer.
+- **La portada se mueve con el scroll, nunca con un reloj** (`project-stage.js`,
+  desde 1101 px). Solo anima `transform` y `opacity`, y mide el visor para caer
+  exactamente encima: si cambiás el tamaño o el `padding` del visor no hay que
+  tocar nada, pero `check:project` tiene que seguir en verde.
+- **En el celular nada viaja**: la portada queda quieta, el contenido sube por
+  encima y las imágenes son una tira con el scroll propio del navegador
+  (`scroll-snap`). No le agregues gestos a mano.
+- **La imagen del visor sigue la sección que se está leyendo** (`data-shot`) hasta
+  que la persona elige una; desde ahí manda ella.
+- **`view-transition-name: project-cover`** une la card con la portada. Tiene que
+  haber uno solo por página: `cover-transition.js` se lo pone a la card recién
+  cuando se la toca.
+
+### Sumar un bloque interactivo
+
+Un juguete chico que muestra qué hace el proyecto. Máximo 1 KB de JS.
+
+1. `src/components/project/toys/Nombre.astro`: recibe `copy` e `images`. Sus
+   scripts arrancan con `onToy('nombre', root => …)`, que ya resuelve ClientRouter.
+2. Textos en `src/i18n/toys.js`, en es y en (`check:content` compara la forma).
+3. Registralo en `Toy.astro` (los estilos comunes `.toy*` están ahí) y poné
+   `"toy": "nombre"` en los dos JSON.
+4. Una línea en `TOYS`, en `scripts/check-project.mjs`: qué se toca y qué cambia.
+
+Que se entienda sin instrucciones, que ande con teclado, que un resultado que
+cambia esté en una región `aria-live` y que no parezca un formulario real.
+
+## 7. Lo que se rompe sin avisar
 
 - **Las cards de proyectos muestran título y datos al pasar el mouse. Lo decidió
   Rodrigo por estética: no lo cambies ni lo propongas.** Lo que sí se cuida: con el
@@ -160,7 +195,7 @@ campos que usa; mantené ese recorte. Para hooks y renders, la skill
 
 ```bash
 npm run check                   # contenido, lint, build y HTML compilado
-npm run check:browser           # check:ui + check:reveal, levanta el sitio solo
+npm run check:browser           # check:ui + check:reveal + check:project
 npm run with:preview -- "npm run capture -- --only=projects"
 ```
 

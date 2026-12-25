@@ -14,7 +14,7 @@ las variables de Chrome) y corré:
 
 ```bash
 npm run check
-npm run with:preview -- "npm run -s check:ui" "npm run -s check:reveal" "npm run -s capture"
+npm run with:preview -- "npm run -s check:ui" "npm run -s check:reveal" "npm run -s check:project" "npm run -s capture"
 ```
 
 Guardá la salida: se la pasás a los auditores para que ninguno compile ni levante el

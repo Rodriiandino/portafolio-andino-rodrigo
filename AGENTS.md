@@ -17,7 +17,7 @@ npm run preview        # sirve el build
 npm run check:content  # valida paridad es/en, slugs e imágenes. Correrlo tras CUALQUIER cambio de contenido
 npm run check:site     # sobre dist/: links, hreflang, JSON-LD, llms.txt, sitemap, peso de la home
 npm run check          # content + lint + build + site. La verificación completa sin navegador
-npm run check:browser  # check:ui (medidas) + check:reveal (animaciones) en Chrome; levanta el build solo
+npm run check:browser  # check:ui (medidas) + check:reveal (animaciones) + check:project (páginas de proyecto) en Chrome; levanta el build solo
 npm run with:preview -- "npm run capture -- --lang=es"  # capturas en .captures/
 npm run images -- <dir> a.png b.jpg   # capturas de un proyecto -> WebP en su lugar
 npm run og             # redibuja las imágenes para compartir (og-image*.jpg) con el perfil actual
@@ -47,7 +47,7 @@ Node: `engines.node` = `24.x` (Astro 7 pide >= 22.23.4; Vercel toma esta versió
 | Islas | Preact 10 (`.jsx`). Solo `ProjectsGallery` se hidrata (`client:visible`). **No subir a Preact 11**: con `@astrojs/preact` 6.1 la isla no hidrata y no da ningún error |
 | Estilos | CSS plano: `<style>` scoped en cada `.astro` + tokens globales en `src/layouts/Layout.astro`. **Sin Tailwind** |
 | Fuente | `@fontsource-variable/onest`, solo subset latin: `@font-face` inline + `preload` en `Layout.astro` (no reimportar el paquete completo) |
-| Galería | PhotoSwipe 5 (`src/load-gallery.js`, importado solo desde `Project.astro`; se inicializa en `astro:page-load`) |
+| Galería | PhotoSwipe 5 (`src/load-gallery.js`, importado solo desde `Project.astro`; se inicializa en `astro:page-load` y avisa con `gallery:change` qué imagen quedó) |
 | SEO | `src/components/SEO.astro`, `@astrojs/sitemap` con i18n, `public/robots.txt` |
 | Lenguaje | JS + TS en el frontmatter de `.astro` (`astro/tsconfigs/base`, `jsxImportSource: preact`) |
 
@@ -69,21 +69,27 @@ src/
   components/
     SEO.astro                             -> <head>: meta, OG, hreflang, link text/markdown y JSON-LD (usa lib/site.js)
     page/Page.astro                       -> home + <title>/<meta description> por idioma (hardcodeados)
-    page/Project.astro                    -> página de detalle de proyecto + su lógica cliente
+    page/Project.astro                    -> página de proyecto: portada a pantalla completa, visor + panel, "Continuará…"
+    project/Toy.astro, project/toys/*     -> el bloque interactivo propio de cada proyecto (uno por `toy`)
     Bento, Experience, Skills, Contact, Nav, Header, Footer (.astro)
     Projects/ProjectsGallery.jsx, ProjectsGalleryCard.jsx (Preact) + styles/*.css
     dom/*.js                              -> JS vanilla de cada sección (tema, nav, bento, skills) + reveal.js (entradas por scroll)
+    dom/project-stage.js                  -> la portada que se achica con el scroll hasta el visor (desktop)
+    dom/project-viewer.js                 -> visor: miniaturas en desktop, tira que se desliza en mobile
+    dom/cover-transition.js, on-toy.js    -> transición card -> portada; arranque de cada bloque interactivo
     icons/icons.jsx, utils/convert_title_to_url.js, utils/responsive_image.js (srcset en build)
   data/
     projects_es.json / projects_en.json   -> proyectos (mismo orden en ambos)
     experience_es.json / experience_en.json
     skills.js                             -> sección Tecnologías (frontEnd/backEnd/databases/else, SVG inline)
   i18n/ui.js, i18n/utils.js               -> strings de UI + useTranslations(lang)
+  i18n/toys.js                            -> textos de los bloques interactivos, misma forma en es y en
   assets/                                 -> imágenes optimizadas (bento, contacto, projects/*)
 public/                                   -> favicons, og-image, portadas de proyectos, manifest, robots
 scripts/check-content.mjs                 -> validador de contenido
 scripts/check-site.mjs                    -> validador del HTML compilado
 scripts/check-ui.mjs, check-reveal.mjs    -> medidas de interfaz y animaciones en Chrome headless
+scripts/check-project.mjs                 -> páginas de proyecto: portada, visor, bloques, lightbox, celular
 scripts/capture.mjs                       -> capturas por sección, tema, idioma y tamaño
 scripts/with-preview.mjs                  -> sirve el build, corre comandos contra él y lo cierra
 scripts/og-image.mjs                      -> imágenes 1200x630 para compartir, una por idioma
@@ -96,7 +102,7 @@ scripts/lib/chrome.mjs                    -> control de Chrome por CDP, sin depe
 
 **Proyectos** (`src/data/projects_{es,en}.json`)
 - Ambos archivos tienen los mismos proyectos **en el mismo orden**: el índice `i` en es es la traducción del índice `i` en en. La galería muestra primero los destacados y después el orden del array (lo más nuevo primero), 6 por defecto. Ojo: `sortAndFilterProjects` ordena por `images[0].height/width`, campos que no existen en el JSON, así que todos valen 1 y el sort estable conserva el orden del array.
-- Campos: `title, description, what_i_learned[], features, date, technologies[], status, deploy{page, demo}, github, images[{src, alt}]`. Sin `github`/`demo` → `""`, nunca `null`.
+- Campos: `title, description, what_i_learned[], features, date, technologies[], status, deploy{page, demo}, github, images[{src, alt}], accent` y, opcionales, `toy` y `highlights[{value, label}]`. `accent` es el color de su página (hex, igual en es y en); `toy`, el nombre de su bloque interactivo; `highlights`, números **que ya digan sus textos**, nunca inventados. Sin `github`/`demo` → `""`, nunca `null`.
 - El slug de la URL sale del `title` vía `convert_title_to_url.js` (minúsculas, espacios → `-`, se descarta todo lo que no sea `[a-z0-9-]`). **Renombrar un título cambia su URL** y rompe links/SEO. El slug es y en son distintos porque los títulos están traducidos.
 - Imágenes en **dos lugares** con la misma ruta relativa:
   - `src/assets/projects/<dir>/<dir>_N.webp`: todas. La página de detalle las resuelve con `import.meta.glob`.
@@ -139,7 +145,8 @@ Claude Code las carga solo. Si usás otro agente (Codex, Gemini), abrí la que c
 - **Entradas por scroll = `data-reveal='up|down|left|right|fade|zoom'`.** El CSS (`Layout.astro`) oculta solo con `html.js` y sin movimiento reducido; `dom/reveal.js` pone `data-revealed` con un IntersectionObserver, escalona por tanda (70 ms, tope 3 pasos, sin escalonado en mobile) y toma solo los nodos que se agreguen después. Estado en atributos, no en clases (Preact las pisa). No marcar el bento (LCP) ni anidar `data-reveal`. Detalle en la skill `diseno-portafolio`.
 - **`<html>` se reescribe en cada navegación.** ClientRouter copia los atributos del documento entrante: el script inline del `<head>` repone `js`, `dark` y `data-theme` en `astro:before-swap`. Toda marca nueva en `<html>` va ahí.
 - **Las redirecciones van en `vercel.json` con `(/?)` al final.** Los `redirects` de `astro.config.mjs` generan solo la versión sin barra, y la URL indexada la lleva.
-- **`<html>` y `<main>` esconden el desborde horizontal**: lo que se sale del ancho queda cortado sin barra de scroll. Lo mide `check:ui`.
+- **`<html>` y `<main>` esconden el desborde horizontal**: lo que se sale del ancho queda cortado sin barra de scroll. Lo mide `check:ui`. La página de proyecto lo devuelve a `visible`: con `overflow` puesto, el `position: sticky` del visor no anda.
+- **`rangeStart`/`rangeEnd` de una animación con `ScrollTimeline` van como texto (`'0px'`).** Chrome ignora `CSS.px()` ahí sin dar error, y la animación se estira a toda la página. `project-stage.js` lo comprueba y, si el rango no quedó, mueve la animación desde el evento de scroll.
 - **Los proyectos y las tecnologías están siempre todos en el HTML**; la galería y los filtros solo ponen `hidden`. No volver a renderizar "solo los visibles": los buscadores y los asistentes dejan de verlos.
 - **`CONTENT_UPDATED`** (`src/lib/site.js`) es la fecha del último cambio de contenido (sitemap y JSON-LD). Se edita a mano al cambiar un texto, un trabajo o un proyecto.
 - **`compressHTML: true`** en `astro.config.mjs` es a propósito: el default de Astro 7 (`'jsx'`) borra los espacios entre elementos en línea (ícono + texto, links) y cambia el texto renderizado.

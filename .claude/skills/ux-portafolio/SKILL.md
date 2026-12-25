@@ -28,8 +28,10 @@ Cuando dos ideas compiten, gana la que ayuda a la primera fila en el celular.
 - **Proyectos:** saber **qué es** cada uno. En desktop la portada se ve limpia y el
   texto aparece al pasar el mouse: **decisión estética de Rodrigo, no la discutas**.
   En táctil y con teclado, el nombre se ve siempre.
-- **Página de proyecto:** qué problema resolvía, qué hizo él, y los links a la demo y
-  al código.
+- **Página de proyecto:** qué es, qué hizo él y los links a la demo y al código. La
+  elegimos con Rodrigo: la portada a pantalla completa recibe, la primera pantalla ya
+  tiene los links, y el panel cuenta el resto junto a las imágenes. Un bloque propio
+  (`toy`) muestra qué hace. Termina en contacto y "Continuará…" con el que sigue.
 - **Tecnologías:** confirmar el stack rápido.
 - **Contacto:** escribirle con un toque.
 
