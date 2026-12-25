@@ -1,3 +1,5 @@
+// `icon` is only needed by the technologies drawn somewhere: the panel of the
+// Skills section (stack.js), the bento and the project pages
 export const skillsData = {
   aiAgents: [
     {
@@ -49,7 +51,10 @@ export const skillsData = {
     {
       name: 'Astro',
       icon: `<svg aria-hidden="true" class="responsive-svg" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6.97 16.8c-1-.89-1.28-2.76-.87-4.12.71.86 1.7 1.13 2.73 1.28 1.58.24 3.13.15 4.6-.56q.24-.14.5-.3.2.59.13 1.2a3.3 3.3 0 0 1-1.4 2.32q-.49.34-.98.66c-1 .67-1.28 1.45-.9 2.6l.03.12q-.74-.32-1.17-.99-.45-.69-.45-1.51.01-.4-.04-.8-.13-.94-.97-.94a1.13 1.13 0 0 0-1.18.9q0 .07-.04.14M2 13.1s2.7-1.31 5.4-1.31l2.05-6.3c.08-.31.3-.52.55-.52s.48.2.55.51l2.04 6.3c3.21 0 5.41 1.32 5.41 1.32L13.4.6c-.12-.36-.35-.6-.65-.6h-5.5c-.3 0-.51.24-.66.6z" fill="CurrentColor"/></svg>`
-    }
+    },
+    { name: 'Tailwind CSS' },
+    { name: 'TanStack Query' },
+    { name: 'Zustand' }
   ],
   backEnd: [
     {
@@ -67,7 +72,13 @@ export const skillsData = {
     {
       name: 'WebSockets',
       icon: `<svg aria-hidden="true" class="responsive-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7 10h14l-4-4m0 8H3l4 4" stroke="CurrentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`
-    }
+    },
+    { name: 'Spring Security' },
+    { name: 'JWT' },
+    { name: 'Payload CMS' },
+    { name: 'Cloudflare' },
+    { name: 'Rust' },
+    { name: 'Tauri' }
   ],
   databases: [
     {
@@ -89,7 +100,8 @@ export const skillsData = {
     {
       name: 'MotherDuck',
       icon: `<svg aria-hidden="true" class="responsive-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 6c0 1.66 3.58 3 8 3s8-1.34 8-3-3.58-3-8-3-8 1.34-8 3m0 0v12c0 1.66 3.58 3 8 3m8-15v5m-5 10v-3m3 3v-6m3 6v-4" stroke="CurrentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`
-    }
+    },
+    { name: 'SQLite' }
   ],
   else: [
     {

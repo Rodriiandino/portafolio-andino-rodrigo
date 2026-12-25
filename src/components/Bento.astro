@@ -213,6 +213,35 @@ const t = useTranslations(currentLocale)
 </script>
 
 <style is:global>
+  .responsive-svg {
+    max-width: 70px;
+    width: 100%;
+    height: auto;
+  }
+
+  .icon__svg {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: var(--step-0);
+    font-weight: 500;
+    color: var(--white);
+    transition: all 0.3s ease-in-out;
+  }
+
+  .icon__svg:hover {
+    filter: drop-shadow(0 1px 1px var(--sky-blue));
+    scale: 1.1;
+  }
+
+  @media screen and (max-width: 480px) {
+    .responsive-svg {
+      max-width: 60px;
+    }
+  }
+
   .bento {
     width: 100%;
     display: grid;
