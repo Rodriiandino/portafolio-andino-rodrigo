@@ -21,11 +21,15 @@ En el tema claro **intercambian valores**: `--white` pasa a ser oscuro,
 
 - Usá siempre las variables (`--white`, `--black`, `--light-blue`, `--sky-blue`,
   `--grey`…), nunca colores literales.
+- **Son tres paletas**, elegidas por Rodrigo: amanecer (claro), noche azul (oscuro) y
+  luna de sangre, que reemplaza al oscuro ciertas noches (`src/lib/blood-moon.js`,
+  `[data-moon='blood']`). Un token nuevo va en las tres. `--ember` es el naranja del
+  fuego: solo para lo elegido o encendido, no como segundo color de marca.
 - No "arregles" los nombres: habría que migrar todos los componentes juntos.
 - Tamaños de texto: la escala fluida `--step--2` … `--step-5` (`clamp()`), ya
   responsive. Sombras: `--shadow-elevation-low | medium | high`.
 
-Todo cambio visual se revisa en **los dos temas y los dos idiomas** (`/` y `/en`),
+Todo cambio visual se revisa en **las tres paletas y los dos idiomas** (`/` y `/en`),
 en desktop y en mobile.
 
 ## 2. Las entradas por scroll son un atributo: `data-reveal`
@@ -167,18 +171,30 @@ Un juguete chico que muestra qué hace el proyecto. Máximo 1 KB de JS.
 Que se entienda sin instrucciones, que ande con teclado, que un resultado que
 cambia esté en una región `aria-live` y que no parezca un formulario real.
 
-## 7. El panel de Tecnologías
+## 7. El mundo pixelado y la hoguera de Tecnologías
 
-`Skills.astro` es un anunciador, el panel de luces de una sala de control: elegir
-una tecnología enciende, con su `accent`, los proyectos donde la usó.
+Es la personalidad del sitio: dark fantasy y Star Wars, en pixel art y con los
+colores de la paleta. **Rodrigo lo pidió sutil**: acompaña al contenido, no compite.
+
+- **El arte se dibuja por código** (`scripts/pixel/`, `npm run pixel`), una vez por
+  paleta, y se sirve como fondo CSS con `image-rendering: pixelated`, siempre a un
+  múltiplo entero de su tamaño: a 1,5x los píxeles salen desparejos.
+- **Es decoración**: va como fondo o con `aria-hidden`, nunca con un dato que no esté
+  también en texto. Nada de estrellas ni tramado detrás de un párrafo.
+- **Lugares:** el horizonte bajo el bento, la hoguera de Tecnologías, la muralla del
+  footer, la tarjeta de la luna (al tocarla es una estación) y un ícono por título.
+  Una sección nueva suma su ícono en `sprites.mjs`; no hace falta otra escena.
+- **La letra gótica es solo para títulos de sección** (`SectionTitle.astro`).
+- **Lo que se mueve** (llamas, agua) usa `steps()` y se queda quieto con movimiento
+  reducido.
+
+En Tecnologías (`Skills.astro`), cada una de las nueve es una reliquia; elegir una
+enciende, con su `accent`, los proyectos donde la usó.
 
 - **Todo sale de los datos** (`stack.js`, `technologies`, `experience_*.json`) en el
-  build. `stack-panel.js` solo mueve `data-on`.
+  build. `stack-panel.js` solo mueve `data-on` y aviva el fuego.
 - **Nada cambia de alto ni de lugar al elegir.** Las frases comparten una celda, así
   el panel mide siempre lo que la más larga. `check:reveal` lo comprueba.
-- **La prueba de lámparas** (todas encienden una vez al llegar) corre una vez por
-  visita y no tiene último keyframe: cada luz termina en su estado real.
-- Es una referencia a su oficio, no un disfraz: sin agujas, tornillos ni rojo de alarma.
 
 ## 8. Lo que se rompe sin avisar
 

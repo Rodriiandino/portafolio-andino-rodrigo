@@ -45,6 +45,7 @@ Usá siempre el original.
 | Todas las capturas | `src/assets/projects/<dir>/` | Astro, en el build |
 | Portada para compartir | `public/projects/<dir>/<dir>_1.webp` | Nadie: sale tal cual |
 | Retrato del bento, foto de contacto | `src/assets/` | Astro |
+| Pixel art (escenas, reliquias, íconos) | `src/assets/pixel/` | Nadie: lo dibuja `npm run pixel`, no se edita a mano |
 | Fondo del bento, íconos | `public/` | Nadie |
 
 Todo lo que se muestra en una página va en `src/assets`. `public/` es para lo que

@@ -20,6 +20,7 @@ npm run check          # content + lint + build + site. La verificación complet
 npm run check:browser  # check:ui (medidas) + check:reveal (animaciones) + check:project (páginas de proyecto) en Chrome; levanta el build solo
 npm run with:preview -- "npm run capture -- --lang=es"  # capturas en .captures/
 npm run images -- <dir> a.png b.jpg   # capturas de un proyecto -> WebP en su lugar
+npm run pixel          # redibuja las escenas, reliquias e íconos pixelados (src/assets/pixel) en las tres paletas
 npm run og             # redibuja las imágenes para compartir (og-image*.jpg) con el perfil actual
 npm run lint           # ESLint 10 (flat config: eslint.config.js) con reglas de Astro
 npm run format         # prettier (comillas simples, sin punto y coma, sin trailing commas)
@@ -46,7 +47,7 @@ Node: `engines.node` = `24.x` (Astro 7 pide >= 22.23.4; Vercel toma esta versió
 | Framework | Astro 7 (`output: 'static'`, `@astrojs/vercel`), `ClientRouter` (view transitions) |
 | Islas | Preact 10 (`.jsx`). Solo `ProjectsGallery` se hidrata (`client:visible`). **No subir a Preact 11**: con `@astrojs/preact` 6.1 la isla no hidrata y no da ningún error |
 | Estilos | CSS plano: `<style>` scoped en cada `.astro` + tokens globales en `src/layouts/Layout.astro`. **Sin Tailwind** |
-| Fuente | `@fontsource-variable/onest`, solo subset latin: `@font-face` inline + `preload` en `Layout.astro` (no reimportar el paquete completo) |
+| Fuente | Títulos de sección: Jacquard 24 (`src/assets/fonts`, subconjunto con las letras que usan; licencia OFL). Todo lo demás: `@fontsource-variable/onest`, solo subset latin: `@font-face` inline + `preload` en `Layout.astro` (no reimportar el paquete completo) |
 | Galería | PhotoSwipe 5 (`src/load-gallery.js`, importado solo desde `Project.astro`; se inicializa en `astro:page-load` y avisa con `gallery:change` qué imagen quedó) |
 | SEO | `src/components/SEO.astro`, `@astrojs/sitemap` con i18n, `public/robots.txt` |
 | Lenguaje | JS + TS en el frontmatter de `.astro` (`astro/tsconfigs/base`, `jsxImportSource: preact`) |
@@ -64,9 +65,12 @@ src/
     index.md.ts, en/index.md.ts           -> /index.md y /en/index.md (perfil completo en Markdown)
     projects/[title].md.ts (+ en/)        -> /projects/<slug>.md por proyecto e idioma
   lib/
+    blood-moon.js                         -> cuándo sale la luna de sangre (corre en el navegador, impresa en el <head>)
     site.js                               -> URLs, canonical/hreflang, JSON-LD (Person, ProfilePage, WebSite, proyectos) y datos de contacto/redes
     markdown.js                           -> generadores de llms.txt, llms-full.txt y las versiones .md
   components/
+    Horizon.astro                         -> el cielo detrás del bento y el paisaje donde termina la primera pantalla
+    SectionTitle.astro                    -> título de sección: ícono pixelado + letra gótica
     SEO.astro                             -> <head>: meta, OG, hreflang, link text/markdown y JSON-LD (usa lib/site.js)
     page/Page.astro                       -> home + <title>/<meta description> por idioma (hardcodeados)
     page/Project.astro                    -> página de proyecto: portada a pantalla completa, visor + panel, "Continuará…"
@@ -76,7 +80,7 @@ src/
     dom/*.js                              -> JS vanilla de cada sección (tema, nav, bento) + reveal.js (entradas por scroll)
     dom/project-stage.js                  -> la portada que se achica con el scroll hasta el visor (desktop)
     dom/project-viewer.js                 -> visor: miniaturas en desktop, tira que se desliza en mobile
-    dom/stack-panel.js                    -> panel de Tecnologías: elegir una enciende dónde la usó
+    dom/stack-panel.js                    -> la hoguera de Tecnologías: elegir una reliquia enciende dónde la usó
     dom/cover-transition.js, on-toy.js    -> transición card -> portada; arranque de cada bloque interactivo
     icons/icons.jsx, utils/convert_title_to_url.js, utils/responsive_image.js (srcset en build)
   data/
@@ -95,6 +99,7 @@ scripts/check-project.mjs                 -> páginas de proyecto: portada, viso
 scripts/capture.mjs                       -> capturas por sección, tema, idioma y tamaño
 scripts/with-preview.mjs                  -> sirve el build, corre comandos contra él y lo cierra
 scripts/og-image.mjs                      -> imágenes 1200x630 para compartir, una por idioma
+scripts/pixel-art.mjs, pixel/*.mjs        -> dibuja el pixel art por código: paletas, sprites y escenas
 scripts/add-images.mjs                    -> capturas a WebP, nombradas y ubicadas
 scripts/lib/chrome.mjs                    -> control de Chrome por CDP, sin dependencias
 .claude/                                  -> skills, agentes, comando /auditar-web y hooks
@@ -157,6 +162,10 @@ Claude Code las carga solo. Si usás otro agente (Codex, Gemini), abrí la que c
 - **La galería puede romperse sin dar error.** Tras actualizar Astro, Preact o `@astrojs/preact`, verificá en el navegador que en `#projects` el botón "Ver Todos" muestre más proyectos y que el filtro por tecnología funcione (`check:reveal` lo prueba). Si `<astro-island>` sigue con el atributo `ssr`, no hidrató.
 - **El panel del navegador oculto no pinta frames** (≈3 fps, sin `requestAnimationFrame`): lo animado puede verse vacío ahí sin que haya bug. Confirmá con `npm run check:reveal`.
 - **Tema invertido**: en `Layout.astro`, los tokens bajo `[data-theme='light']` intercambian valores (`--white` es oscuro, `--light-background` es oscuro, etc.). Usá las variables semánticas (`--white`, `--black`, `--light-blue`…) tal como ya se usan; no inventes colores literales ni "arregles" los nombres sin migrar todos los componentes.
+- **Tres paletas:** claro = amanecer, oscuro = noche azul y, dentro del oscuro, luna de sangre (`data-moon='blood'` en `<html>`; `?luna=roja` la muestra ya, `?luna=normal` la apaga). Un color nuevo se define en las tres. El fondo de cada una está también en `scripts/pixel/palettes.mjs` (`ground`): si cambia uno, cambiar el otro y correr `npm run pixel`, o se ve el borde de las escenas.
+- **La función de `blood-moon.js` no puede usar nada de afuera**: `Layout.astro` la imprime como texto en el `<head>`.
+- **`src/assets/pixel` no se incrusta en el CSS** (`assetsInlineLimit` en `astro.config.mjs`): en base64 el CSS de la home pasa de 9 a 43 KB.
+- **La letra gótica trae solo los caracteres de los títulos en es y en.** Una sección nueva con otra letra o tilde necesita rehacer el subconjunto; si no, esa letra sale en Onest.
 - El tema se aplica antes del paint con un script inline (localStorage `darkMode-portafolio-andino` + `prefers-color-scheme`) y se repite en cada `astro:page-load`. Todo JS vanilla nuevo debe engancharse a `astro:page-load` (el sitio usa `ClientRouter`), no solo a `DOMContentLoaded`.
 - Idioma: los componentes leen `Astro.currentLocale` (es por defecto, sin prefijo). Toda ruta nueva necesita su gemela en `src/pages/en/`.
 - `site` en `astro.config.mjs`, `robots.txt` y el canonical de `SEO.astro` apuntan al dominio `vercel.app`. Si se suma un dominio propio, actualizar los tres.
