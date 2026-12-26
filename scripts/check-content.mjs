@@ -7,6 +7,7 @@ import { ui } from '../src/i18n/ui.js'
 import { toys } from '../src/i18n/toys.js'
 import { skillsData } from '../src/data/skills.js'
 import { core } from '../src/data/stack.js'
+import { isBloodMoon } from '../src/lib/blood-moon.js'
 import convertTitleToURL from '../src/components/utils/convert_title_to_url.js'
 
 const root = new URL('../', import.meta.url)
@@ -105,6 +106,20 @@ for (const lang of ['es', 'en']) {
       errors.push(`${where}: cover public${cover} not found`)
   })
 }
+
+// Red nights: real full moons and the fixed dates (local time)
+for (const [expected, ...date] of [
+  [true, 2026, 11, 23, 23],
+  [true, 2027, 0, 23, 3],
+  [true, 2026, 9, 31, 15],
+  [true, 2026, 10, 13, 15],
+  [true, 2026, 11, 10, 0, 30],
+  [false, 2026, 11, 10, 1],
+  [false, 2026, 11, 24, 12],
+  [false, 2026, 11, 27, 22]
+])
+  if (isBloodMoon(new Date(...date)) !== expected)
+    errors.push(`blood-moon.js: ${new Date(...date)} should be ${expected}`)
 
 // Skills panel: every main technology has its icon, its sentence and somewhere
 // to light up

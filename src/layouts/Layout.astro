@@ -8,6 +8,7 @@ import SEO from '../components/SEO.astro'
 // it and preloading the file lets the font start downloading with the HTML
 // instead of after the stylesheet.
 import onestLatin from '@fontsource-variable/onest/files/onest-latin-wght-normal.woff2?url'
+import { isBloodMoon } from '../lib/blood-moon.js'
 
 interface Props {
   title: string
@@ -21,12 +22,17 @@ interface Props {
 const { title, description, canonical, image, imageAlt, noindex } = Astro.props
 
 const fontFace = `@font-face{font-family:'Onest Variable';font-style:normal;font-display:swap;font-weight:100 900;src:url(${onestLatin}) format('woff2-variations');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}`
+
+// Red nights (src/lib/blood-moon.js). `?luna=roja` shows one at any time and
+// `?luna=normal` goes back; the choice lasts as long as the tab
+const moonScript = `window.__syncMoon=function(){var s;try{s=new URLSearchParams(location.search).get('luna');if(s)sessionStorage.setItem('luna',s);else s=sessionStorage.getItem('luna')}catch(e){}var on=s==='roja'||(s!=='normal'&&(${isBloodMoon.toString()})(new Date()));if(on)document.documentElement.dataset.moon='blood';else delete document.documentElement.dataset.moon}`
 ---
 
 <html lang={currentLocale} data-theme='light'>
   <head>
     <meta charset='UTF-8' />
     <meta name='viewport' content='width=device-width, initial-scale=1.0' />
+    <script is:inline set:html={moonScript} />
     <script is:inline>
       ;(function () {
         const storedTheme = localStorage.getItem('darkMode-portafolio-andino')
@@ -42,6 +48,7 @@ const fontFace = `@font-face{font-family:'Onest Variable';font-style:normal;font
         }
 
         document.documentElement.setAttribute('data-theme', theme)
+        window.__syncMoon()
 
         // Tells the CSS that JS runs, so [data-reveal] content may start
         // hidden (without JS it is simply visible)
@@ -62,6 +69,8 @@ const fontFace = `@font-face{font-family:'Onest Variable';font-style:normal;font
             'data-theme',
             current.getAttribute('data-theme') || 'light'
           )
+          incoming.toggleAttribute('data-moon', false)
+          if (current.dataset.moon) incoming.dataset.moon = current.dataset.moon
         })
       })()
     </script>
@@ -99,21 +108,7 @@ const fontFace = `@font-face{font-family:'Onest Variable';font-style:normal;font
     <slot />
     <style is:global>
       :root {
-        --light-background: #f1fcfd;
-        --dark-background: #1f2937;
-
-        --white: #f3f4f6;
-
-        --black: #181823;
-        --black-transparent-02: #1818234f;
-        --black-transparent-08: #181823ec;
-        --grey: #8199b4;
-
-        --light-blue: #a6d1e6;
-        --dark-blue: #06283d;
-
-        --sky-blue: #c7eeff;
-        --sky-blue-transparent: #c7eeff80;
+        --font-body: 'Onest Variable', sans-serif;
 
         --max-width: 1330px;
         --border-radius: 1.875rem;
@@ -127,7 +122,6 @@ const fontFace = `@font-face{font-family:'Onest Variable';font-style:normal;font
         --step-4: clamp(2.3325rem, 2.0823rem + 1.2511vw, 3.0519rem);
         --step-5: clamp(2.7994rem, 2.4461rem + 1.7663vw, 3.815rem);
 
-        --shadow-color: 199deg 40% 56%;
         --shadow-elevation-low:
           0px 0.9px 1.2px hsl(var(--shadow-color) / 0.22),
           0px 1.6px 2.1px -0.6px hsl(var(--shadow-color) / 0.35),
@@ -149,20 +143,48 @@ const fontFace = `@font-face{font-family:'Onest Variable';font-style:normal;font
       }
 
       [data-theme='dark'] {
-        --light-background: #f1fcfd;
-        --dark-background: #1f2937;
+        /* Blue night. --dark-background is also the ground of the landscapes
+           (scripts/pixel/palettes.mjs), in the three palettes */
+        --light-background: #f1f4ff;
+        --dark-background: #080c24;
 
-        --white: #f3f4f6;
-        --black: #181823;
-        --black-transparent-02: #1818234f;
-        --black-transparent-08: #181823ec;
-        --black-transparent-09: #181823f0;
+        --white: #f1f4ff;
+        --black: #0b1136;
+        --black-transparent-02: #1622604f;
+        --black-transparent-08: #0b1136ec;
+        --black-transparent-09: #0b1136f0;
+        --grey: #93a5cf;
 
         --light-blue: #a6d1e6;
-        --dark-blue: #06283d;
+        --dark-blue: #16225e;
 
-        --sky-blue: #c7eeff;
-        --sky-blue-transparent: #c7eeff80;
+        --sky-blue: #a6d1e6;
+        --sky-blue-transparent: #a6d1e680;
+
+        /* Fire: only for what should call the eye */
+        --ember: #ffa45c;
+        --shadow-color: 226deg 75% 55%;
+
+        &[data-moon='blood'] {
+          --light-background: #ffeee2;
+          --dark-background: #14080f;
+
+          --white: #ffeee2;
+          --black: #1d0b16;
+          --black-transparent-02: #4213244f;
+          --black-transparent-08: #1d0b16ec;
+          --black-transparent-09: #1d0b16f0;
+          --grey: #c49a92;
+
+          --light-blue: #ffb585;
+          --dark-blue: #421324;
+
+          --sky-blue: #ff8e66;
+          --sky-blue-transparent: #ff8e6680;
+
+          --ember: #ffd27a;
+          --shadow-color: 8deg 75% 45%;
+        }
 
         .icon-sun {
           display: none;
@@ -179,30 +201,28 @@ const fontFace = `@font-face{font-family:'Onest Variable';font-style:normal;font
         .icon-sun-nav {
           display: none;
         }
-
-        .bento__9-img-light {
-          display: none;
-        }
       }
 
       [data-theme='light'] {
-        --light-background: #1f2937;
-        --dark-background: #f1fcfd;
+        /* Dawn over the sand */
+        --light-background: #3a1c33;
+        --dark-background: #f9ebc9;
 
-        --white: #181823;
-        --black: #f3f4f6;
-        --black-transparent-02: #f3f4f62a;
-        --black-transparent-08: #f3f4f6f5;
-        --black-transparent-09: #f3f4f6f0;
-        /* --grey (#8199b4) only reaches 2.8:1 on the light background; this
-           shade keeps the same hue at 5.5:1 (WCAG 1.4.3) */
-        --grey: #4f6782;
+        --white: #2c1529;
+        --black: #fff6de;
+        --black-transparent-02: #fff6de8c;
+        --black-transparent-08: #fff6def5;
+        --black-transparent-09: #fff6def0;
+        --grey: #6f4a58;
 
-        --light-blue: #06283d;
-        --dark-blue: #a6d1e6;
+        --light-blue: #8f2f26;
+        --dark-blue: #f2d597;
 
-        --sky-blue: #c7eeff;
-        --sky-blue-transparent: #c7eeff80;
+        --sky-blue: #d9803f;
+        --sky-blue-transparent: #e7a06680;
+
+        --ember: #c2501f;
+        --shadow-color: 28deg 60% 45%;
 
         .icon-moon {
           display: none;
@@ -223,10 +243,6 @@ const fontFace = `@font-face{font-family:'Onest Variable';font-style:normal;font
         .item {
           color: var(--light-blue);
         }
-
-        .bento__9-img-dark {
-          display: none;
-        }
       }
 
       *,
@@ -237,8 +253,15 @@ const fontFace = `@font-face{font-family:'Onest Variable';font-style:normal;font
         margin: 0;
       }
 
+      /* Titles of the sections. Same latin subset as Onest */
+      @font-face {
+        font-family: 'Jacquard 24';
+        font-display: swap;
+        src: url('../assets/fonts/jacquard-24.woff2') format('woff2');
+      }
+
       html {
-        font-family: 'Onest Variable', sans-serif;
+        font-family: var(--font-body);
         scroll-behavior: smooth;
         overflow-x: hidden;
         font-size: 16px;
@@ -259,9 +282,6 @@ const fontFace = `@font-face{font-family:'Onest Variable';font-style:normal;font
       body {
         background-color: var(--dark-background);
         color: var(--white);
-        background-image: url('/noise/perlin.webp');
-        background-repeat: repeat;
-        background-size: 180px;
         z-index: -1;
         display: flex;
         flex-direction: column;

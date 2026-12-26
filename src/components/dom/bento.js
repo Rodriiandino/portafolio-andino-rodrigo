@@ -1,4 +1,16 @@
 export default function bento() {
+  const handleOrbit = () => {
+    const $orbit = document.querySelector('[data-orbit]')
+    if (!$orbit) return
+    const $quote = $orbit.nextElementSibling
+    $orbit.addEventListener('click', () => {
+      const on = $orbit.getAttribute('aria-pressed') !== 'true'
+      $orbit.setAttribute('aria-pressed', String(on))
+      $quote.textContent = on ? $quote.dataset.text : ''
+    })
+  }
+  document.addEventListener('astro:page-load', handleOrbit)
+
   let timeInterval
 
   const handleClock = () => {
@@ -12,6 +24,8 @@ export default function bento() {
 
     const show = () => {
       const now = new Date()
+      // Midnight may come with the page open
+      window.__syncMoon()
       $hour.textContent = now.toLocaleTimeString(locale, {
         hour: 'numeric',
         minute: 'numeric',

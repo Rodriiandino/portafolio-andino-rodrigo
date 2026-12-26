@@ -1,0 +1,48 @@
+---
+// Title of a section of the home, with its pixel icon. The order is the one of
+// ICONS in scripts/pixel/sprites.mjs
+interface Props {
+  icon: 'experience' | 'projects' | 'skills' | 'contact'
+}
+
+const { icon } = Astro.props
+const index = ['experience', 'projects', 'skills', 'contact'].indexOf(icon)
+---
+
+<h2 class='section-title'>
+  <span
+    class='section-title__icon'
+    aria-hidden='true'
+    style={`--n:${index}`}
+  ></span>
+  <slot />
+</h2>
+
+<style>
+  .section-title {
+    gap: 0.75rem;
+    font-family: 'Jacquard 24', var(--font-body);
+    font-size: clamp(3rem, 2.4rem + 2.4vw, 4.5rem);
+    font-weight: 400;
+    line-height: 0.95;
+    text-transform: none;
+  }
+
+  .section-title__icon {
+    flex: none;
+    width: 54px;
+    height: 54px;
+    background: url('../assets/pixel/icons.webp') calc(var(--n) * -54px) 0 /
+      auto 54px no-repeat;
+    image-rendering: pixelated;
+  }
+
+  @media (max-width: 599px) {
+    .section-title__icon {
+      width: 36px;
+      height: 36px;
+      background-position-x: calc(var(--n) * -36px);
+      background-size: auto 36px;
+    }
+  }
+</style>

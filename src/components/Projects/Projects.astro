@@ -1,5 +1,5 @@
 ---
-import { IconProjects } from '../icons/icons'
+import SectionTitle from '../SectionTitle.astro'
 import { useTranslations } from '../../i18n/utils'
 import { getResponsiveImage } from '../utils/responsive_image'
 import ProjectsGallery, { highlightedProjects } from './ProjectsGallery'
@@ -60,9 +60,9 @@ const projects = await Promise.all(
 ---
 
 <section class='projects' id='projects'>
-  <h2 data-reveal='up'>
-    <IconProjects /> {t('title.projects')}
-  </h2>
+  <div data-reveal='up'>
+    <SectionTitle icon='projects'>{t('title.projects')}</SectionTitle>
+  </div>
   <ProjectsGallery client:visible projects={projects} locale={currentLocale} />
 </section>
 

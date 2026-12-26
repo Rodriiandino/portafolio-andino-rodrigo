@@ -3,6 +3,7 @@
 // what the project does. `toy` in the project JSON names it; its texts are in
 // i18n/toys.js. Only the script of the block that is rendered reaches the page.
 import { toys } from '../../i18n/toys.js'
+import BlockTitle from './BlockTitle.astro'
 import Admin from './toys/Admin.astro'
 import Care from './toys/Care.astro'
 import Cipher from './toys/Cipher.astro'
@@ -51,7 +52,7 @@ const copy = toys[currentLocale][name]
 ---
 
 <div class='toy' data-toy={name}>
-  <h2 class='block__title'>{copy.title}</h2>
+  <BlockTitle icon='toy'>{copy.title}</BlockTitle>
   <Component copy={copy} images={images} />
 </div>
 

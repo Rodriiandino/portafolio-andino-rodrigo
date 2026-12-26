@@ -51,7 +51,9 @@ limitate a lo que se prueba en el código.
 - Un cuadradito en lugar de un emoji: le falta la fuente a la máquina de la captura.
 - Las cards de proyectos que muestran el texto al pasar el mouse: lo decidió Rodrigo.
   En táctil, celular y con teclado sí tiene que verse.
-- El bento, el celeste y las cards redondeadas: son la identidad. Se afinan.
+- El bento, el celeste, las cards redondeadas, los paisajes pixelados y la letra gótica
+  de los títulos: son la identidad. Se afinan.
+- Todo rojo en el tema oscuro: es la luna de sangre (`src/lib/blood-moon.js`).
 - El tema que sigue al del sistema, el header que se esconde al scrollear y el nav
   que aparece abajo: es a propósito.
 - Preferencias tuyas sin un usuario al que le cambien algo.

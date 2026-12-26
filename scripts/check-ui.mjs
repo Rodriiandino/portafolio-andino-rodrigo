@@ -1,6 +1,6 @@
 // Measures the rendered interface in a real headless Chrome, where reading the
 // CSS is not enough: content cut at some width, tap targets that are too small,
-// low contrast in one of the two themes, controls without a name, images that
+// low contrast in a theme or on a red night, controls without a name, images that
 // never load. It covers the home and one project page, in es and en, and the
 // colors and the width of every project, since each one has its own accent.
 //
@@ -19,7 +19,7 @@ const BASE = (
 ).replace(/\/$/, '')
 const WIDTHS = [320, 390, 768, 1024, 1440, 1920]
 const MOBILE_MAX = 768
-const THEMES = ['light', 'dark']
+const THEMES = ['light', 'dark', 'blood']
 
 await requireServer('check-ui', BASE)
 
@@ -117,6 +117,9 @@ const OTHER_FONT = run(`
   const site = getComputedStyle(document.documentElement).fontFamily
   return all('body *').filter(ownText)
     .filter(e => getComputedStyle(e).fontFamily !== site)
+    // Titles have their own on purpose
+    .filter(e => !e.closest(
+      '.section-title, .block__title, .hero__title, .next__name'))
     .map(describe)`)
 
 const BROKEN_IMAGES = run(`
@@ -281,6 +284,6 @@ for (const failure of failures) console.error(`✗ ${failure}`)
 const total = count(errors) + failures.length
 console.log(
   `check-ui: ${total} errors, ${count(warnings)} warnings ` +
-    `(${WIDTHS.join(', ')} px, ${THEMES.join(' and ')})`
+    `(${WIDTHS.join(', ')} px, ${THEMES.join(', ')})`
 )
 process.exit(total ? 1 : 0)

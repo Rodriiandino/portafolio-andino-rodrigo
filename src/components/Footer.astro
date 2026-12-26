@@ -1,16 +1,13 @@
 ---
-import {
-  IconGitHub,
-  IconLinkedIn,
-  IconTwitter,
-  IconInstagram
-} from './icons/icons'
+import { GLYPHS } from '../../scripts/pixel/logos.mjs'
+import PixelIcon from './PixelIcon.astro'
 import { useTranslations } from '../i18n/utils'
 
 const { currentLocale = 'es' } = Astro
 const t = useTranslations(currentLocale)
 ---
 
+<div class='walls' aria-hidden='true'></div>
 <footer class='footer'>
   <nav class='footer__nav' aria-label={t('aria.socialNav')}>
     <a
@@ -20,7 +17,7 @@ const t = useTranslations(currentLocale)
       rel='noopener noreferrer'
       aria-label={`GitHub (${t('a11y.newTab')})`}
     >
-      <IconGitHub />
+      <PixelIcon rows={GLYPHS.github} />
     </a>
     <a
       class='footer__item'
@@ -29,7 +26,7 @@ const t = useTranslations(currentLocale)
       rel='noopener noreferrer'
       aria-label={`LinkedIn (${t('a11y.newTab')})`}
     >
-      <IconLinkedIn />
+      <PixelIcon rows={GLYPHS.linkedin} />
     </a>
     <a
       class='footer__item'
@@ -38,7 +35,7 @@ const t = useTranslations(currentLocale)
       rel='noopener noreferrer'
       aria-label={`Twitter (${t('a11y.newTab')})`}
     >
-      <IconTwitter />
+      <PixelIcon rows={GLYPHS.twitter} />
     </a>
     <a
       class='footer__item'
@@ -47,7 +44,7 @@ const t = useTranslations(currentLocale)
       rel='noopener noreferrer'
       aria-label={`Instagram (${t('a11y.newTab')})`}
     >
-      <IconInstagram />
+      <PixelIcon rows={GLYPHS.instagram} />
     </a>
   </nav>
   <p class='footer__text'>
@@ -68,17 +65,28 @@ const t = useTranslations(currentLocale)
     margin-bottom: 4.4rem;
   }
 
-  .footer::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    width: calc(var(--max-width) - 8rem);
-    max-width: 100%;
-    height: 1px;
-    background-color: var(--sky-blue);
-    box-shadow: var(--shadow-elevation-high);
+  /* The castle of the first screen, seen from afar */
+  .walls {
+    --walls: url('../assets/pixel/walls-night.webp');
+    width: 100%;
+    height: 198px;
+    background: var(--walls) bottom center / 1920px auto repeat-x;
+    image-rendering: pixelated;
+  }
+
+  :global([data-theme='dark'][data-moon='blood']) .walls {
+    --walls: url('../assets/pixel/walls-blood.webp');
+  }
+
+  :global([data-theme='light']) .walls {
+    --walls: url('../assets/pixel/walls-dawn.webp');
+  }
+
+  @media (max-width: 600px) {
+    .walls {
+      height: 132px;
+      background-size: 1280px auto;
+    }
   }
 
   .footer__nav {
@@ -102,6 +110,11 @@ const t = useTranslations(currentLocale)
     justify-content: center;
     align-items: center;
     transition: all 0.3s ease-in-out;
+  }
+
+  .footer__item :global(.pixel-icon) {
+    width: 36px;
+    height: 36px;
   }
 
   .footer__item:hover {

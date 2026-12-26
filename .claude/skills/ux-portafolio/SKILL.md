@@ -49,7 +49,9 @@ Cuando dos ideas compiten, gana la que ayuda a la primera fila en el celular.
    botón apretado, foco de teclado.
 6. **Volver no pierde el lugar.** Del detalle se vuelve a la galería, no al inicio.
 7. **El movimiento explica o no va.** Corto, una vez, y nunca demora leer.
-8. **Los dos temas y los dos idiomas son el mismo producto**, no uno bueno y otro
+8. **Los guiños no se explican ni estorban** (la luna que no es una luna, la luna de
+   sangre). Quien no los encuentra no se pierde nada del perfil.
+9. **Los dos temas y los dos idiomas son el mismo producto**, no uno bueno y otro
    traducido.
 
 ## Textos de interfaz
@@ -84,7 +86,8 @@ memoria. Si alguno cuesta más de lo que dice, hay algo para arreglar.
 1. Capturas del estado actual (`npm run capture`).
 2. Decí en una oración **qué problema de quién** se resuelve. Si no sale, no hace falta.
 3. Lo mínimo que lo resuelve, con los tokens y componentes que ya están. El bento, el
-   celeste y las cards redondeadas son la identidad: se afinan, no se cambian de paso.
+   celeste, las cards redondeadas y los paisajes pixelados son la identidad: se afinan,
+   no se cambian de paso.
 4. Si cambia la identidad o el orden de las secciones, mostrale la idea a Rodrigo
    antes de programarla.
 

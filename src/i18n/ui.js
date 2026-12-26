@@ -16,12 +16,15 @@ export const ui = {
     'bento.description':
       'Soy Rodrigo Andino, Tech Lead en NotChatbot y Licenciado en Informática, de Argentina, con más de 4 años de experiencia. Trabajo con Next.js, React, TypeScript y Convex, y con Java y Spring Boot en el backend. Enfocado en arquitecturas escalables, calidad de código y sistemas de IA: RAG, agentes y MCP.',
     'bento.download': 'Ver',
-    'bento.availability': 'Conectemos por LinkedIn 🚀',
+    'bento.availability': 'Conectemos por LinkedIn',
     'bento.country': 'ARGENTINA',
     'bento.phrase':
       '“Hay que trabajar, hay que aprender, hay que comer, hay que descansar, y también hay que jugar”',
     'bento.author': 'Maestro Roshi',
     'bento.myStack': 'Mi Stack',
+    'bento.orbit': 'Mirar el cielo de cerca',
+    'bento.orbitQuote': 'Eso no es una luna.',
+    'bento.bloodMoon': 'Luna de sangre',
     'experience.description': `Licenciado en Informática y Tech Lead con experiencia en desarrollo de software, coordinación de equipos y estándares de calidad en producción. Mi formación técnica en electricidad y mi experiencia en instrumentación nuclear me dieron una base sólida en sistemas críticos. He liderado la ejecución técnica de equipos y el desarrollo de múltiples proyectos full stack, desde sistemas de gestión empresarial hasta plataformas con IA y aplicaciones en tiempo real. Me destaco por diseñar arquitecturas escalables, garantizar la estabilidad en producción y contribuir a optimizar los costos de la IA. Cerré la carrera con un Trabajo Final de Grado aprobado con 10: un sistema de gestión del conocimiento basado en Generación Aumentada por Recuperación (RAG).`,
     'experience.education': 'EDUCACIÓN',
     'experience.work': 'TRABAJO',
@@ -31,7 +34,7 @@ export const ui = {
     'experience.details': 'Ver detalle',
     'projects.btn': 'Ver todos',
     'skills.intro':
-      'Como en una sala de control: tocás una tecnología y se enciende dónde la usé: proyectos, trabajo o tesis. Tocá una luz para ir ahí.',
+      'Mi equipo para cada viaje. Elegí una tecnología y mirá en qué proyectos, trabajo o tesis la usé.',
     'skills.coreLabel': 'Tecnologías principales',
     'skills.lightsLabel': 'Dónde las usé',
     'skills.used': 'la usé ahí',
@@ -91,8 +94,9 @@ Me gusta enfrentar nuevos desafíos, aprender tecnologías emergentes y trabajar
     'projects.lessTech': 'Ver menos',
     'experience.btnContext': 'sobre',
     'bento.portraitAlt':
-      'Retrato de Rodrigo Andino, morocho de ojos marrones, pelo corto y con una chomba negra',
-    'contact.imgAlt': 'Foto de Rodrigo Andino con una chomba gris',
+      'Retrato en pixel art de Rodrigo Andino, morocho de ojos marrones, pelo corto y con una chomba negra',
+    'contact.imgAlt':
+      'Retrato en pixel art de Rodrigo Andino con una chomba gris',
     'gallery.close': 'Cerrar',
     'gallery.label': 'Galería de imágenes del proyecto',
     'gallery.carousel': 'carrusel',
@@ -137,12 +141,15 @@ Me gusta enfrentar nuevos desafíos, aprender tecnologías emergentes y trabajar
     'bento.description':
       "I'm Rodrigo Andino, Tech Lead at NotChatbot and a Computer Science graduate from Argentina, with over 4 years of experience. I work with Next.js, React, TypeScript and Convex, and with Java and Spring Boot on the backend. Focused on scalable architectures, code quality and AI systems: RAG, agents and MCP.",
     'bento.download': 'View',
-    'bento.availability': "Let's connect on LinkedIn 🚀",
+    'bento.availability': "Let's connect on LinkedIn",
     'bento.country': 'ARGENTINA',
     'bento.phrase':
       '"You have to work, you have to learn, you have to eat, you have to rest, and you also have to play"',
     'bento.author': 'Master Roshi',
     'bento.myStack': 'My Stack',
+    'bento.orbit': 'Look at the sky up close',
+    'bento.orbitQuote': "That's no moon.",
+    'bento.bloodMoon': 'Blood moon',
     'experience.description': `Computer Science graduate and Tech Lead with experience in software development, team coordination and production quality standards. My training as an electrical technician and my experience in nuclear instrumentation gave me a solid foundation in critical systems. I have led the technical execution of teams and the development of multiple full-stack projects, from enterprise management systems to AI-powered platforms and real-time applications. I stand out for designing scalable architectures, ensuring production stability and helping optimize AI costs. I completed my degree with a final thesis graded 10/10: a knowledge management system built on Retrieval-Augmented Generation (RAG).`,
     'experience.education': 'EDUCATION',
     'experience.work': 'WORK EXPERIENCE',
@@ -152,7 +159,7 @@ Me gusta enfrentar nuevos desafíos, aprender tecnologías emergentes y trabajar
     'experience.details': 'Show details',
     'projects.btn': 'See all',
     'skills.intro':
-      'Like a control room panel: pick a technology and the places where I used it light up: projects, work or thesis. Select a light to go there.',
+      'My gear for every journey. Pick a technology to see the projects, job or thesis where I used it.',
     'skills.coreLabel': 'Main technologies',
     'skills.lightsLabel': 'Where I used them',
     'skills.used': 'used here',
@@ -211,8 +218,9 @@ Don't hesitate to reach out! I'm always open to new challenges. 🚀`,
     'projects.lessTech': 'Show less',
     'experience.btnContext': 'about',
     'bento.portraitAlt':
-      'Portrait of Rodrigo Andino, dark-haired with brown eyes, short hair and a black polo shirt',
-    'contact.imgAlt': 'Photo of Rodrigo Andino wearing a grey polo shirt',
+      'Pixel art portrait of Rodrigo Andino, dark-haired with brown eyes, short hair and a black polo shirt',
+    'contact.imgAlt':
+      'Pixel art portrait of Rodrigo Andino wearing a grey polo shirt',
     'gallery.close': 'Close',
     'gallery.label': 'Project image gallery',
     'gallery.carousel': 'carousel',
