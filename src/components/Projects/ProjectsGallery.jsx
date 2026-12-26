@@ -183,13 +183,14 @@ export default function ProjectsGallery({ projects, locale }) {
             hidden={!visible.includes(project)}
             title={project.title}
             description={project.description}
-            image={project.cover?.src ?? project.images[0].src}
+            image={project.cover?.src}
             image_srcset={project.cover?.srcset}
+            image_pixel={project.cover?.pixel}
             image_sizes={project.cover?.sizes}
             image_width={project.cover?.width}
             image_height={project.cover?.height}
             vertical={project.cover?.vertical}
-            image_alt={project.images[0].alt}
+            image_alt={project.alt}
             title_url={
               locale === 'es'
                 ? `/projects/${convertTitleToURL(project.title)}/`

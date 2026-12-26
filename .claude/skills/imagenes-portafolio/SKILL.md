@@ -45,6 +45,7 @@ Usá siempre el original.
 | Todas las capturas | `src/assets/projects/<dir>/` | Astro, en el build |
 | Portada para compartir | `public/projects/<dir>/<dir>_1.webp` | Nadie: sale tal cual |
 | Fotos del bento y de contacto | `src/assets/main/` | Astro, en el build (estilo clásico). Para el pixel, `npm run pixel` las redibuja en `src/assets/pixel/portrait*.webp` |
+| Capturas de proyectos en el estilo pixel | ningún archivo | El build (`src/lib/pixel-image.js`): 28 colores y unos 136 píxeles de lado, 320 la portada. Un proyecto nuevo no necesita nada |
 | Pixel art (escenas, reliquias, íconos) | `src/assets/pixel/` | Nadie: lo dibuja `npm run pixel`, no se edita a mano |
 | Fondo del bento, íconos | `public/` | Nadie |
 

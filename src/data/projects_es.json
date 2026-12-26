@@ -20,6 +20,7 @@
     "toy": "theme",
     "technologies": [
       "Next.js",
+      "React",
       "Payload CMS",
       "TypeScript",
       "Tailwind CSS",
@@ -70,6 +71,8 @@
     ],
     "technologies": [
       "Astro",
+      "React",
+      "Three.js",
       "Tailwind CSS",
       "TypeScript",
       "JavaScript",

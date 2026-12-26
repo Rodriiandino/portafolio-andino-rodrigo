@@ -31,8 +31,10 @@ export default function projectStage() {
     const viewer = main.querySelector('[data-viewer]')
     const shots = main.querySelector('[data-shots]')
     const thumbs = main.querySelector('[data-thumbs]')
+    const fine = main.querySelector('[data-cover-fine]')
 
     delete main.dataset.morph
+    delete main.dataset.landed
     if (window.matchMedia(REDUCED).matches) return
 
     const range = details.offsetTop
@@ -118,6 +120,16 @@ export default function projectStage() {
           ]
         ]
       )
+      // Pixel style: from the fine picture to the one of the viewer
+      tracks.push([
+        fine,
+        [
+          { opacity: 1, offset: 0 },
+          { opacity: 1, offset: 0.35 },
+          { opacity: 0, offset: 0.85 },
+          { opacity: 0, offset: 1 }
+        ]
+      ])
       if (thumbs)
         tracks.push([
           thumbs,
@@ -142,12 +154,14 @@ export default function projectStage() {
         animation.currentTime = progress * FALLBACK_DURATION
     }
     const onScroll = () => {
-      frameRequest ||= requestAnimationFrame(seek)
+      // Once landed, the CSS puts the cover away by itself: it is fixed, and a
+      // browser that leaves the last frame half done would show it to the end
+      if ('morph' in main.dataset)
+        main.toggleAttribute('data-landed', window.scrollY >= range)
+      if (manual.length) frameRequest ||= requestAnimationFrame(seek)
     }
-    if (manual.length) {
-      seek()
-      window.addEventListener('scroll', onScroll, { passive: true })
-    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
 
     // Going back to its links with the keyboard brings them into view again
     // (not when the browser gives the focus back on returning to the window)

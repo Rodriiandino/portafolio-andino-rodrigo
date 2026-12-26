@@ -17,7 +17,7 @@ El perfil está repartido en varios archivos y cada texto existe en dos idiomas.
 | Trabajos y estudios | `src/data/experience_{es,en}.json` → `[0].workExperience`, `[0].education` |
 | Cursos | `src/data/experience_{es,en}.json` → `[1].professionalCourses` |
 | Tecnologías (sección Skills) | `src/data/skills.js` → `aiAgents`, `frontEnd`, `backEnd`, `databases`, `else` (`{ name, icon }`, SVG inline con `stroke="CurrentColor"`; `icon` solo si se dibuja). Las nueve del panel, en `src/data/stack.js` |
-| Trabajo actual en el panel de Tecnologías | `src/i18n/ui.js` → `skills.light.job`, `skills.note.*` y los `job: true` de `src/data/stack.js` |
+| Trabajo actual en el panel de Tecnologías | `src/i18n/ui.js` → `skills.light.job`, `skills.note.*` y los `job: true` (trabajo) y `thesis: true` (tesis) de `src/data/stack.js`. Cada uno tiene que estar nombrado en `experience_*.json` |
 | `<title>` y description de la home | `src/components/page/Page.astro` → `locales.es` / `locales.en` |
 | Keywords, og:site_name, alt de OG | `src/components/SEO.astro` |
 | CV | Un PDF por idioma en Google Drive: reemplazá el archivo ahí ("Administrar versiones") y el link sigue igual. Los links, en `CV_URL` de `src/lib/site.js` |

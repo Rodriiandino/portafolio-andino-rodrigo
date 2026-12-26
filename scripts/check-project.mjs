@@ -90,8 +90,8 @@ const TOYS = {
     return was !== '' && text('[data-result]') !== was`,
   cube: `fill('[data-turn]', '90')
     return $('.cube__body').style.getPropertyValue('--turn') === '90deg'`,
-  deck: `const was = $('[data-deck] img').dataset.place
-    $('[data-next]').click(); return $('[data-deck] img').dataset.place !== was`,
+  deck: `const was = $('[data-deck] [data-place]').dataset.place
+    $('[data-next]').click(); return $('[data-deck] [data-place]').dataset.place !== was`,
   finder: `$('[data-type=house]').click()
     return $$('[data-home=flat]').every(home => home.hidden)`,
   interview: `$('[data-right]').click(); return text('[data-result]') !== ''`,
@@ -249,6 +249,12 @@ try {
     morph: document.querySelector('[data-project]')?.hasAttribute('data-morph')
   })`)
   const answered = await play()
+  // Fixed and full screen: left on, it would cover the end of the page
+  await scrollTo(99999)
+  const leftOver = await evaluate(
+    `document.querySelector('[data-cover]').checkVisibility({ opacityProperty: true, visibilityProperty: true })`
+  )
+  check(!leftOver, 'the cover is gone at the end of the page')
   await evaluate(`document.querySelector('.next__link').click()`)
   await sleep(2000)
   const next = await evaluate(`({
@@ -268,6 +274,37 @@ try {
       !answeredNext &&
       (await evaluate('location.pathname')) === opening.path,
     `card → project → next → back (${opening.path} → ${next.path}) ${answered}${answeredNext}`
+  )
+
+  // Each style shows its own version of the pictures, and only downloads that.
+  // The classic style goes first: a picture already in memory counts as
+  // downloaded even if nothing asks for it
+  const pictures = []
+  for (const style of ['clasico', 'pixel']) {
+    await goto(`${first}?estilo=${style}`)
+    await scrollTo((await evaluate(TRIP)) + 10)
+    pictures.push(
+      await evaluate(`(() => {
+        const seen = [...document.querySelectorAll('main img')]
+          .filter(image => image.checkVisibility())
+          .map(image => image.currentSrc)
+        return {
+          pixel: seen.filter(src => src.includes('/pixel/')).length,
+          real: seen.filter(src => !src.includes('/pixel/')).length,
+          downloaded: performance.getEntriesByType('resource')
+            .filter(({ name }) => name.includes('/pixel/') &&
+              !name.includes('/_astro/')).length
+        }
+      })()`)
+    )
+  }
+  const [inClassic, inPixel] = pictures
+  check(
+    inPixel.pixel > 0 &&
+      inPixel.real === 0 &&
+      inClassic.pixel === 0 &&
+      inClassic.downloaded === 0,
+    `each style shows its own pictures (${JSON.stringify(pictures)})`
   )
 
   // 5. Phone: a strip to swipe; the cover stays where it is

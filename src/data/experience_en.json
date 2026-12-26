@@ -5,7 +5,7 @@
         "date": "2022 - 2026",
         "title": "Bachelor's Degree in Computer Science",
         "complementary": "Universidad Siglo 21",
-        "description": "Graduated with a Bachelor's Degree in Computer Science (Licenciatura en Informática). Final thesis graded 10/10: a knowledge management system built on Retrieval-Augmented Generation (RAG). Advanced cycle focused on concurrency, parallelism, enterprise software architecture, software engineering and IT project management, building competencies in technology leadership and organizational management.",
+        "description": "Graduated with a Bachelor's Degree in Computer Science (Licenciatura en Informática). Final thesis graded 10/10: a knowledge management system built on Retrieval-Augmented Generation (RAG), made with Java, Spring Boot, Next.js, React and TypeScript, and with an MCP server. Advanced cycle focused on concurrency, parallelism, enterprise software architecture, software engineering and IT project management, building competencies in technology leadership and organizational management.",
         "link": ""
       },
       {
@@ -28,7 +28,7 @@
         "date": "02/2026 - Present",
         "title": "Tech Lead",
         "complementary": "NotChatbot",
-        "description": "I lead the development of an AI-powered CRM for e-commerce, integrated with social networks and e-commerce platforms. I am responsible for code quality, production stability, planning and the team's engineering practices. Under my leadership, the team adopted MCP and AI agents in its workflows. I take part in security hardening, pentest readiness, self-hosted AI model inference and analytics on OLAP databases, and I teach internal sessions on tools, security and best practices. Technologies: Next.js, React, TypeScript, Convex, Vercel, AI SDK, MCP, Meta APIs and Clerk.",
+        "description": "I lead the development of an AI-powered CRM for e-commerce, integrated with social networks and e-commerce platforms. I am responsible for code quality, production stability, planning and the team's engineering practices. Under my leadership, the team adopted MCP and AI agents in its workflows. I take part in security hardening, pentest readiness, self-hosted AI model inference and analytics on OLAP databases, and I teach internal sessions on tools, security and best practices. Technologies: Next.js, React, TypeScript, Convex, Vercel, AI SDK, RAG, MCP, Meta APIs and Clerk.",
         "link": "https://www.notchatbot.com/"
       },
       {

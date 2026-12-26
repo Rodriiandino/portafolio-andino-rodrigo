@@ -255,7 +255,7 @@ const t = useTranslations(currentLocale)
       height: 1rem;
     }
 
-    .nav[data-tips-off] .tooltip .tooltip__text {
+    :global([data-tips-off]) .tooltip .tooltip__text {
       visibility: hidden !important;
     }
 

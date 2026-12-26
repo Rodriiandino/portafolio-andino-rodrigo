@@ -153,8 +153,9 @@
 }
 
 .footer__links a svg {
+  width: 18px;
+  height: 18px;
   color: var(--light-blue);
-  scale: 0.8;
 }
 
 .footer__icons {
@@ -208,8 +209,8 @@
   }
 }
 
-/* Pixel style. The drawings come from a strip (`npm run pixel`): this is Preact,
-   without PixelIcon.astro, and a mask gives them the color of the text */
+/* Pixel style. This is Preact, without PixelIcon.astro: the drawings are masks
+   (`npm run pixel`) that take the color of the text */
 [data-style='pixel'] {
   .item__badge {
     border-radius: 0.3rem;
@@ -217,20 +218,20 @@
 
   .item__title-icon,
   .footer__links a svg {
-    width: 22px;
-    height: 22px;
-    scale: none;
+    --glyph: url('../../../assets/pixel/glyph-arrow.svg');
+    width: 16.5px;
+    height: 16.5px;
     background: currentColor;
-    mask: url('../../../assets/pixel/glyphs.webp') 0 0 / auto 22px no-repeat;
+    mask: var(--glyph) center / contain no-repeat;
+  }
+
+  .footer__links .item__code-icon {
+    --glyph: url('../../../assets/pixel/glyph-code.svg');
   }
 
   .item__title-icon {
     margin-left: 0.35rem;
-    vertical-align: -3px;
-  }
-
-  .footer__links .item__code-icon {
-    mask-position-x: -22px;
+    vertical-align: -2px;
   }
 
   :is(.item__title-icon, .footer__links a svg) > * {

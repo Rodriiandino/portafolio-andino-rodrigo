@@ -186,10 +186,13 @@ const t = useTranslations(currentLocale)
   <article class='bento__6 bento-item'>
     <ul class='bento__6-list' aria-labelledby='stack-title'>
       {STACK.map(({ name, icon }) => (
-        <li class='bento__6-item' data-icons>
-          <Fragment set:html={icon} />
-          <PixelIcon rows={technologyIcon(name)} />
-          <span class='sr-only'>{name}</span>
+        <li>
+          <a class='bento__6-item' href='#stack' data-tech={name} data-icons>
+            <Fragment set:html={icon} />
+            <PixelIcon rows={technologyIcon(name)} />
+            <span class='bento__6-name'>{name}</span>
+            <span class='sr-only'>: {t('skills.see')}</span>
+          </a>
         </li>
       ))}
     </ul>
@@ -673,6 +676,7 @@ const t = useTranslations(currentLocale)
   }
 
   .bento__6-item {
+    position: relative;
     width: 58px;
     display: grid;
     place-items: center;
@@ -680,8 +684,47 @@ const t = useTranslations(currentLocale)
     transition: scale 0.3s ease-in-out;
   }
 
-  .bento__6-item:hover {
+  .bento__6-item:is(:hover, :focus-visible) {
+    z-index: 1;
     scale: 1.1;
+  }
+
+  /* The name of the icon, for the mouse and the keyboard. It is always there
+     for screen readers, as the text of the link */
+  .bento__6-name {
+    position: absolute;
+    bottom: calc(100% + 0.35rem);
+    left: 50%;
+    translate: -50% 0.4rem;
+    padding: 0.25rem 0.65rem;
+    border-radius: 0.6rem;
+    background: var(--light-background);
+    color: var(--black);
+    font-size: var(--step--2);
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity 0.2s ease,
+      translate 0.2s ease;
+  }
+
+  /* The second row says it below, not over the icon above */
+  .bento__6-list li:nth-child(n + 4) .bento__6-name {
+    top: calc(100% + 0.35rem);
+    bottom: auto;
+  }
+
+  [data-style='pixel'] .bento__6-name {
+    border-radius: 0.3rem;
+  }
+
+  html:not([data-tips-off])
+    .bento__6-item:is(:hover, :focus-visible)
+    .bento__6-name {
+    translate: -50% 0;
+    opacity: 1;
   }
 
   .bento__6 strong {

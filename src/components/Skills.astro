@@ -40,6 +40,7 @@ const lights = [
   }
 ]
 
+const list = new Intl.ListFormat(currentLocale)
 const allSkills = Object.values(skillsData).flat()
 
 const INITIAL = 0
@@ -53,7 +54,18 @@ const technologies = core.map((tech, id) => {
     id,
     name: tech.name,
     icon: allSkills.find(skill => skill.name === tech.name).icon,
-    note: t(`skills.note.${tech.note}`).replace('{count}', String(count)),
+    note: [
+      `${t('skills.where')} ${list.format(
+        [
+          count && t('skills.where.projects').replace('{count}', String(count)),
+          tech.job && t('skills.where.job'),
+          tech.thesis && t('skills.where.thesis')
+        ].filter(Boolean)
+      )}.`,
+      tech.note && t(`skills.note.${tech.note}`)
+    ]
+      .filter(Boolean)
+      .join(' '),
     where: lights
       .filter(light => light.uses.split(' ').includes(String(id)))
       .map(light => light.name)
@@ -86,7 +98,7 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
     </div>
   </div>
 
-  <div class='stack' data-stack>
+  <div class='stack' id='stack' data-stack>
     <div
       class='stack__keys'
       role='group'
@@ -98,6 +110,7 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
           type='button'
           class='stack__key'
           data-key={id}
+          data-name={name}
           aria-pressed={String(id === INITIAL)}
         >
           <span class='stack__icon classic-only' set:html={icon} />
@@ -283,6 +296,7 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
   }
 
   .stack {
+    scroll-margin-top: 2rem;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px;

@@ -131,7 +131,7 @@ for (const { name, note, job, thesis } of core) {
   const where = `stack.js "${name}"`
   if (!skills.find(skill => skill.name === name)?.icon)
     errors.push(`${where}: needs an icon in skills.js`)
-  if (!ui.es[`skills.note.${note}`])
+  if (note && !ui.es[`skills.note.${note}`])
     errors.push(`${where}: ui.js has no "skills.note.${note}"`)
   const used = projects.es.some(
     project => !project.archived && project.technologies.includes(name)

@@ -3,11 +3,11 @@
 //
 // Usage: npm run pixel
 //
-// Writes src/assets/pixel/*.webp, which are versioned: run it only after
+// Writes src/assets/pixel/*, which are versioned: run it only after
 // touching something in scripts/pixel/. The result is always the same for the
 // same code, so git shows exactly what changed.
 import { GLYPHS } from './pixel/logos.mjs'
-import { mkdirSync, rmSync } from 'node:fs'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 import { Canvas, clamp } from './pixel/canvas.mjs'
@@ -49,12 +49,15 @@ function sheet(sprites) {
   return p
 }
 
-// Drawings of one color, in a row: masks for the places where PixelIcon.astro
-// cannot be used (projects-gallery-card.css)
-const glyphs = drawings => {
-  const p = new Canvas(11 * drawings.length, 11)
-  drawings.forEach((rows, n) => p.sprite(rows, 11 * n, 0, { x: '#ffffff' }))
-  return p
+// A drawing of one color, as a mask for the places where PixelIcon.astro cannot
+// be used (projects-gallery-card.css)
+const glyph = rows => {
+  const runs = rows.flatMap((row, y) =>
+    [...row.matchAll(/x+/g)].map(
+      ({ 0: { length }, index }) => `M${index} ${y}h${length}v1h-${length}z`
+    )
+  )
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${rows[0].length} ${rows.length}" shape-rendering="crispEdges"><path d="${runs.join('')}"/></svg>\n`
 }
 
 const photo = name =>
@@ -92,7 +95,6 @@ const images = {
   dissolve: dissolve({ width: 8, height: 40 }),
   relics: sheet(RELICS),
   icons: sheet(ICONS),
-  glyphs: glyphs([GLYPHS.arrow, GLYPHS.code]),
   flames: flames({ width: 15, height: 22, frames: 10 })
 }
 for (const [name, palette] of Object.entries(palettes)) {
@@ -130,6 +132,8 @@ const ENLARGED = { portrait: 7, 'portrait-contact': 7, dissolve: 4 }
 
 rmSync(OUT, { recursive: true, force: true })
 mkdirSync(OUT, { recursive: true })
+for (const name of ['arrow', 'code'])
+  writeFileSync(`${OUT}glyph-${name}.svg`, glyph(GLYPHS[name]))
 for (const [name, { data, width, height }] of Object.entries(images)) {
   const scale = ENLARGED[name] ?? 1
   const { size } = await sharp(data, { raw: { width, height, channels: 4 } })

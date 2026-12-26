@@ -2,6 +2,7 @@
 import SectionTitle from '../SectionTitle.astro'
 import { useTranslations } from '../../i18n/utils'
 import { getResponsiveImage } from '../utils/responsive_image'
+import { pixelImage } from '../../lib/pixel-image.js'
 import ProjectsGallery, { highlightedProjects } from './ProjectsGallery'
 import projects_es from '../../data/projects_es.json'
 import projects_en from '../../data/projects_en.json'
@@ -35,6 +36,7 @@ async function getCover(src, highlight) {
 
   return {
     ...image,
+    pixel: await pixelImage(src),
     sizes,
     // Same rule the card used to compute at runtime (height / width > 1.5)
     vertical: meta.height / meta.width > 1.5
@@ -50,7 +52,7 @@ const projects = await Promise.all(
     archived: Boolean(project.archived),
     github: project.github,
     deploy: { demo: project.deploy.demo },
-    images: [{ src: project.images[0].src, alt: project.images[0].alt }],
+    alt: project.images[0].alt,
     cover: await getCover(
       project.images[0].src,
       highlightedProjects.includes(project.title)

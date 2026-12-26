@@ -18,7 +18,7 @@ interface Props {
   imageAlt?: string
   noindex?: boolean
   /** What the first screen of the pixel style shows: asked for early, there */
-  pixelPreload?: { href: string; as: 'image' | 'font' }
+  pixelPreload?: { href: string; as: 'image' | 'font' }[]
 }
 
 const {
@@ -37,7 +37,7 @@ const fontFace = `@font-face{font-family:'Onest Variable';font-style:normal;font
 // one. `?estilo=pixel` and `?estilo=clasico` choose it from a link.
 // Red nights (src/lib/blood-moon.js) belong to the pixel one: `?luna=roja` shows
 // one at any time and `?luna=normal` goes back, as long as the tab
-const styleScript = `(function(){var d=document.documentElement.dataset,s;try{s=new URLSearchParams(location.search).get('estilo');if(s)localStorage.setItem('estilo-portafolio-andino',s);else s=localStorage.getItem('estilo-portafolio-andino')}catch(e){}if(s!=='pixel')return;d.style='pixel';var p=${JSON.stringify(pixelPreload ?? null)};if(!p)return;var l=document.createElement('link');l.rel='preload';l.as=p.as;if(p.as==='font'){l.type='font/woff2';l.crossOrigin=''}else l.fetchPriority='high';l.href=p.href;document.head.appendChild(l)})();window.__syncMoon=function(){var d=document.documentElement.dataset,s;try{s=new URLSearchParams(location.search).get('luna');if(s)sessionStorage.setItem('luna',s);else s=sessionStorage.getItem('luna')}catch(e){}if(d.style==='pixel'&&(s==='roja'||(s!=='normal'&&(${isBloodMoon.toString()})(new Date()))))d.moon='blood';else delete d.moon}`
+const styleScript = `(function(){var d=document.documentElement.dataset,s;try{s=new URLSearchParams(location.search).get('estilo');if(s)localStorage.setItem('estilo-portafolio-andino',s);else s=localStorage.getItem('estilo-portafolio-andino')}catch(e){}if(s!=='pixel')return;d.style='pixel';${JSON.stringify(pixelPreload ?? [])}.forEach(function(p){var l=document.createElement('link');l.rel='preload';l.as=p.as;if(p.as==='font'){l.type='font/woff2';l.crossOrigin=''}else l.fetchPriority='high';l.href=p.href;document.head.appendChild(l)})})();window.__syncMoon=function(){var d=document.documentElement.dataset,s;try{s=new URLSearchParams(location.search).get('luna');if(s)sessionStorage.setItem('luna',s);else s=sessionStorage.getItem('luna')}catch(e){}if(d.style==='pixel'&&(s==='roja'||(s!=='normal'&&(${isBloodMoon.toString()})(new Date()))))d.moon='blood';else delete d.moon}`
 ---
 
 <html lang={currentLocale} data-theme='light'>
@@ -85,6 +85,12 @@ const styleScript = `(function(){var d=document.documentElement.dataset,s;try{s=
             if (current.dataset[name])
               incoming.dataset[name] = current.dataset[name]
           }
+          // Hidden in the pixel style: lazy, it is not even downloaded
+          if (current.dataset.style === 'pixel')
+            for (const image of event.newDocument.querySelectorAll(
+              'img.classic-only'
+            ))
+              image.loading = 'lazy'
         })
       })()
     </script>
@@ -305,6 +311,10 @@ const styleScript = `(function(){var d=document.documentElement.dataset,s;try{s=
       [data-style='pixel'] .classic-only,
       [data-style='pixel'] [data-icons] > svg:not(.pixel-icon) {
         display: none !important;
+      }
+
+      .pixel-art {
+        image-rendering: pixelated;
       }
 
       /* On the sun/moon button of the classic style: there is something else */

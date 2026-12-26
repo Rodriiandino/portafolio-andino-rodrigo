@@ -63,10 +63,12 @@ src/
     404.astro                             -> error, bilingüe y con noindex
     llms.txt.ts, llms-full.txt.ts         -> /llms.txt y /llms-full.txt (GEO, generados de los JSON)
     index.md.ts, en/index.md.ts           -> /index.md y /en/index.md (perfil completo en Markdown)
+    pixel/[file].webp.ts                  -> /pixel/*.webp, las capturas en el estilo pixel (sin archivos versionados)
     projects/[title].md.ts (+ en/)        -> /projects/<slug>.md por proyecto e idioma
   lib/
     blood-moon.js                         -> cuándo sale la luna de sangre (corre en el navegador, impresa en el <head>)
     site.js                               -> URLs, canonical/hreflang, JSON-LD (Person, ProfilePage, WebSite, proyectos) y datos de contacto/redes
+    pixel-image.js                        -> versión pixelada de cada captura de proyecto, dibujada en el build
     markdown.js                           -> generadores de llms.txt, llms-full.txt y las versiones .md
   components/
     Horizon.astro                         -> (pixel) el cielo detrás del bento y el paisaje donde termina la primera pantalla
@@ -125,7 +127,7 @@ scripts/lib/chrome.mjs                    -> control de Chrome por CDP, sin depe
 
 **Experiencia** (`src/data/experience_{es,en}.json`): `[ {education[], workExperience[]}, {professionalCourses[]} ]`, ítems `{date, title, complementary, description, link}`. Mismo largo y orden en es y en.
 
-**Tecnologías** (`src/data/skills.js` + `src/data/stack.js`): el panel enciende los proyectos no archivados cuyo `technologies` incluye ese nombre exacto; `job` y `thesis` salen de lo que dice `experience_*.json`. Sin niveles, porcentajes ni años. Un proyecto nuevo suma su luz solo.
+**Tecnologías** (`src/data/skills.js` + `src/data/stack.js`): el panel enciende los proyectos no archivados cuyo `technologies` incluye ese nombre exacto; `job` y `thesis` (en `stack.js`) tienen que estar en lo que dice `experience_*.json`. Sin niveles, porcentajes ni años. Un proyecto nuevo suma su luz solo.
 
 **Strings de UI** (`src/i18n/ui.js`): toda key existe en `es` y en `en`. `t(key)` hace fallback silencioso al español, así que una key que falta en en muestra texto en español en el sitio en inglés sin dar ningún error.
 
@@ -172,6 +174,7 @@ Claude Code las carga solo. Si usás otro agente (Codex, Gemini), abrí la que c
 - **Lo pesado del estilo pixel se precarga solo ahí**: la prop `pixelPreload` de `Layout.astro` lo pide desde el script del `<head>`. Un `<link rel="preload">` común lo bajaría también en el clásico.
 - **La función de `blood-moon.js` no puede usar nada de afuera**: `Layout.astro` la imprime como texto en el `<head>`.
 - **`src/assets/pixel` no se incrusta en el CSS** (`assetsInlineLimit` en `astro.config.mjs`): en base64 el CSS de la home pasa de 9 a 43 KB.
+- **Las capturas de proyectos están dos veces en el HTML**, una por estilo (`classic-only` / `pixel-only`). La pixelada la genera el build: sumar un proyecto no pide ningún paso extra. Detalle en `diseno-portafolio`.
 - **El arte pixelado no pasa por `<Image>`**: recomprimido, los píxeles se ensucian. Va con `<img>`, como fondo CSS o, los íconos, con `PixelIcon.astro`.
 - El tema se aplica antes del paint con un script inline (localStorage `darkMode-portafolio-andino` + `prefers-color-scheme`) y se repite en cada `astro:page-load`. Todo JS vanilla nuevo debe engancharse a `astro:page-load` (el sitio usa `ClientRouter`), no solo a `DOMContentLoaded`.
 - Idioma: los componentes leen `Astro.currentLocale` (es por defecto, sin prefijo). Toda ruta nueva necesita su gemela en `src/pages/en/`.

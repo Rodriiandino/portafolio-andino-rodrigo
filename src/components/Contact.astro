@@ -190,21 +190,10 @@ const t = useTranslations(currentLocale)
       width: 100%;
     }
 
+    /* Rodrigo's choice: on a phone the page ends with how to write to him, not
+       with his photo again. Hidden and lazy, it is not downloaded */
     .contact__img {
-      width: fit-content;
-      align-self: center;
-    }
-
-    .contact__img img {
-      width: 100%;
-      height: 100%;
-      max-height: 400px;
-      object-fit: contain;
-    }
-
-    :global([data-style='pixel']) .contact__img img {
-      height: auto;
-      max-height: none;
+      display: none;
     }
   }
 

@@ -160,6 +160,10 @@ del JSON: `accent`, `toy` y `highlights`.
   (`scroll-snap`). No le agregues gestos a mano.
 - **La imagen del visor sigue la sección que se está leyendo** (`data-shot`) hasta
   que la persona elige una; desde ahí manda ella.
+- **Un elemento con `view-transition-name` no se centra con `translate`**: hay
+  navegadores que lo aplican dos veces y la imagen llega corrida. `top`/`left` con `calc`.
+- **La página cambia cuando la portada ya se puede pintar** (`cover-transition.js` la
+  espera, 700 ms como mucho): si no, la card crece hacia una caja vacía.
 - **`view-transition-name: project-cover`** une la card con la portada. Tiene que
   haber uno solo por página: `cover-transition.js` se lo pone a la card recién
   cuando se la toca.
@@ -201,7 +205,12 @@ colores de la paleta. **Rodrigo lo pidió sutil**: acompaña al contenido, no co
   `face`) en `pixel-art.mjs`, corré `npm run pixel` y mirá los ojos y la boca de cerca.
 - **En la página de proyecto la captura es el cielo**: el suelo (`land-*`) sube detrás
   del título, tan alto como el texto, y se deshace en píxeles (`dissolve.webp`, una
-  máscara) sobre la imagen. Las capturas nunca se pixelan: muestran el trabajo real.
+  máscara) sobre la imagen. Lo pidió Rodrigo:
+  en este estilo las capturas también van pixeladas, y la real se abre al tocarlas.
+- **Las capturas de proyectos se pixelan solas en el build** (`src/lib/pixel-image.js`,
+  servidas en `/pixel/`): no hay archivos que dibujar ni versionar. Cada imagen va dos
+  veces, `classic-only` y `pixel-only pixel-art`, con `loading='lazy'`: la escondida no
+  se descarga. Para buscar «la imagen» desde JS, la que cumple `checkVisibility()`.
 - **Los controles son de un juego, no de una web**: el nav de abajo es una barra de
   objetos con una casilla por sección, y chips, interruptor y botones tienen esquinas
   cortas y se encienden en `--ember`. Un control nuevo sigue eso.
@@ -209,7 +218,8 @@ colores de la paleta. **Rodrigo lo pidió sutil**: acompaña al contenido, no co
   reducido.
 
 En Tecnologías (`Skills.astro`), cada una de las nueve es una reliquia; elegir una
-enciende, con su `accent`, los proyectos donde la usó.
+enciende, con su `accent`, los proyectos donde la usó. Los íconos de «Mi stack», en el
+bento, dicen su nombre al pasar el mouse y abren su reliquia (`data-tech`).
 
 - **Todo sale de los datos** (`stack.js`, `technologies`, `experience_*.json`) en el
   build. `stack-panel.js` solo mueve `data-on` y aviva el fuego.

@@ -4,7 +4,24 @@ const { copy, images } = Astro.props
 
 <div class='deck' data-deck aria-hidden='true'>
   {images.map((image, index) => (
-    <img {...image} alt='' loading='lazy' decoding='async' data-place={index} />
+    <span data-place={index} data-alt={image['data-alt']}>
+      <img
+        {...image}
+        alt=''
+        loading='lazy'
+        decoding='async'
+        class='classic-only'
+      />
+      <img
+        src={image['data-pixel']}
+        width={image.width}
+        height={image.height}
+        alt=''
+        loading='lazy'
+        decoding='async'
+        class='pixel-only pixel-art'
+      />
+    </span>
   ))}
 </div>
 <p class='sr-only' role='status' data-status></p>
@@ -40,30 +57,37 @@ const { copy, images } = Astro.props
   }
 
   .deck img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .deck span {
     position: absolute;
     inset: 0;
     width: 9.5rem;
     height: 11.9rem;
     margin: auto;
-    object-fit: cover;
+    overflow: hidden;
     border: 4px solid #ffffff;
     border-radius: 1.1rem;
     box-shadow: 0 8px 18px -8px #00000080;
     transition: transform 0.45s cubic-bezier(0.3, 1.3, 0.5, 1);
   }
 
-  .deck img[data-place='0'] {
+  .deck span[data-place='0'] {
     z-index: 4;
   }
-  .deck img[data-place='1'] {
+  .deck span[data-place='1'] {
     z-index: 3;
     transform: translateX(3.8rem) rotate(11deg);
   }
-  .deck img[data-place='2'] {
+  .deck span[data-place='2'] {
     z-index: 1;
     transform: scale(0.9);
   }
-  .deck img[data-place='3'] {
+  .deck span[data-place='3'] {
     z-index: 2;
     transform: translateX(-3.8rem) rotate(-11deg);
   }

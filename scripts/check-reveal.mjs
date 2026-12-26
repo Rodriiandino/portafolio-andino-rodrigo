@@ -51,9 +51,10 @@ const GAPS = `[...document.querySelectorAll('[data-reveal]')]
   .filter(e => Number(getComputedStyle(e).opacity) < 0.99)
   .map(e => e.tagName.toLowerCase() + '.' + String(e.className).split(' ')[0])`
 
-// Filtered-out cards are `hidden`: they are revealed when they show
+// What is not shown (filtered-out cards, the photo of Contact on phones) is
+// revealed when it shows
 const UNREVEALED = `[...document.querySelectorAll('[data-reveal]:not([data-revealed])')]
-  .filter(e => !e.closest('[hidden]')).length`
+  .filter(e => e.checkVisibility()).length`
 
 const ROOT_STATE = `({
   js: document.documentElement.classList.contains('js'),
@@ -148,6 +149,21 @@ try {
   check(
     wrong.length === 0 && panel.pressed === core.length && panel.notes === 1,
     `skills panel lights the right projects (${JSON.stringify(panel.lit)})`
+  )
+  // The icons of the bento choose their relic
+  const picked = await evaluate(`(() => {
+    const links = [...document.querySelectorAll('[data-tech]')]
+    const missed = links.filter(link => {
+      link.click()
+      const key = document.activeElement
+      return key.dataset.name !== link.dataset.tech ||
+        key.getAttribute('aria-pressed') !== 'true'
+    })
+    return { links: links.length, missed: missed.length }
+  })()`)
+  check(
+    picked.links > 0 && picked.missed === 0,
+    `each icon of the bento opens its technology (${picked.links})`
   )
   check(
     panel.moved === 0 && panel.silent === 0,

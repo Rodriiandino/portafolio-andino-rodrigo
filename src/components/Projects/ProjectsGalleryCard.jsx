@@ -7,6 +7,7 @@ import { useTranslations } from '../../i18n/utils'
 export default function ProjectsGalleryCard({
   image,
   image_srcset,
+  image_pixel,
   image_sizes,
   image_width,
   image_height,
@@ -39,7 +40,16 @@ export default function ProjectsGalleryCard({
           width={image_width}
           height={image_height}
           alt={image_alt}
-          class='gallery__img'
+          class='gallery__img classic-only'
+          loading='lazy'
+          decoding={'async'}
+        />
+        <img
+          src={image_pixel}
+          width={image_width}
+          height={image_height}
+          alt={image_alt}
+          class='gallery__img pixel-only pixel-art'
           loading='lazy'
           decoding={'async'}
         />

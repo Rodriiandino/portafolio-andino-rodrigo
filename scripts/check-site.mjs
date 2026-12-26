@@ -154,7 +154,7 @@ function checkReferences(path, { file, source, html, links, ids }) {
   }
   for (const item of links) if (item.href) verify(item.href)
   for (const [, url] of source.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/g))
-    if (!url.startsWith('#')) verify(url)
+    if (!url.startsWith('#') && !url.includes('${')) verify(url)
 
   for (const item of tags(html, 'a')) {
     const own = item.href && ownUrl(item.href, path)

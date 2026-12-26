@@ -20,9 +20,7 @@ export default function stackPanel() {
       fire.setAttribute('data-burn', '')
     }
 
-    root.addEventListener('click', event => {
-      const key = event.target.closest('[data-key]')
-      if (!key) return
+    const choose = key => {
       const id = key.dataset.key
       keys.forEach($key =>
         $key.setAttribute('aria-pressed', String($key === key))
@@ -37,7 +35,31 @@ export default function stackPanel() {
         '[data-note][data-on]'
       ).textContent
       burn()
+    }
+
+    root.addEventListener('click', event => {
+      const key = event.target.closest('[data-key]')
+      if (key) choose(key)
     })
+
+    // The icons of "My stack", at the top of the page, open their own here.
+    // Without JS they are plain links to this section
+    for (const link of document.querySelectorAll('[data-tech]'))
+      link.addEventListener('click', event => {
+        const key = keys.find(
+          ({ dataset }) => dataset.name === link.dataset.tech
+        )
+        if (!key) return
+        event.preventDefault()
+        choose(key)
+        root.scrollIntoView({
+          behavior: window.matchMedia('(prefers-reduced-motion: reduce)')
+            .matches
+            ? 'instant'
+            : 'smooth'
+        })
+        key.focus({ preventScroll: true })
+      })
 
     if (!('IntersectionObserver' in window)) return
     observer = new IntersectionObserver(
