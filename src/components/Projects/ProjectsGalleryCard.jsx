@@ -86,7 +86,7 @@ export default function ProjectsGalleryCard({
                   rel='noopener noreferrer'
                   aria-label={`${t('aria.codeOf')} ${title} (${t('a11y.newTab')})`}
                 >
-                  <IconCode /> {t('link.code')}
+                  <IconCode className='item__code-icon' /> {t('link.code')}
                 </a>
               )}
               {link_demo && (

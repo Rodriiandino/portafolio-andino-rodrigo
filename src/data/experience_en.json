@@ -35,7 +35,7 @@
         "date": "05/2025 - 02/2026",
         "title": "Full Stack Developer",
         "complementary": "NotChatbot",
-        "description": "Worked remotely as a full-stack developer, developing real-time web applications. Key participant in the migration to Convex for real-time database functionality, implementing WebSockets for instant data synchronization. Created and published custom NPM packages for the team. Took part in maintaining and improving webhook integrations with social networks (Meta) and e-commerce platforms (Tienda Nube, Shopify, WooCommerce and VTEX). Enhanced AI chatbot integration for sales optimization. Designed and maintained modern interfaces using React and Next.js, while managing scalable real-time architectures. Technologies used: React, Next.js, JavaScript, Convex, WebSockets, REST APIs, Webhooks, AI Integration, NPM packages, Tailwind CSS, and Git.",
+        "description": "Worked remotely as a full-stack developer, developing real-time web applications. Took part in the migration to Convex for real-time data, using WebSockets for instant synchronization. Created and published custom NPM packages for the team. Took part in maintaining and improving webhook integrations with social networks (Meta) and e-commerce platforms (Tienda Nube, Shopify, WooCommerce and VTEX). Enhanced AI chatbot integration for sales optimization. Designed and maintained modern interfaces using React and Next.js, while managing scalable real-time architectures. Technologies used: React, Next.js, JavaScript, Convex, WebSockets, REST APIs, Webhooks, AI Integration, NPM packages, Tailwind CSS, and Git.",
         "link": "https://www.notchatbot.com/"
       },
       {
@@ -49,14 +49,14 @@
         "date": "2021 - 2025",
         "title": "Web Developer & Customer Service",
         "complementary": "Vivero Irupé",
-        "description": "Family venture with over three years of experience in the customer service sector, where I developed key skills such as effective communication, conflict resolution, and leadership. During this period, I designed and developed Vivero Irupé, a full-stack web application featuring over 200 products.",
+        "description": "Family business where I worked in customer service and developed key skills such as effective communication, conflict resolution, and leadership. During this period, I designed and developed Vivero Irupé, a full-stack web application featuring over 200 products.",
         "link": "https://viveroirupe.com"
       },
       {
         "date": "2021 - 2024",
         "title": "Specialized Instrumentation and Control Technician",
-        "complementary": "Henisa Sudamericana s.a. & Nucleoeléctrica Argentina s.a.",
-        "description": "Experience in multiple projects at the Embalse Nuclear Power Plant during different periods (2021, 2022, and 2024). Performed preventive maintenance and calibration of high-precision equipment such as valves and sensors in safety-critical environments. Worked closely with safety teams, applying problem-solving techniques and ensuring compliance with strict safety protocols. During initial internships (2021), gained experience in calibration and measurement of instruments, leak verification in controlled areas, obtaining valuable insight into industrial processes in regulated environments.",
+        "complementary": "Henisa Sudamericana S.A. & Nucleoeléctrica Argentina S.A.",
+        "description": "Experience in multiple projects at the Embalse Nuclear Power Plant during different periods (2021, 2022, and 2024). Performed preventive maintenance and calibration of high-precision equipment such as valves and sensors in safety-critical environments. Worked closely with safety teams, applying problem-solving techniques and ensuring compliance with strict safety protocols. During initial internships (2021), gained experience in calibration and measurement of instruments and in leak testing in controlled areas, and gained insight into industrial processes in regulated environments.",
         "link": "https://www.na-sa.com.ar/es/centrales-nucleares/embalse"
       }
     ]

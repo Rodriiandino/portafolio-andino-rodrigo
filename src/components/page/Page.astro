@@ -3,6 +3,7 @@ import Layout from '../../layouts/Layout.astro'
 import Header from '../Header.astro'
 import Bento from '../Bento.astro'
 import Appearance from '../Appearance.astro'
+import portrait from '../../assets/pixel/portrait.webp'
 import Horizon from '../Horizon.astro'
 import Experience from '../Experience.astro'
 import Projects from '../Projects/Projects.astro'
@@ -30,6 +31,7 @@ const locales = {
 <Layout
   title={locales[currentLocale].title}
   description={locales[currentLocale].description}
+  pixelPreload={{ href: portrait.src, as: 'image' }}
 >
   <Header />
   <main class='home'>

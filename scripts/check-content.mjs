@@ -104,6 +104,9 @@ for (const lang of ['es', 'en']) {
     const cover = project.images[0].src
     if (!exists(`public${cover}`))
       errors.push(`${where}: cover public${cover} not found`)
+    const shared = cover.replace(/[^/]+$/, 'og.jpg')
+    if (!exists(`public${shared}`))
+      errors.push(`${where}: public${shared} not found, run npm run og`)
   })
 }
 

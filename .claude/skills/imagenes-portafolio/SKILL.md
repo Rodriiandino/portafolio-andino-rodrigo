@@ -81,7 +81,12 @@ lleva `width` y `height`; `check:site` avisa si falta.
 
 - La home usa `public/og-image.jpg` (es) y `og-image-en.jpg` (en). **No se editan a
   mano**: `npm run og` las dibuja con el nombre, el cargo y la foto actuales. Corrélo
-  cuando cambie alguno. Cada proyecto usa su portada.
+  cuando cambie alguno.
+- Cada proyecto usa `public/projects/<dir>/og.jpg`: su portada entera en 1200×630,
+  sobre ella misma desenfocada. También sale de `npm run og`: corrélo al sumar un
+  proyecto o cambiar una portada (`check:content` avisa si falta, no si quedó vieja).
+- Antes de subir una captura, acercate a diplomas, carnets y formularios: el DNI o un
+  teléfono se leen al 100 %. Tapalos con color plano, no con un desenfoque leve.
 - `public/img/rodrigo-andino.webp` es el retrato para buscadores (JSON-LD). Si cambia
   la foto del bento, cambiala también.
 - El recorte habitual es **1,91:1 (1200×630)**. Lo que queda arriba y abajo de esa

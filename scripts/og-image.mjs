@@ -2,9 +2,15 @@
 // language) from the current name, role and stack, so it never falls behind the
 // profile. Run it after changing bento.title, bento.subtitle or the photo.
 //
+// It also turns the cover of every project into its own (public/projects/<dir>/
+// og.jpg): whole, over itself out of focus, since some covers are tall.
+//
 // Usage: npm run og        writes public/og-image.jpg and og-image-en.jpg
 // CHROME_PATH and CHROME_ARGS: see scripts/lib/chrome.mjs.
 import { readFileSync, writeFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import sharp from 'sharp'
+import projects from '../src/data/projects_es.json' with { type: 'json' }
 import { launchChrome, sleep } from './lib/chrome.mjs'
 import { skillsData } from '../src/data/skills.js'
 import { ui } from '../src/i18n/ui.js'
@@ -34,6 +40,34 @@ const icons = Object.values(skillsData)
   .filter(skill => STACK.includes(skill.name))
   .map(skill => skill.icon)
   .join('')
+
+const SIZE = { width: 1200, height: 630 }
+const MARGIN = 30
+for (const { images } of projects) {
+  const cover = fileURLToPath(new URL(`src/assets${images[0].src}`, root))
+  const { data: picture, info } = await sharp(cover)
+    .resize(SIZE.width - 2 * MARGIN, SIZE.height - 2 * MARGIN, {
+      fit: 'inside'
+    })
+    .png()
+    .toBuffer({ resolveWithObject: true })
+  const corners = Buffer.from(
+    `<svg width="${info.width}" height="${info.height}"><rect width="100%" height="100%" rx="22"/></svg>`
+  )
+  const front = await sharp(picture)
+    .composite([{ input: corners, blend: 'dest-in' }])
+    .png()
+    .toBuffer()
+  const file = `public${images[0].src.replace(/[^/]+$/, 'og.jpg')}`
+  const { size } = await sharp(cover)
+    .resize(SIZE)
+    .blur(28)
+    .modulate({ brightness: 0.55 })
+    .composite([{ input: front }])
+    .jpeg({ quality: 82, mozjpeg: true })
+    .toFile(fileURLToPath(new URL(file, root)))
+  console.log(`og-image: ${file} (${Math.round(size / 1024)} KB)`)
+}
 
 // Literal colors: the values of the dark theme in Layout.astro
 const html = locale => `<!doctype html><html lang="${locale}"><style>

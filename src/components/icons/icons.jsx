@@ -409,9 +409,10 @@ export function IconInstagram() {
   )
 }
 
-export function IconCode() {
+export function IconCode({ className }) {
   return (
     <svg
+      className={className}
       aria-hidden='true'
       focusable='false'
       xmlns='http://www.w3.org/2000/svg'

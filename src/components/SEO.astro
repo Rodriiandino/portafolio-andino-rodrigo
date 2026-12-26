@@ -124,12 +124,8 @@ const jsonLd =
 <meta property='og:locale' content={OG_LOCALE[locale]} />
 <meta property='og:locale:alternate' content={OG_LOCALE[otherLocale]} />
 <meta property='og:image' content={imageURL} />
-{!image && (
-  <>
-    <meta property='og:image:width' content='1200' />
-    <meta property='og:image:height' content='630' />
-  </>
-)}
+<meta property='og:image:width' content='1200' />
+<meta property='og:image:height' content='630' />
 <meta property='og:image:alt' content={imageDescription} />
 {page.type === 'home' && (
   <>

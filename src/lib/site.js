@@ -309,7 +309,7 @@ export function projectSchema(locale, index, { title, description }) {
     '@id': `${pageUrl}#work`,
     name: project.title,
     description: project.description,
-    url: project.deploy.demo || pageUrl,
+    url: pageUrl,
     mainEntityOfPage: pageUrl,
     inLanguage: locale,
     // Only the cover is published at a stable URL (public/projects)

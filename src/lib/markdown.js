@@ -113,8 +113,8 @@ function personSummary(locale) {
   const job = getCurrentJob(locale)
   const degree = getDegrees(locale)[0]
   return locale === 'es'
-    ? `${PERSON_NAME} (Rodrigo Andino) es ${job.title} en ${job.complementary} (${job.date}). Es de Argentina. Título: ${degree.title}, ${degree.complementary}.`
-    : `${PERSON_NAME} (Rodrigo Andino) is a ${job.title} at ${job.complementary} (${job.date}). He is from Argentina. Degree: ${degree.title}, ${degree.complementary}.`
+    ? `${PERSON_NAME} (Rodrigo Andino) es ${job.title} en ${job.complementary} (${job.date}). Es de Argentina. Título: ${degree.title}, ${degree.complementary}. ${t(locale, 'profile.facts')}`
+    : `${PERSON_NAME} (Rodrigo Andino) is a ${job.title} at ${job.complementary} (${job.date}). He is from Argentina. Degree: ${degree.title}, ${degree.complementary}. ${t(locale, 'profile.facts')}`
 }
 
 /** Full profile (home page) as Markdown. */

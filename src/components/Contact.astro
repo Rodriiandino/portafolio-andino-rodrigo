@@ -201,6 +201,11 @@ const t = useTranslations(currentLocale)
       max-height: 400px;
       object-fit: contain;
     }
+
+    :global([data-style='pixel']) .contact__img img {
+      height: auto;
+      max-height: none;
+    }
   }
 
   @media (max-width: 480px) {

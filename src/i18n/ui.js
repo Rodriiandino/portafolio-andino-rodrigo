@@ -15,7 +15,10 @@ export const ui = {
     'bento.subtitle': 'Tech Lead · Arquitectura de Software · IA y RAG',
     'bento.description':
       'Soy Rodrigo Andino, Tech Lead en NotChatbot y Licenciado en Informática, de Argentina, con más de 4 años de experiencia. Trabajo con Next.js, React, TypeScript y Convex, y con Java y Spring Boot en el backend. Enfocado en arquitecturas escalables, calidad de código y sistemas de IA: RAG, agentes y MCP.',
-    'bento.download': 'Ver',
+    // Third person: assistants quote it (src/lib/markdown.js)
+    'profile.facts':
+      'En NotChatbot lidera el desarrollo de un CRM con IA para e-commerce. Su Trabajo Final de Grado, aprobado con 10, es un sistema de gestión del conocimiento basado en Generación Aumentada por Recuperación (RAG).',
+    'bento.download': 'Ver PDF',
     'bento.availability': 'Conectemos por LinkedIn',
     'bento.country': 'ARGENTINA',
     'bento.phrase':
@@ -34,7 +37,7 @@ export const ui = {
     'experience.details': 'Ver detalle',
     'projects.btn': 'Ver todos',
     'skills.intro':
-      'Las que uso para trabajar. Elegí una y mirá en qué proyectos, trabajo o tesis la usé.',
+      'Mis tecnologías principales. Elegí una y mirá dónde la usé: proyectos, trabajo o tesis.',
     'skills.coreLabel': 'Tecnologías principales',
     'skills.lightsLabel': 'Dónde las usé',
     'skills.used': 'la usé ahí',
@@ -123,6 +126,7 @@ Me gusta enfrentar nuevos desafíos, aprender tecnologías emergentes y trabajar
     'aria.contactLinks': 'Formas de contacto',
     'aria.changeLang': 'Cambiar idioma a inglés',
     'appearance.title': 'Apariencia',
+    'appearance.hint': 'Apariencia: claro, oscuro o pixel',
     'appearance.style': 'Estilo',
     'appearance.classic': 'Clásico',
     'appearance.pixel': 'Pixel fantasy',
@@ -149,7 +153,9 @@ Me gusta enfrentar nuevos desafíos, aprender tecnologías emergentes y trabajar
     'bento.subtitle': 'Tech Lead · Software Architecture · AI & RAG',
     'bento.description':
       "I'm Rodrigo Andino, Tech Lead at NotChatbot and a Computer Science graduate from Argentina, with over 4 years of experience. I work with Next.js, React, TypeScript and Convex, and with Java and Spring Boot on the backend. Focused on scalable architectures, code quality and AI systems: RAG, agents and MCP.",
-    'bento.download': 'View',
+    'profile.facts':
+      'At NotChatbot he leads the development of an AI-powered CRM for e-commerce. His final degree thesis, graded 10/10, is a knowledge management system based on Retrieval-Augmented Generation (RAG).',
+    'bento.download': 'View PDF',
     'bento.availability': "Let's connect on LinkedIn",
     'bento.country': 'ARGENTINA',
     'bento.phrase':
@@ -168,7 +174,7 @@ Me gusta enfrentar nuevos desafíos, aprender tecnologías emergentes y trabajar
     'experience.details': 'Show details',
     'projects.btn': 'See all',
     'skills.intro':
-      'The ones I work with. Pick one to see the projects, job or thesis where I used it.',
+      'My main technologies. Pick one to see where I used it: projects, job or thesis.',
     'skills.coreLabel': 'Main technologies',
     'skills.lightsLabel': 'Where I used them',
     'skills.used': 'used here',
@@ -257,6 +263,7 @@ Don't hesitate to reach out! I'm always open to new challenges. 🚀`,
     'aria.contactLinks': 'Contact options',
     'aria.changeLang': 'Switch language to Spanish',
     'appearance.title': 'Appearance',
+    'appearance.hint': 'Appearance: light, dark or pixel',
     'appearance.style': 'Style',
     'appearance.classic': 'Classic',
     'appearance.pixel': 'Pixel fantasy',

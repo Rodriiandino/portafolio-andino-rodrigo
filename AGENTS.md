@@ -21,7 +21,7 @@ npm run check:browser  # check:ui (medidas) + check:reveal (animaciones) + check
 npm run with:preview -- "npm run capture -- --lang=es"  # capturas en .captures/
 npm run images -- <dir> a.png b.jpg   # capturas de un proyecto -> WebP en su lugar
 npm run pixel          # redibuja las escenas, reliquias e íconos pixelados (src/assets/pixel) en las tres paletas
-npm run og             # redibuja las imágenes para compartir (og-image*.jpg) con el perfil actual
+npm run og             # redibuja las imágenes para compartir (og-image*.jpg y el og.jpg de cada proyecto)
 npm run lint           # ESLint 10 (flat config: eslint.config.js) con reglas de Astro
 npm run format         # prettier (comillas simples, sin punto y coma, sin trailing commas)
 ```
@@ -101,7 +101,7 @@ scripts/check-ui.mjs, check-reveal.mjs    -> medidas de interfaz y animaciones e
 scripts/check-project.mjs                 -> páginas de proyecto: portada, visor, bloques, lightbox, celular
 scripts/capture.mjs                       -> capturas por sección, tema, idioma y tamaño
 scripts/with-preview.mjs                  -> sirve el build, corre comandos contra él y lo cierra
-scripts/og-image.mjs                      -> imágenes 1200x630 para compartir, una por idioma
+scripts/og-image.mjs                      -> imágenes 1200x630 para compartir: una por idioma y una por proyecto
 scripts/pixel-art.mjs, pixel/*.mjs        -> dibuja el pixel art por código: paletas, sprites, escenas, logos y los dos retratos (desde las fotos)
 scripts/add-images.mjs                    -> capturas a WebP, nombradas y ubicadas
 scripts/lib/chrome.mjs                    -> control de Chrome por CDP, sin dependencias
@@ -113,10 +113,10 @@ scripts/lib/chrome.mjs                    -> control de Chrome por CDP, sin depe
 **Proyectos** (`src/data/projects_{es,en}.json`)
 - Ambos archivos tienen los mismos proyectos **en el mismo orden**: el índice `i` en es es la traducción del índice `i` en en. La galería muestra primero los destacados y después el orden del array (lo más nuevo primero), 6 por defecto. Ojo: `sortAndFilterProjects` ordena por `images[0].height/width`, campos que no existen en el JSON, así que todos valen 1 y el sort estable conserva el orden del array.
 - Campos: `title, description, what_i_learned[], features, date, technologies[], status, deploy{page, demo}, github, images[{src, alt}], accent` y, opcionales, `toy` y `highlights[{value, label}]`. `accent` es el color de su página (hex, igual en es y en); `toy`, el nombre de su bloque interactivo y de su emblema (`EMBLEMS` en `scripts/pixel/logos.mjs`); `highlights`, números **que ya digan sus textos**, nunca inventados. Sin `github`/`demo` → `""`, nunca `null`.
-- El slug de la URL sale del `title` vía `convert_title_to_url.js` (minúsculas, espacios → `-`, se descarta todo lo que no sea `[a-z0-9-]`). **Renombrar un título cambia su URL** y rompe links/SEO. El slug es y en son distintos porque los títulos están traducidos.
+- El slug de la URL sale del `title` vía `convert_title_to_url.js` (minúsculas, espacios → `-`, se descarta todo lo que no sea `[a-z0-9-]`). **Renombrar un título cambia su URL** y rompe links/SEO; `PUBLISHED`, en ese archivo, conserva la URL ya publicada cuando solo se corrige una tilde. El slug es y en son distintos porque los títulos están traducidos.
 - Imágenes en **dos lugares** con la misma ruta relativa:
   - `src/assets/projects/<dir>/<dir>_N.webp`: todas. La página de detalle las resuelve con `import.meta.glob`.
-  - `public/projects/<dir>/<dir>_1.webp`: **solo la portada** (primera imagen). Se usa como `og:image` del proyecto (vista previa al compartir). La card de la galería usa la versión optimizada que `Projects.astro` genera desde `src/assets` en el build.
+  - `public/projects/<dir>/<dir>_1.webp`: **solo la portada** (primera imagen). Al lado va `og.jpg`, la vista previa al compartir, que genera `npm run og`. La card de la galería usa la versión optimizada que `Projects.astro` genera desde `src/assets` en el build.
   - En el JSON, `src` siempre es `/projects/<dir>/<archivo>.webp`.
 - Formato `.webp`. `Projects.astro` calcula en build el srcset, el width/height y la clase `vertical` (alto/ancho > 1.5) de cada portada; a la isla solo le pasa los campos que usa.
 - El proyecto destacado está hardcodeado por título en `ProjectsGallery.jsx` (`highlightedProjects`). Si lo renombrás, actualizalo ahí.
@@ -168,6 +168,8 @@ Claude Code las carga solo. Si usás otro agente (Codex, Gemini), abrí la que c
 - **Dos estilos, cinco apariencias.** El **clásico** es el que ve todo el mundo al entrar (claro y oscuro); el **pixel fantasy** se activa desde el botón de sol/luna (`Appearance.astro` + `dom/appearance.js`) y pone `data-style='pixel'` en `<html>`: amanecer (claro), noche azul (oscuro) y luna de sangre (`data-moon='blood'`, solo ahí). Links directos: `?estilo=pixel`, `?estilo=clasico`, `?luna=roja`, `?luna=normal`. **El CSS base es el clásico**; todo lo pixel va bajo `[data-style='pixel']`. Un color nuevo se define en las cinco.
 - **Los fondos de las escenas** (`ground` en `scripts/pixel/palettes.mjs`) son el `--dark-background` de cada paleta pixel: si cambia uno, cambiar el otro y correr `npm run pixel`, o se ve el borde.
 - **Lo que es de un solo estilo** lleva `classic-only` o `pixel-only`; donde hay dos íconos, el padre lleva `data-icons` y adentro van el SVG clásico y su `PixelIcon`. Así el HTML es uno solo y los fondos de un estilo no se descargan en el otro.
+- **El header lleva `z-index` por encima de `.home`**: en el estilo pixel `.home` está posicionado y, sin eso, tapa los botones sin que se note a la vista. `check:reveal` mira qué hay encima del botón de apariencia.
+- **Lo pesado del estilo pixel se precarga solo ahí**: la prop `pixelPreload` de `Layout.astro` lo pide desde el script del `<head>`. Un `<link rel="preload">` común lo bajaría también en el clásico.
 - **La función de `blood-moon.js` no puede usar nada de afuera**: `Layout.astro` la imprime como texto en el `<head>`.
 - **`src/assets/pixel` no se incrusta en el CSS** (`assetsInlineLimit` en `astro.config.mjs`): en base64 el CSS de la home pasa de 9 a 43 KB.
 - **El arte pixelado no pasa por `<Image>`**: recomprimido, los píxeles se ensucian. Va con `<img>`, como fondo CSS o, los íconos, con `PixelIcon.astro`.

@@ -15,7 +15,7 @@ Portafolio personal bilingüe (español / inglés) de **Rodrigo Agustín Andino*
 | Islas     | Preact 10 (solo la galería de proyectos se hidrata, con `client:visible`)              |
 | Estilos   | CSS plano con estilos scoped por componente y tokens globales; tema claro y oscuro     |
 | Galería   | PhotoSwipe 5 en la página de cada proyecto                                             |
-| Fuente    | Onest (`@fontsource-variable/onest`, self-hosted)                                      |
+| Fuente    | Onest y, en el estilo pixel, Jacquard 24 (self-hosted)                                 |
 | Deploy    | Vercel (`@astrojs/vercel`); headers de seguridad y caché en `vercel.json`              |
 
 ## Características
@@ -26,7 +26,7 @@ Portafolio personal bilingüe (español / inglés) de **Rodrigo Agustín Andino*
 - **SEO**: canonical, Open Graph, Twitter Cards, sitemap con alternates por idioma, `robots.txt` y JSON-LD (`Person`, `ProfilePage`, `WebSite`, `SoftwareSourceCode`/`CreativeWork`, `BreadcrumbList`) generado desde los mismos datos.
 - **GEO (visibilidad en buscadores de IA)**: `/llms.txt`, `/llms-full.txt` y una versión Markdown de cada página (`/index.md`, `/en/index.md`, `/projects/<slug>.md`), enlazadas con `<link rel="alternate" type="text/markdown">`.
 - **Accesibilidad** (WCAG 2.2): navegación por teclado, foco visible, textos alternativos, `aria-*` localizados y respeto por `prefers-reduced-motion`.
-- **Modo oscuro y claro**, aplicado antes del primer paint para evitar parpadeos.
+- **Dos estilos**, clásico y pixel fantasy (pixel art dibujado por código), en **modo oscuro y claro**. Se eligen en el botón de sol/luna y se aplican antes del primer paint para evitar parpadeos.
 
 ![828shots_so](https://github.com/Rodriiandino/portafolio-andino-rodrigo/assets/106351323/d727bb13-30cc-4902-9e9d-e94f0717074c)
 
@@ -51,6 +51,7 @@ npm run dev            # http://localhost:4321
 | `npm run check`                           | `check:content` + `lint` + `build` + `check:site`: lo mínimo antes de un push      |
 | `npm run check:browser`                   | Medidas, animaciones y páginas de proyecto en Chrome headless                      |
 | `npm run og`                              | Redibuja las imágenes para compartir (una por idioma)                              |
+| `npm run pixel`                           | Redibuja el pixel art en sus tres paletas                                          |
 | `npm run images`                          | Convierte capturas de un proyecto a WebP y las ubica                               |
 
 ## Estructura

@@ -14,6 +14,8 @@ const t = useTranslations(currentLocale)
   id='appearance'
   popover
   role='dialog'
+  tabindex='-1'
+  autofocus
   aria-label={t('appearance.title')}
 >
   <fieldset class='appearance__group'>
@@ -80,12 +82,18 @@ const t = useTranslations(currentLocale)
     right: clamp(1rem, var(--right, 1rem), 100vw - var(--width) - 1rem);
     top: var(--edge, 5rem);
     width: var(--width);
+    max-height: calc(100dvh - var(--edge, 5rem) - 0.5rem);
     padding: 1.1rem;
+    overscroll-behavior: contain;
     border: 2px solid color-mix(in srgb, var(--light-blue) 45%, transparent);
     border-radius: 1.4rem;
     background: var(--black);
     box-shadow: var(--shadow-elevation-high);
     color: var(--white);
+  }
+
+  .appearance:focus {
+    outline: none;
   }
 
   .appearance[data-side='bottom'] {

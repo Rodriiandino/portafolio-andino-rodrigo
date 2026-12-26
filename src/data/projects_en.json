@@ -1,14 +1,14 @@
 [
   {
     "title": "BP Importados | Full Stack E-commerce Platform",
-    "description": "Comprehensive design and development of an e-commerce platform for BP Importados, a leading store for tech and exclusive products in Embalse, Córdoba. The goal was to build a scalable, secure, and SEO-optimized online store capable of managing a diverse catalog (Apple, Samsung, vapes, JBL, fragrances), offering a fluid user experience on both mobile and desktop devices.",
+    "description": "BP Importados is an online tech store from Embalse, Córdoba, built with Next.js, Payload CMS and PostgreSQL. I handled the full design and development. The goal was to build a scalable, secure, and SEO-optimized online store capable of managing a diverse catalog (Apple, Samsung, vapes, JBL, fragrances), offering a fluid user experience on both mobile and desktop devices.",
     "what_i_learned": [
       "Hybrid rendering architecture with Next.js (SSR, CSR, and SSG) for instant load times and optimal SEO indexing",
       "Implementation of Payload CMS as a headless CMS, enabling flexible administration decoupled from the frontend",
       "Advanced state management with Zustand for efficient global state and shopping cart logic",
       "PostgreSQL database implementation with schema management and versioning through migrations",
       "Strict TypeScript implementation across the entire ecosystem for robust development",
-      "Media processing and optimization with Sharp, served from Cloudflare R2 to reduce latency and costs",
+      "Image processing and optimization with Sharp, served from Cloudflare R2 to reduce latency and costs",
       "Advanced security configuration in Cloudflare for DDoS attack mitigation and infrastructure protection",
       "Responsive UI/UX design with Tailwind CSS including Dark/Light Mode functionality",
       "Cloud infrastructure optimization for scalable e-commerce operations",
@@ -25,6 +25,7 @@
       "Tailwind CSS",
       "PostgreSQL",
       "Zustand",
+      "Cloudflare",
       "Cloudflare R2",
       "Sharp"
     ],
@@ -51,7 +52,7 @@
   },
   {
     "title": "RSDesign | Creative Design Studio",
-    "description": "RSDesign is a creative and professional design studio that has worked with over 20 companies, created 200+ flyers, and developed multiple complete visual identities. To strengthen its presence, a modern and highly optimized website was developed.",
+    "description": "RSDesign is a design studio that has worked with over 20 companies; its corporate website is built with Astro and Tailwind CSS. The studio has created 200+ flyers and several complete visual identities. To strengthen its presence, I built a modern, highly optimized website.",
     "what_i_learned": [
       "Static site architecture with Astro Framework",
       "Mobile-first implementation with Tailwind CSS",
@@ -140,25 +141,25 @@
     "images": [
       {
         "src": "/projects/portafolio_trini/portafolio_trini_1.webp",
-        "alt": "Trinidad Andino's portfolio - Home page on mobile"
+        "alt": "Mobile homepage with the Trini Estudio Creativo logo and a portrait of Trinidad Andino"
       },
       {
         "src": "/projects/portafolio_trini/portafolio_trini_2.webp",
-        "alt": "Trinidad Andino's portfolio - Logos of the brands she designed"
+        "alt": "Desktop homepage and gallery of nine visual identities designed by Trinidad"
       },
       {
         "src": "/projects/portafolio_trini/portafolio_trini_3.webp",
-        "alt": "Trinidad Andino's portfolio - Social media and home"
+        "alt": "Mobile gallery and Maca Tapia project page showing the logo on a box and an apron"
       },
       {
         "src": "/projects/portafolio_trini/portafolio_trini_4.webp",
-        "alt": "Trinidad Andino's portfolio - Work and \"About me\""
+        "alt": "Social media templates for Barullo and Trinidad holding her diploma in the About section"
       }
     ]
   },
   {
     "title": "Omni Resto | Comprehensive Restaurant Management System",
-    "description": "Advanced cross-platform desktop application designed to streamline restaurant operations management. Built with hexagonal architecture using Rust and React, this enterprise-grade solution handles everything from order management to financial control. Currently deployed and actively used by real clients, demonstrating robust performance in production environments.",
+    "description": "Omni Resto is a desktop management system for restaurants, built with Rust, Tauri and React, and in use by real clients. It is cross-platform, follows a hexagonal architecture and covers everything from order management to financial control.",
     "what_i_learned": [
       "Implementation of hexagonal architecture in Rust for backend systems",
       "Development of high-performance desktop applications with Tauri",
@@ -266,8 +267,8 @@
     ]
   },
   {
-    "title": "Vivero Irupe | Scalable Backend & Admin Panel",
-    "description": "Robust backend platform and complete admin panel for plant e-commerce. Secure architecture with JWT authentication, optimized cache, and advanced endpoint protection. Complete system with product management, users, and real-time statistics.",
+    "title": "Vivero Irupé | Scalable Backend & Admin Panel",
+    "description": "Admin panel and backend for Vivero Irupé, a plant e-commerce store, built with Spring Boot, PostgreSQL, JWT and Next.js. Secure architecture with JWT authentication, optimized cache, and advanced endpoint protection. Complete system with product management, users, and real-time statistics.",
     "what_i_learned": [
       "Enterprise backend architecture with Spring Boot and PostgreSQL",
       "Implementation of JWT authentication system with Spring Security",
@@ -300,6 +301,7 @@
       "Tailwind CSS",
       "TanStack Query",
       "Cloudflare",
+      "Cloudflare R2",
       "Swagger"
     ],
     "status": "Complete",
@@ -328,8 +330,8 @@
     ]
   },
   {
-    "title": "Vivero Irupe - Frontend",
-    "description": "Modern e-commerce platform with over 200 products, implementing hybrid architecture for optimal performance. Fluid user experience with advanced animations, page transitions and intelligent rendering strategies for maximum conversion.",
+    "title": "Vivero Irupé - Frontend",
+    "description": "Vivero Irupé is an online plant store with over 200 products, built with Astro, React, TypeScript and Cloudflare. It uses a hybrid architecture for better performance. Fluid user experience with advanced animations, page transitions and intelligent rendering strategies for maximum conversion.",
     "what_i_learned": [
       "Hybrid frontend architecture with Astro and React for maximum performance",
       "TypeScript implementation for secure and maintainable development",
@@ -454,9 +456,12 @@
     "technologies": [
       "Java",
       "Spring Boot",
+      "Spring Security",
+      "JWT",
       "React",
       "TypeScript",
       "PostgreSQL",
+      "Flyway",
       "Docker"
     ],
     "status": "Complete",
@@ -486,7 +491,7 @@
   },
   {
     "title": "AI Interview Odyssey | Advanced AI-powered Interview Simulator",
-    "description": "Advanced AI-powered interview preparation platform, integrating InfoJobs and OpenAI APIs through Vercel AI SDK. Personalized system that analyzes real job postings to generate adaptive interviews, with real-time feedback, AI-powered response analysis, and personalized recommendations to improve communication skills. Implements response streaming and advanced conversational context handling.",
+    "description": "Advanced AI-powered interview preparation platform that integrates the InfoJobs API and OpenAI models, the latter through the Vercel AI SDK. Personalized system that analyzes real job postings to generate adaptive interviews, with real-time feedback, AI-powered response analysis, and personalized recommendations to improve communication skills. Implements response streaming and advanced conversational context handling.",
     "what_i_learned": [
       "AI-first application architecture with Next.js and Vercel AI SDK",
       "TypeScript implementation for secure integration with AI APIs",
@@ -549,7 +554,14 @@
     "date": "2023",
     "accent": "#61affe",
     "toy": "routes",
-    "technologies": ["Java", "Spring Boot", "MySQL"],
+    "technologies": [
+      "Java",
+      "Spring Boot",
+      "Spring Security",
+      "JWT",
+      "MySQL",
+      "Flyway"
+    ],
     "status": "Complete",
     "deploy": {
       "page": "Not Deployed",

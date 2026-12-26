@@ -1,5 +1,7 @@
 ---
 import { useTranslations } from '../i18n/utils'
+import { GLYPHS } from '../../scripts/pixel/logos.mjs'
+import PixelIcon from './PixelIcon.astro'
 
 interface Props {
   title: string
@@ -47,10 +49,11 @@ const t = useTranslations(currentLocale)
     class='timeline__link'
     target='_blank'
     rel='noopener noreferrer'
+    data-icons
   >
     {linkText}
     <span class='sr-only'>
-      {t('experience.btnContext')} {title} ({t('a11y.newTab')})
+      : {complementary} ({t('a11y.newTab')})
     </span>
     <svg
       aria-hidden='true'
@@ -76,6 +79,7 @@ const t = useTranslations(currentLocale)
         stroke-linejoin='round'
       />
     </svg>
+    <PixelIcon rows={GLYPHS.arrow} class='timeline__arrow' />
   </a>
 )}
 
@@ -185,5 +189,10 @@ const t = useTranslations(currentLocale)
     color: currentColor;
     width: 1.1rem;
     height: 1.1rem;
+  }
+
+  .timeline__link :global(.timeline__arrow) {
+    width: 20px;
+    height: 20px;
   }
 </style>

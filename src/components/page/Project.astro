@@ -10,6 +10,7 @@ import {
   IconSun
 } from '../../components/icons/icons'
 import { skillsData } from '../../data/skills.js'
+import titleFont from '../../assets/fonts/jacquard-24.woff2?url'
 import Appearance from '../Appearance.astro'
 import BlockTitle from '../project/BlockTitle.astro'
 import Toy from '../project/Toy.astro'
@@ -155,7 +156,8 @@ const seoDescription = fitSentences(project.description)
 <Layout
   title={seoTitle}
   description={seoDescription}
-  image={project.images[0].src}
+  image={project.images[0].src.replace(/[^/]+$/, 'og.jpg')}
+  pixelPreload={{ href: titleFont, as: 'font' }}
   imageAlt={project.images[0].alt}
 >
   <main
@@ -199,6 +201,7 @@ const seoDescription = fitSentences(project.description)
         popovertarget='appearance'
         class='project__pill project__pill--icon'
         aria-label={t('appearance.title')}
+        title={t('appearance.hint')}
         data-appearance
         data-icons
       >
@@ -235,7 +238,7 @@ const seoDescription = fitSentences(project.description)
         )}
         <h1 class='hero__title'>
           {name}
-          <span class='sr-only'>: </span>
+          <span class='sr-only'>:</span>{' '}
           <span class='hero__tagline'>{tagline}</span>
         </h1>
         <div class='hero__actions'>
@@ -319,13 +322,13 @@ const seoDescription = fitSentences(project.description)
         {shots.length > 1 && (
           <>
             <div class='viewer__thumbs' data-thumbs>
-              {shots.map(({ thumb }, i) => (
+              {shots.map(({ thumb, alt }, i) => (
                 <button
                   type='button'
                   aria-pressed={String(i === 0)}
-                  aria-label={t('project.imageStatus')
+                  aria-label={`${t('project.imageStatus')
                     .replace('{current}', String(i + 1))
-                    .replace('{total}', String(shots.length))}
+                    .replace('{total}', String(shots.length))}: ${alt}`}
                 >
                   <img
                     src={thumb}
@@ -895,6 +898,10 @@ const seoDescription = fitSentences(project.description)
       background-color 0.25s ease;
   }
 
+  :global([data-style='pixel']) .viewer__marks i {
+    border-radius: 0;
+  }
+
   .viewer__marks i[data-active] {
     width: 1.6rem;
     background: var(--accent);
@@ -1105,14 +1112,15 @@ const seoDescription = fitSentences(project.description)
   .next__link::before {
     content: '';
     position: absolute;
-    inset: 0;
+    /* Larger than the picture, which cuts what is left over */
+    inset: -100vmax;
   }
 
   .next__link:focus-visible {
     outline: none;
   }
 
-  .next__link:focus-visible::before {
+  .next:has(.next__link:focus-visible) {
     outline: 3px solid var(--light-blue);
     outline-offset: -8px;
   }
@@ -1361,6 +1369,10 @@ const seoDescription = fitSentences(project.description)
       height: 100%;
       object-fit: cover;
       border-radius: 0.8rem;
+    }
+
+    :global([data-style='pixel']) .viewer__thumbs :is(button, img) {
+      border-radius: 0.4rem;
     }
 
     .panel {

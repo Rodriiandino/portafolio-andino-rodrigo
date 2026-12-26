@@ -243,11 +243,15 @@ try {
       const button = [...document.querySelectorAll('[data-appearance]')]
         .find(b => b.checkVisibility())
       const panel = document.getElementById('appearance')
+      // Nothing over the button: a click from a script would not notice
+      const r = button.getBoundingClientRect()
+      const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
+      const free = panel.matches(':popover-open') || button.contains(top)
       if (!panel.matches(':popover-open')) button.click()
       const box = panel.getBoundingClientRect()
       panel.querySelector('[value="${value}"]').click()
       await new Promise(done => setTimeout(done, 1200))
-      return box.width > 200 && box.left >= 0 && box.top >= 0 &&
+      return free && box.width > 200 && box.left >= 0 && box.top >= 0 &&
         box.right <= innerWidth && box.bottom <= innerHeight
     })()`)
   for (const width of [1440, 390]) {
@@ -258,6 +262,9 @@ try {
     const pixel = await evaluate(LOOK)
     await choose(start.theme === 'dark' ? 'light' : 'dark')
     const other = await evaluate(LOOK)
+    // Again, now with the pixel style on
+    await goto('/')
+    const insidePixel = await choose('pixel')
     await evaluate(`document.querySelector('.item__title a').click()`)
     await sleep(2500)
     const project = await evaluate(LOOK)
@@ -265,8 +272,8 @@ try {
     await goto('/')
     const end = await evaluate(LOOK)
     check(
-      inside && insideProject,
-      `the appearance panel opens inside the window (${width} px)`
+      inside && insidePixel && insideProject,
+      `the appearance button is free and its panel opens inside the window (${width} px)`
     )
     check(
       start.style === 'classic' &&

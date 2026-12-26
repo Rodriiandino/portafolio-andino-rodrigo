@@ -186,7 +186,7 @@
        over the bare photo */
     background: linear-gradient(
       180deg,
-      transparent,
+      transparent calc(100% - 14rem),
       var(--black-transparent-08) calc(100% - 9.5rem),
       var(--black-transparent-09)
     );
@@ -205,5 +205,35 @@
   .projects__gallery-item.highlight {
     grid-column: 1;
     grid-row: auto;
+  }
+}
+
+/* Pixel style. The drawings come from a strip (`npm run pixel`): this is Preact,
+   without PixelIcon.astro, and a mask gives them the color of the text */
+[data-style='pixel'] {
+  .item__badge {
+    border-radius: 0.3rem;
+  }
+
+  .item__title-icon,
+  .footer__links a svg {
+    width: 22px;
+    height: 22px;
+    scale: none;
+    background: currentColor;
+    mask: url('../../../assets/pixel/glyphs.webp') 0 0 / auto 22px no-repeat;
+  }
+
+  .item__title-icon {
+    margin-left: 0.35rem;
+    vertical-align: -3px;
+  }
+
+  .footer__links .item__code-icon {
+    mask-position-x: -22px;
+  }
+
+  :is(.item__title-icon, .footer__links a svg) > * {
+    display: none;
   }
 }

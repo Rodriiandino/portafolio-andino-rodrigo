@@ -5,14 +5,15 @@ description: Agrega, edita, reordena o quita un proyecto del portafolio de Rodri
 
 # Agregar o editar un proyecto del portafolio
 
-Un proyecto vive en 4 lugares que tienen que quedar coherentes. Si falta uno, la card o la página de detalle se rompen en build o muestran contenido vacío.
+Un proyecto vive en 5 lugares que tienen que quedar coherentes. Si falta uno, la card o la página de detalle se rompen en build o muestran contenido vacío.
 
 | Qué | Dónde |
 | --- | --- |
 | Datos en español | `src/data/projects_es.json` |
 | Datos en inglés | `src/data/projects_en.json` (mismo índice que es) |
 | Todas las capturas | `src/assets/projects/<dir>/<dir>_N.webp` |
-| Portada (solo la 1ª), para `og:image` | `public/projects/<dir>/<dir>_1.webp` |
+| Portada (solo la 1ª) | `public/projects/<dir>/<dir>_1.webp` |
+| Imagen para compartir | `public/projects/<dir>/og.jpg` (la dibuja `npm run og`) |
 
 ## 1. Juntar la información
 

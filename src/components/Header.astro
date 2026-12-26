@@ -66,6 +66,7 @@ const otherLang = currentLocale === 'en' ? 'es' : 'en'
       class='utils__button'
       popovertarget='appearance'
       aria-label={t('appearance.title')}
+      title={t('appearance.hint')}
       data-appearance
       data-icons
     >
@@ -86,6 +87,8 @@ const otherLang = currentLocale === 'en' ? 'es' : 'en'
 
     position: sticky;
     top: 0;
+    /* Over the sky of the pixel style, which starts behind it */
+    z-index: 10;
 
     display: flex;
     justify-content: space-between;
@@ -210,7 +213,7 @@ const otherLang = currentLocale === 'en' ? 'es' : 'en'
     transition: all 0.6s;
   }
 
-  .header :global(.pixel-icon) {
+  .header :global(.pixel-icon:not(.pixel-hint)) {
     width: 36px;
     height: 36px;
   }

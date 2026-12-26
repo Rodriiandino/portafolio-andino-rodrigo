@@ -459,6 +459,12 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
     border-radius: 0;
   }
 
+  /* --grey is made for the plain background, and this one is darker */
+  :global([data-theme='light']:not([data-style='pixel']))
+    .stack__light:not([data-on]) {
+    color: #3f556f;
+  }
+
   /* The accents are light colors: on the light theme they need a dark edge */
   :global([data-theme='light']) .stack__light[data-on]::before {
     border-color: color-mix(in oklab, var(--light) 45%, var(--white));

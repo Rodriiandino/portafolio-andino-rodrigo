@@ -104,6 +104,7 @@ const t = useTranslations(currentLocale)
           class='utils__button'
           popovertarget='appearance'
           aria-label={t('appearance.title')}
+          title={t('appearance.hint')}
           data-appearance
           data-icons
         >
@@ -244,6 +245,18 @@ const t = useTranslations(currentLocale)
       bottom: 125%;
       opacity: 0;
       transition: opacity 0.3s;
+    }
+
+    /* The mouse can go from the icon to the text (WCAG 1.4.13) */
+    .tooltip__text::before {
+      content: '';
+      position: absolute;
+      inset: 100% 0 auto;
+      height: 1rem;
+    }
+
+    .nav[data-tips-off] .tooltip .tooltip__text {
+      visibility: hidden !important;
     }
 
     .tooltip__text::after {

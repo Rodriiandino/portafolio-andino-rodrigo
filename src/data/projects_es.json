@@ -1,7 +1,7 @@
 [
   {
     "title": "BP Importados | Plataforma E-commerce Full Stack",
-    "description": "Diseño y desarrollo integral de una plataforma e-commerce para BP Importados, una tienda líder en productos tecnológicos y exclusivos en Embalse, Córdoba. El objetivo fue construir una tienda online escalable, segura y optimizada para SEO, capaz de gestionar un catálogo diverso (Apple, Samsung, Vapers, JBL, Perfumería) ofreciendo una experiencia de usuario fluida tanto en móviles como en escritorio.",
+    "description": "BP Importados es una tienda online de tecnología de Embalse, Córdoba, hecha con Next.js, Payload CMS y PostgreSQL. Me ocupé del diseño y el desarrollo completos. El objetivo fue construir una tienda online escalable, segura y optimizada para SEO, capaz de gestionar un catálogo diverso (Apple, Samsung, JBL, vapers y perfumería) y de ofrecer una experiencia de usuario fluida tanto en móviles como en escritorio.",
     "what_i_learned": [
       "Arquitectura de renderizado híbrido con Next.js (SSR, CSR y SSG) para tiempos de carga instantáneos e indexación SEO óptima",
       "Implementación de Payload CMS como gestor de contenidos headless, permitiendo una administración flexible y desacoplada del frontend",
@@ -9,7 +9,7 @@
       "Implementación de base de datos PostgreSQL con gestión de esquemas y versionado mediante migraciones",
       "Implementación estricta de TypeScript en todo el ecosistema para desarrollo robusto",
       "Procesamiento y optimización de imágenes con Sharp, servidas desde Cloudflare R2 para reducir latencia y costos",
-      "Configuración avanzada en Cloudflare para mitigación de ataques DDoS y protección de la infraestructura",
+      "Configuración avanzada de seguridad en Cloudflare para mitigación de ataques DDoS y protección de la infraestructura",
       "Diseño UI/UX responsivo con Tailwind CSS incluyendo funcionalidad de Modo Oscuro/Claro",
       "Optimización de infraestructura cloud para operaciones e-commerce escalables",
       "Integración de patrones de arquitectura headless CMS para flexibilidad de contenido"
@@ -25,6 +25,7 @@
       "Tailwind CSS",
       "PostgreSQL",
       "Zustand",
+      "Cloudflare",
       "Cloudflare R2",
       "Sharp"
     ],
@@ -51,7 +52,7 @@
   },
   {
     "title": "RSDesign | Estudio de Diseño Creativo",
-    "description": "RSDesign es un estudio de diseño con una visión creativa y profesional, que ha trabajado con más de 20 empresas, creado más de 200 flyers y desarrollado múltiples identidades visuales completas. Para fortalecer su presencia, se desarrolló un sitio web moderno y altamente optimizado.",
+    "description": "RSDesign es un estudio de diseño que trabajó con más de 20 empresas; su sitio corporativo está hecho con Astro y Tailwind CSS. El estudio creó más de 200 flyers y varias identidades visuales completas. Para fortalecer su presencia, desarrollé un sitio web moderno y muy optimizado.",
     "what_i_learned": [
       "Arquitectura de sitios estáticos con Astro Framework",
       "Implementación de diseño mobile-first con Tailwind CSS",
@@ -140,25 +141,25 @@
     "images": [
       {
         "src": "/projects/portafolio_trini/portafolio_trini_1.webp",
-        "alt": "Portafolio de Trinidad Andino - Inicio en el celular"
+        "alt": "Inicio en móvil con el logotipo de Trini Estudio Creativo y el retrato de Trinidad Andino"
       },
       {
         "src": "/projects/portafolio_trini/portafolio_trini_2.webp",
-        "alt": "Portafolio de Trinidad Andino - Logos de las marcas que diseñó"
+        "alt": "Inicio en escritorio y galería de nueve identidades visuales diseñadas por Trinidad"
       },
       {
         "src": "/projects/portafolio_trini/portafolio_trini_3.webp",
-        "alt": "Portafolio de Trinidad Andino - Redes sociales e inicio"
+        "alt": "Galería en móvil y ficha de Maca Tapia con el logotipo aplicado a una caja y un delantal"
       },
       {
         "src": "/projects/portafolio_trini/portafolio_trini_4.webp",
-        "alt": "Portafolio de Trinidad Andino - Trabajos y \"¿Quién soy?\""
+        "alt": "Plantillas para redes sociales de Barullo y presentación de Trinidad con su diploma"
       }
     ]
   },
   {
     "title": "Omni Resto | Sistema Integral de Gestión para Restaurantes",
-    "description": "Aplicación de escritorio multiplataforma avanzada diseñada para optimizar la gestión operativa de restaurantes. Construida con arquitectura hexagonal utilizando Rust y React, esta solución empresarial maneja desde la gestión de comandas hasta el control financiero. Actualmente implementada y en uso activo por clientes reales, demostrando un rendimiento robusto en entornos de producción.",
+    "description": "Omni Resto es un sistema de gestión de escritorio para restaurantes, hecho con Rust, Tauri y React, en uso por clientes reales. Es multiplataforma, tiene arquitectura hexagonal y cubre desde la gestión de comandas hasta el control financiero.",
     "what_i_learned": [
       "Implementación de arquitectura hexagonal en Rust para sistemas backend",
       "Desarrollo de aplicaciones de escritorio de alto rendimiento con Tauri",
@@ -266,8 +267,8 @@
     ]
   },
   {
-    "title": "Vivero Irupe | Backend Escalable & Panel Administrativo",
-    "description": "Plataforma backend robusta y panel administrativo completo para e-commerce de plantas. Arquitectura segura con autenticación JWT, caché optimizado, y protección avanzada de endpoints. Sistema completo con gestión de productos, usuarios y estadísticas en tiempo real.",
+    "title": "Vivero Irupé | Backend Escalable & Panel Administrativo",
+    "description": "Panel administrativo y backend de Vivero Irupé, un e-commerce de plantas, con Spring Boot, PostgreSQL, JWT y Next.js. Arquitectura segura con autenticación JWT, caché optimizado, y protección avanzada de endpoints. Sistema completo con gestión de productos, usuarios y estadísticas en tiempo real.",
     "what_i_learned": [
       "Arquitectura backend empresarial con Spring Boot y PostgreSQL",
       "Implementación de sistema de autenticación JWT con Spring Security",
@@ -300,6 +301,7 @@
       "Tailwind CSS",
       "TanStack Query",
       "Cloudflare",
+      "Cloudflare R2",
       "Swagger"
     ],
     "status": "Completo",
@@ -328,8 +330,8 @@
     ]
   },
   {
-    "title": "Vivero Irupe - Frontend",
-    "description": "Plataforma e-commerce moderna con más de 200 productos, implementando arquitectura híbrida para rendimiento óptimo. Experiencia de usuario fluida con animaciones avanzadas, transiciones de página y estrategias de renderizado inteligente para máxima conversión.",
+    "title": "Vivero Irupé - Frontend",
+    "description": "Vivero Irupé es una tienda online de plantas con más de 200 productos, hecha con Astro, React, TypeScript y Cloudflare. Usa una arquitectura híbrida para rendir mejor. Experiencia de usuario fluida con animaciones avanzadas, transiciones de página y estrategias de renderizado inteligente para máxima conversión.",
     "what_i_learned": [
       "Arquitectura frontend híbrida con Astro y React para máximo rendimiento",
       "Implementación de TypeScript para desarrollo seguro y mantenible",
@@ -454,9 +456,12 @@
     "technologies": [
       "Java",
       "Spring Boot",
+      "Spring Security",
+      "JWT",
       "React",
       "TypeScript",
       "PostgreSQL",
+      "Flyway",
       "Docker"
     ],
     "status": "Completo",
@@ -486,7 +491,7 @@
   },
   {
     "title": "AI Interview Odyssey | Simulador Avanzado de Entrevistas con IA",
-    "description": "Plataforma avanzada de preparación para entrevistas impulsada por IA, integrando las APIs de InfoJobs y OpenAI a través del Vercel AI SDK. Sistema personalizado que analiza ofertas de empleo reales para generar entrevistas adaptativas, con feedback en tiempo real, análisis de respuestas mediante IA y recomendaciones personalizadas para mejorar habilidades de comunicación. Implementa streaming de respuestas y manejo avanzado de contexto conversacional.",
+    "description": "Plataforma avanzada de preparación para entrevistas impulsada por IA, que integra la API de InfoJobs y los modelos de OpenAI, estos últimos con el Vercel AI SDK. Sistema personalizado que analiza ofertas de empleo reales para generar entrevistas adaptativas, con feedback en tiempo real, análisis de respuestas mediante IA y recomendaciones personalizadas para mejorar habilidades de comunicación. Implementa streaming de respuestas y manejo avanzado de contexto conversacional.",
     "what_i_learned": [
       "Arquitectura de aplicaciones AI-first con Next.js y Vercel AI SDK",
       "Implementación de TypeScript para integración segura con APIs de IA",
@@ -549,7 +554,14 @@
     "date": "2023",
     "accent": "#61affe",
     "toy": "routes",
-    "technologies": ["Java", "Spring Boot", "MySQL"],
+    "technologies": [
+      "Java",
+      "Spring Boot",
+      "Spring Security",
+      "JWT",
+      "MySQL",
+      "Flyway"
+    ],
     "status": "Completo",
     "deploy": {
       "page": "No Deploy",

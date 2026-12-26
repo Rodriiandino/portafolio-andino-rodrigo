@@ -6,6 +6,7 @@
 // Writes src/assets/pixel/*.webp, which are versioned: run it only after
 // touching something in scripts/pixel/. The result is always the same for the
 // same code, so git shows exactly what changed.
+import { GLYPHS } from './pixel/logos.mjs'
 import { mkdirSync, rmSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
@@ -48,6 +49,14 @@ function sheet(sprites) {
   return p
 }
 
+// Drawings of one color, in a row: masks for the places where PixelIcon.astro
+// cannot be used (projects-gallery-card.css)
+const glyphs = drawings => {
+  const p = new Canvas(11 * drawings.length, 11)
+  drawings.forEach((rows, n) => p.sprite(rows, 11 * n, 0, { x: '#ffffff' }))
+  return p
+}
+
 const photo = name =>
   fileURLToPath(new URL(`../src/assets/main/${name}.webp`, import.meta.url))
 
@@ -83,6 +92,7 @@ const images = {
   dissolve: dissolve({ width: 8, height: 40 }),
   relics: sheet(RELICS),
   icons: sheet(ICONS),
+  glyphs: glyphs([GLYPHS.arrow, GLYPHS.code]),
   flames: flames({ width: 15, height: 22, frames: 10 })
 }
 for (const [name, palette] of Object.entries(palettes)) {
