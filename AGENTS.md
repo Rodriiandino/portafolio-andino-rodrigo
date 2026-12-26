@@ -47,7 +47,7 @@ Node: `engines.node` = `24.x` (Astro 7 pide >= 22.23.4; Vercel toma esta versió
 | Framework | Astro 7 (`output: 'static'`, `@astrojs/vercel`), `ClientRouter` (view transitions) |
 | Islas | Preact 10 (`.jsx`). Solo `ProjectsGallery` se hidrata (`client:visible`). **No subir a Preact 11**: con `@astrojs/preact` 6.1 la isla no hidrata y no da ningún error |
 | Estilos | CSS plano: `<style>` scoped en cada `.astro` + tokens globales en `src/layouts/Layout.astro`. **Sin Tailwind** |
-| Fuente | Títulos de sección: Jacquard 24 (`src/assets/fonts`, subconjunto con las letras que usan; licencia OFL). Todo lo demás: `@fontsource-variable/onest`, solo subset latin: `@font-face` inline + `preload` en `Layout.astro` (no reimportar el paquete completo) |
+| Fuente | Títulos (secciones, proyectos y sus bloques): Jacquard 24 (`src/assets/fonts`, letras latinas; licencia OFL). Todo lo demás: `@fontsource-variable/onest`, solo subset latin: `@font-face` inline + `preload` en `Layout.astro` (no reimportar el paquete completo) |
 | Galería | PhotoSwipe 5 (`src/load-gallery.js`, importado solo desde `Project.astro`; se inicializa en `astro:page-load` y avisa con `gallery:change` qué imagen quedó) |
 | SEO | `src/components/SEO.astro`, `@astrojs/sitemap` con i18n, `public/robots.txt` |
 | Lenguaje | JS + TS en el frontmatter de `.astro` (`astro/tsconfigs/base`, `jsxImportSource: preact`) |
@@ -70,10 +70,12 @@ src/
     markdown.js                           -> generadores de llms.txt, llms-full.txt y las versiones .md
   components/
     Horizon.astro                         -> el cielo detrás del bento y el paisaje donde termina la primera pantalla
+    PixelIcon.astro                       -> un dibujo de scripts/pixel/logos.mjs como SVG en el HTML
     SectionTitle.astro                    -> título de sección: ícono pixelado + letra gótica
     SEO.astro                             -> <head>: meta, OG, hreflang, link text/markdown y JSON-LD (usa lib/site.js)
     page/Page.astro                       -> home + <title>/<meta description> por idioma (hardcodeados)
     page/Project.astro                    -> página de proyecto: portada a pantalla completa, visor + panel, "Continuará…"
+    project/BlockTitle.astro              -> título de un bloque de la página de proyecto: ícono + letra gótica
     project/Toy.astro, project/toys/*     -> el bloque interactivo propio de cada proyecto (uno por `toy`)
     Bento, Experience, Skills, Contact, Nav, Header, Footer (.astro)
     Projects/ProjectsGallery.jsx, ProjectsGalleryCard.jsx (Preact) + styles/*.css
@@ -99,7 +101,7 @@ scripts/check-project.mjs                 -> páginas de proyecto: portada, viso
 scripts/capture.mjs                       -> capturas por sección, tema, idioma y tamaño
 scripts/with-preview.mjs                  -> sirve el build, corre comandos contra él y lo cierra
 scripts/og-image.mjs                      -> imágenes 1200x630 para compartir, una por idioma
-scripts/pixel-art.mjs, pixel/*.mjs        -> dibuja el pixel art por código: paletas, sprites y escenas
+scripts/pixel-art.mjs, pixel/*.mjs        -> dibuja el pixel art por código: paletas, sprites, escenas, logos y los dos retratos (desde las fotos)
 scripts/add-images.mjs                    -> capturas a WebP, nombradas y ubicadas
 scripts/lib/chrome.mjs                    -> control de Chrome por CDP, sin dependencias
 .claude/                                  -> skills, agentes, comando /auditar-web y hooks
@@ -109,7 +111,7 @@ scripts/lib/chrome.mjs                    -> control de Chrome por CDP, sin depe
 
 **Proyectos** (`src/data/projects_{es,en}.json`)
 - Ambos archivos tienen los mismos proyectos **en el mismo orden**: el índice `i` en es es la traducción del índice `i` en en. La galería muestra primero los destacados y después el orden del array (lo más nuevo primero), 6 por defecto. Ojo: `sortAndFilterProjects` ordena por `images[0].height/width`, campos que no existen en el JSON, así que todos valen 1 y el sort estable conserva el orden del array.
-- Campos: `title, description, what_i_learned[], features, date, technologies[], status, deploy{page, demo}, github, images[{src, alt}], accent` y, opcionales, `toy` y `highlights[{value, label}]`. `accent` es el color de su página (hex, igual en es y en); `toy`, el nombre de su bloque interactivo; `highlights`, números **que ya digan sus textos**, nunca inventados. Sin `github`/`demo` → `""`, nunca `null`.
+- Campos: `title, description, what_i_learned[], features, date, technologies[], status, deploy{page, demo}, github, images[{src, alt}], accent` y, opcionales, `toy` y `highlights[{value, label}]`. `accent` es el color de su página (hex, igual en es y en); `toy`, el nombre de su bloque interactivo y de su emblema (`EMBLEMS` en `scripts/pixel/logos.mjs`); `highlights`, números **que ya digan sus textos**, nunca inventados. Sin `github`/`demo` → `""`, nunca `null`.
 - El slug de la URL sale del `title` vía `convert_title_to_url.js` (minúsculas, espacios → `-`, se descarta todo lo que no sea `[a-z0-9-]`). **Renombrar un título cambia su URL** y rompe links/SEO. El slug es y en son distintos porque los títulos están traducidos.
 - Imágenes en **dos lugares** con la misma ruta relativa:
   - `src/assets/projects/<dir>/<dir>_N.webp`: todas. La página de detalle las resuelve con `import.meta.glob`.
@@ -165,7 +167,7 @@ Claude Code las carga solo. Si usás otro agente (Codex, Gemini), abrí la que c
 - **Tres paletas:** claro = amanecer, oscuro = noche azul y, dentro del oscuro, luna de sangre (`data-moon='blood'` en `<html>`; `?luna=roja` la muestra ya, `?luna=normal` la apaga). Un color nuevo se define en las tres. El fondo de cada una está también en `scripts/pixel/palettes.mjs` (`ground`): si cambia uno, cambiar el otro y correr `npm run pixel`, o se ve el borde de las escenas.
 - **La función de `blood-moon.js` no puede usar nada de afuera**: `Layout.astro` la imprime como texto en el `<head>`.
 - **`src/assets/pixel` no se incrusta en el CSS** (`assetsInlineLimit` en `astro.config.mjs`): en base64 el CSS de la home pasa de 9 a 43 KB.
-- **La letra gótica trae solo los caracteres de los títulos en es y en.** Una sección nueva con otra letra o tilde necesita rehacer el subconjunto; si no, esa letra sale en Onest.
+- **El arte pixelado no pasa por `<Image>`**: recomprimido, los píxeles se ensucian. Va con `<img>`, como fondo CSS o, los íconos, con `PixelIcon.astro`.
 - El tema se aplica antes del paint con un script inline (localStorage `darkMode-portafolio-andino` + `prefers-color-scheme`) y se repite en cada `astro:page-load`. Todo JS vanilla nuevo debe engancharse a `astro:page-load` (el sitio usa `ClientRouter`), no solo a `DOMContentLoaded`.
 - Idioma: los componentes leen `Astro.currentLocale` (es por defecto, sin prefijo). Toda ruta nueva necesita su gemela en `src/pages/en/`.
 - `site` en `astro.config.mjs`, `robots.txt` y el canonical de `SEO.astro` apuntan al dominio `vercel.app`. Si se suma un dominio propio, actualizar los tres.

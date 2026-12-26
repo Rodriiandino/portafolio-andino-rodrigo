@@ -184,7 +184,17 @@ colores de la paleta. **Rodrigo lo pidió sutil**: acompaña al contenido, no co
 - **Lugares:** el horizonte bajo el bento, la hoguera de Tecnologías, la muralla del
   footer, la tarjeta de la luna (al tocarla es una estación) y un ícono por título.
   Una sección nueva suma su ícono en `sprites.mjs`; no hace falta otra escena.
-- **La letra gótica es solo para títulos de sección** (`SectionTitle.astro`).
+- **La letra gótica es solo para títulos**: secciones (`SectionTitle.astro`), nombre del
+  proyecto y sus bloques (`BlockTitle.astro`). Nunca texto corrido ni botones.
+- **Íconos: `PixelIcon.astro`** con un dibujo de `scripts/pixel/logos.mjs` (16×16, una
+  letra por píxel; `x` toma el color del texto). Van a un múltiplo de 18 px (16 más el
+  contorno): 18, 36, 54, 72. Los de colores traen su contorno oscuro solos.
+- **Los retratos salen de las fotos** de `src/assets/main` con `portrait.mjs`: pocos
+  colores, la mayoría para la cara. Si cambia una foto, ajustá el recorte (`crop`,
+  `face`) en `pixel-art.mjs`, corré `npm run pixel` y mirá los ojos y la boca de cerca.
+- **En la página de proyecto la captura es el cielo**: el suelo (`land-*`) sube detrás
+  del título, tan alto como el texto, y se deshace en píxeles (`dissolve.webp`, una
+  máscara) sobre la imagen. Las capturas nunca se pixelan: muestran el trabajo real.
 - **Lo que se mueve** (llamas, agua) usa `steps()` y se queda quieto con movimiento
   reducido.
 

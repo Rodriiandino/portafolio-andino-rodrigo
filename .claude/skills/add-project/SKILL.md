@@ -54,7 +54,7 @@ Reglas:
 - La primera oración de `description` es la que se ve en Google: que se entienda sola y no pase de ~155 caracteres.
 - `accent` (obligatorio, igual en es y en): el color de su página, sacado de la portada y **claro**, porque lleva texto oscuro encima. El tema claro lo oscurece solo.
 - `highlights` (opcional): uno a tres números que ya estén en sus textos o que haya confirmado Rodrigo. Sin números, no pongas el campo.
-- `toy` (opcional): su bloque interactivo. Se puede reusar uno que ya exista; para crear otro, skill `diseno-portafolio` ("Sumar un bloque interactivo"). Sin `toy`, la página se ve completa igual.
+- `toy` (opcional): su bloque interactivo. Se puede reusar uno que ya exista; para crear otro, skill `diseno-portafolio` ("Sumar un bloque interactivo"). Sin `toy`, la página se ve completa igual. Un `toy` nuevo lleva también su emblema de 16×16 en `EMBLEMS` (`scripts/pixel/logos.mjs`), que va sobre el título; una tecnología sin logo en `LOGOS` sale con una runa.
 - `github` solo si el repo es público: un repo privado le da 404 a quien toca "Código". Probá el link sin sesión.
 - Al sumar o cambiar un proyecto, poné el día en `CONTENT_UPDATED` (`src/lib/site.js`).
 - `title` define la URL (`/projects/<slug>` y `/en/projects/<slug>`). Al **editar** un proyecto existente, no cambies el título salvo pedido explícito: rompe links y SEO. Si el usuario lo pide igual, sumá las redirecciones de `seo-ia-portafolio` ("Cambiar una URL").

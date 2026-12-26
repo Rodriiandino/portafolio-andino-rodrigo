@@ -44,7 +44,7 @@ Usá siempre el original.
 | --- | --- | --- |
 | Todas las capturas | `src/assets/projects/<dir>/` | Astro, en el build |
 | Portada para compartir | `public/projects/<dir>/<dir>_1.webp` | Nadie: sale tal cual |
-| Retrato del bento, foto de contacto | `src/assets/` | Astro |
+| Fotos del bento y de contacto | `src/assets/main/` | No se muestran: `npm run pixel` las redibuja en `src/assets/pixel/portrait*.webp` |
 | Pixel art (escenas, reliquias, íconos) | `src/assets/pixel/` | Nadie: lo dibuja `npm run pixel`, no se edita a mano |
 | Fondo del bento, íconos | `public/` | Nadie |
 
