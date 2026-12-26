@@ -6,7 +6,8 @@
 // - ClientRouter keeps `html.js` and the theme across a swap
 // - reduced motion and no-JS never hide content
 // - keyboard focus shows a hidden block at once, without animating it
-// - the skills panel lights the projects of each technology without moving
+// - the red moon turns on, survives a swap and leaves the light theme alone
+// - the skills panel marks the projects of each technology without moving
 // - the header hides and the bottom nav shows on scroll (issue fixed in #15)
 //
 // Usage: npm run build && npm run check:browser, which serves the build. Against
@@ -116,7 +117,7 @@ try {
   check(after > before, `"See all" renders more cards (${before} → ${after})`)
   await walk('after "See all"')
 
-  // Skills panel: each technology lights exactly the projects that use it, and
+  // Skills panel: each relic lights exactly the projects that use it, and
   // nothing changes size
   const panel = await evaluate(`(() => {
     const root = document.querySelector('[data-stack]')
@@ -188,6 +189,42 @@ try {
     'navigating back keeps html.js and the dark theme'
   )
   await walk('after a ClientRouter round trip')
+
+  // The red moon: ?luna=roja turns it on, a swap keeps it and it only paints
+  // the dark theme. The moon of the bento answers when pressed
+  const MOON = `({
+    moon: document.documentElement.dataset.moon ?? '',
+    ground: getComputedStyle(document.documentElement)
+      .getPropertyValue('--dark-background').trim()
+  })`
+  await goto('/?luna=normal')
+  const calm = await evaluate(MOON)
+  await goto('/?luna=roja')
+  const red = await evaluate(MOON)
+  const quote = await evaluate(`(() => {
+    const orbit = document.querySelector('[data-orbit]')
+    const said = () => orbit.nextElementSibling.textContent.trim()
+    orbit.click()
+    const on = said()
+    orbit.click()
+    return { on, off: said() }
+  })()`)
+  await evaluate(`document.querySelector('.item__title a').click()`)
+  await sleep(2500)
+  const redProject = await evaluate(MOON)
+  await evaluate(`document.documentElement.dataset.theme = 'light'`)
+  const dawn = await evaluate(MOON)
+  check(
+    calm.moon === '' &&
+      red.moon === 'blood' &&
+      red.ground !== calm.ground &&
+      redProject.moon === 'blood' &&
+      redProject.ground === red.ground,
+    'the red moon paints the dark theme and survives a navigation'
+  )
+  check(dawn.ground !== red.ground, 'the red moon leaves the light theme alone')
+  check(quote.on && !quote.off, 'the moon of the bento answers and goes back')
+  await evaluate(`sessionStorage.removeItem('luna')`)
   await evaluate(`localStorage.removeItem('darkMode-portafolio-andino')`)
 
   // 4. Mobile: no stagger, no horizontal overflow from the slide-ins

@@ -21,7 +21,7 @@ export const WEBSITE_ID = `${SITE_URL}/#website`
  * `lastmod` of the sitemap. Edit it by hand when a text, a job or a project
  * changes, never with the build date: a date that moves alone is ignored.
  */
-export const CONTENT_UPDATED = '2026-12-25'
+export const CONTENT_UPDATED = '2026-12-26'
 
 export const PERSON_NAME = 'Rodrigo Agustín Andino'
 export const PERSON_SHORT_NAME = 'Rodrigo Andino'

@@ -1,6 +1,6 @@
 ---
 import { useTranslations } from '../i18n/utils'
-import { IconTech } from './icons/icons'
+import SectionTitle from './SectionTitle.astro'
 import { skillsData } from '../data/skills.js'
 import { core } from '../data/stack.js'
 import projectsEs from '../data/projects_es.json'
@@ -15,7 +15,6 @@ const home = currentLocale === 'es' ? '/' : `/${currentLocale}/`
 const projects = (currentLocale === 'es' ? projectsEs : projectsEn).filter(
   project => !project.archived
 )
-const allSkills = Object.values(skillsData).flat()
 
 // Ids of the core technologies that pass the test, for `data-uses`
 const usedIn = test =>
@@ -51,7 +50,6 @@ const technologies = core.map((tech, id) => {
   return {
     id,
     name: tech.name,
-    icon: allSkills.find(skill => skill.name === tech.name)?.icon,
     note: t(`skills.note.${tech.note}`).replace('{count}', String(count)),
     where: lights
       .filter(light => light.uses.split(' ').includes(String(id)))
@@ -75,11 +73,14 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
 ---
 
 <section class='skills' id='skills'>
-  <div class='skills__head' data-reveal='up'>
-    <h2>
-      <IconTech /> {t('title.skills')}
-    </h2>
-    <p class='skills__intro'>{t('skills.intro')}</p>
+  <div class='skills__top'>
+    <div class='skills__head' data-reveal='up'>
+      <SectionTitle icon='skills'>{t('title.skills')}</SectionTitle>
+      <p class='skills__intro'>{t('skills.intro')}</p>
+    </div>
+    <div class='camp' aria-hidden='true'>
+      <span class='camp__fire' data-fire></span>
+    </div>
   </div>
 
   <div class='stack' data-stack>
@@ -89,14 +90,14 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
       aria-label={t('skills.coreLabel')}
       data-reveal='up'
     >
-      {technologies.map(({ id, name, icon }) => (
+      {technologies.map(({ id, name }) => (
         <button
           type='button'
           class='stack__key'
           data-key={id}
           aria-pressed={String(id === INITIAL)}
         >
-          <span class='stack__key-icon' set:html={icon} />
+          <span class='relic' aria-hidden='true' style={`--n:${id}`} />
           {name}
         </button>
       ))}
@@ -111,8 +112,11 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
             data-uses={id}
             data-on={id === INITIAL ? '' : undefined}
           >
-            <strong>{name}</strong> <span>{note}</span>{' '}
-            <span class='sr-only'>{where}.</span>
+            <span class='relic' aria-hidden='true' style={`--n:${id}`} />
+            <span>
+              <strong>{name}</strong> <span>{note}</span>{' '}
+              <span class='sr-only'>{where}.</span>
+            </span>
           </p>
         ))}
       </div>
@@ -121,14 +125,14 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
         role='list'
         aria-label={t('skills.lightsLabel')}
       >
-        {lights.map(({ name, href, uses, accent }, i) => (
+        {lights.map(({ name, href, uses, accent }) => (
           <li>
             <a
-              class:list={['stack__light', !accent && 'stack__light--plain']}
+              class='stack__light'
               href={href}
               data-uses={uses}
               data-on={isOn(uses) ? '' : undefined}
-              style={`--i:${i}${accent ? `;--light:${accent}` : ''}`}
+              style={accent && `--light:${accent}`}
             >
               {name}
               <span class='stack__used'>({t('skills.used')})</span>
@@ -165,30 +169,92 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
   .skills {
     display: flex;
     flex-direction: column;
-    gap: 2rem;
+    gap: 1.5rem;
   }
 
+  .skills__top {
+    position: relative;
+  }
+
+  /* As tall as the scene behind it: 104 drawn pixels at 4 */
   .skills__head {
     display: grid;
+    align-content: start;
     gap: 1.25rem;
+    min-height: 26rem;
+    padding-top: 3.25rem;
   }
 
   .skills__intro {
-    max-width: 60ch;
+    max-width: 44ch;
     font-size: var(--step-0);
     line-height: 1.5;
   }
 
+  .camp {
+    --px: 4px;
+    --camp: url('../assets/pixel/camp-night.webp');
+    --camp-small: url('../assets/pixel/camp-night-s.webp');
+    position: absolute;
+    bottom: 0;
+    left: calc(50% - 50vw);
+    z-index: -1;
+    width: 100vw;
+    height: calc(104 * var(--px));
+    background: var(--camp) center bottom / calc(640 * var(--px)) auto repeat-x;
+    image-rendering: pixelated;
+  }
+
+  :global([data-theme='dark'][data-moon='blood']) .camp {
+    --camp: url('../assets/pixel/camp-blood.webp');
+    --camp-small: url('../assets/pixel/camp-blood-s.webp');
+  }
+
+  :global([data-theme='light']) .camp {
+    --camp: url('../assets/pixel/camp-dawn.webp');
+    --camp-small: url('../assets/pixel/camp-dawn-s.webp');
+  }
+
+  /* `fire` of scripts/pixel/scenes.mjs: 78 to the right of the center, and the
+     flames start 6 before it, 29 from the bottom */
+  .camp__fire {
+    position: absolute;
+    left: calc(50% + 72 * var(--px));
+    bottom: calc(7 * var(--px));
+    width: calc(15 * var(--px));
+    height: calc(22 * var(--px));
+    background: url('../assets/pixel/flames.webp') 0 0 / auto 100% no-repeat;
+  }
+
+  /* It burns for a while on arrival and with every choice, then rests: endless
+     motion would need a pause button (WCAG 2.2.2) */
+  @media (prefers-reduced-motion: no-preference) {
+    .camp__fire[data-burn] {
+      animation: burn 1s steps(10) 4;
+    }
+  }
+
+  @keyframes burn {
+    to {
+      background-position-x: calc(-150 * var(--px));
+    }
+  }
+
+  /* 18 drawn pixels per relic, nine in a row */
+  .relic {
+    --px: 3px;
+    flex: none;
+    width: calc(18 * var(--px));
+    height: calc(18 * var(--px));
+    background: url('../assets/pixel/relics.webp')
+      calc(var(--n) * -18 * var(--px)) 0 / auto 100% no-repeat;
+    image-rendering: pixelated;
+  }
+
   .stack {
-    --lit-ink: var(--black);
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px;
-  }
-
-  /* The accents are light colors: on the light theme they need a dark edge */
-  :global([data-theme='light']) .stack {
-    --lit-ink: var(--white);
   }
 
   .stack__keys {
@@ -203,26 +269,25 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
   .stack__panel {
     border: 5px solid var(--dark-background);
     border-radius: var(--border-radius);
-    box-shadow: var(--shadow-elevation-medium);
-  }
-
-  .stack__key {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    align-items: flex-start;
-    padding: 1rem;
     background: linear-gradient(
       180deg,
       var(--dark-blue) 32.81%,
       var(--black) 100%
     );
+    box-shadow: var(--shadow-elevation-medium);
+  }
+
+  .stack__key {
+    position: relative;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 0.6rem;
+    padding: 0.75rem;
     color: var(--white);
-    font-size: var(--step-0);
+    font-size: var(--step--1);
     font-weight: 600;
     line-height: 1.15;
-    text-align: left;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
@@ -234,7 +299,7 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
     content: '';
     position: absolute;
     inset: 0;
-    border: 3px solid var(--light-blue);
+    border: 3px solid var(--ember);
     border-radius: calc(var(--border-radius) - 5px);
     opacity: 0;
     transition: opacity 0.16s ease-out;
@@ -244,14 +309,12 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
     opacity: 1;
   }
 
-  .stack__key-icon {
-    width: 2.75rem;
+  .stack__key .relic {
+    transition: translate 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .stack__key-icon :global(svg) {
-    display: block;
-    width: 100%;
-    height: auto;
+  .stack__key[aria-pressed='true'] .relic {
+    translate: 0 -3px;
   }
 
   @media (hover: hover) {
@@ -260,7 +323,6 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
     }
 
     .stack__light:hover {
-      border-color: var(--light-blue);
       text-decoration: underline;
       text-underline-offset: 0.2em;
     }
@@ -274,9 +336,8 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
   .stack__panel {
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
-    padding: 1.25rem;
-    background-color: var(--dark-blue);
+    gap: 1.5rem;
+    padding: 1.5rem;
   }
 
   /* Every sentence shares one cell: the panel is always as tall as the longest,
@@ -287,6 +348,9 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
 
   .stack__note {
     grid-area: 1 / 1;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
     font-size: var(--step--1);
     line-height: 1.4;
     opacity: 0;
@@ -301,10 +365,14 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
     visibility: visible;
   }
 
+  .stack__note .relic {
+    --px: 6px;
+  }
+
   .stack__note strong {
     display: block;
     color: var(--light-blue);
-    font-size: var(--step-2);
+    font-size: var(--step-3);
     font-weight: 700;
     line-height: 1.2;
   }
@@ -312,61 +380,55 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
   .stack__lights {
     flex: 1;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-auto-rows: minmax(3.25rem, 1fr);
-    gap: 8px;
-  }
-
-  .stack__lights li {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .stack__lights li:first-child {
-    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: space-evenly;
+    column-gap: 1.25rem;
   }
 
   .stack__light {
-    --light: var(--sky-blue);
-    --off-border: color-mix(in srgb, var(--light-blue) 25%, transparent);
-    --lit-border: var(--light);
-    --lit-shadow: 0 0 14px -2px var(--light);
-    position: relative;
-    display: grid;
-    place-items: center;
-    padding: 0.4rem;
-    border: 1.5px solid var(--off-border);
-    border-radius: 0.75rem;
-    background-color: var(--black);
-    color: var(--white);
-    font-size: 0.9rem;
-    font-weight: 600;
+    --light: var(--ember);
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-height: 2.5rem;
+    color: var(--grey);
+    font-size: var(--step--1);
+    font-weight: 500;
     line-height: 1.2;
-    text-align: center;
-    text-wrap: balance;
-    overflow-wrap: anywhere;
     text-decoration: none;
-    transition-property: color, background-color, border-color, box-shadow;
-    transition-duration: 0.16s;
-    transition-timing-function: ease-out;
+    transition: color 0.16s ease-out;
+  }
+
+  /* A lamp of the size of the drawn pixels: full where it was used */
+  .stack__light::before {
+    content: '';
+    flex: none;
+    width: 12px;
+    height: 12px;
+    border: 3px solid color-mix(in srgb, var(--grey) 55%, transparent);
+    transition:
+      background-color 0.16s ease-out,
+      border-color 0.16s ease-out;
   }
 
   .stack__light[data-on] {
-    border-color: var(--lit-border);
+    color: var(--white);
+    font-weight: 700;
+  }
+
+  .stack__light[data-on]::before {
+    border-color: var(--light);
     background-color: var(--light);
-    color: var(--lit-ink);
-    box-shadow: var(--lit-shadow);
-    transition-duration: 0.26s;
-    transition-delay: calc(var(--i) * 18ms);
+    box-shadow: 0 0 10px var(--light);
   }
 
-  /* Light on light: a thick edge tells them apart without the color */
-  :global([data-theme='light']) .stack__light {
-    --lit-border: color-mix(in oklab, var(--light) 45%, var(--white));
-    --lit-shadow: inset 0 0 0 1.5px var(--lit-border);
+  /* The accents are light colors: on the light theme they need a dark edge */
+  :global([data-theme='light']) .stack__light[data-on]::before {
+    border-color: color-mix(in oklab, var(--light) 45%, var(--white));
+    box-shadow: none;
   }
 
-  /* What the color says, for screen readers */
+  /* What the lamp says, for screen readers */
   .stack__used {
     position: absolute;
     width: 1px;
@@ -377,36 +439,6 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
 
   .stack__light:not([data-on]) .stack__used {
     display: none;
-  }
-
-  /* The ones without an accent (job and thesis) would be light on light */
-  :global([data-theme='light']) .stack__light--plain {
-    --light: var(--light-blue);
-    --lit-ink: var(--black);
-  }
-
-  /* Lamp test: on arrival every light turns on once, as real panels do to prove
-     no bulb is burnt out. No last keyframe: each one ends in its own state */
-  @media (prefers-reduced-motion: no-preference) {
-    .stack__panel[data-test] .stack__light {
-      animation: lamp-test 1.1s linear calc(var(--i) * 35ms) backwards;
-    }
-  }
-
-  @keyframes lamp-test {
-    0% {
-      border-color: var(--off-border);
-      background-color: var(--black);
-      color: var(--white);
-      box-shadow: none;
-    }
-    22%,
-    62% {
-      border-color: var(--lit-border);
-      background-color: var(--light);
-      color: var(--lit-ink);
-      box-shadow: var(--lit-shadow);
-    }
   }
 
   .skills__more {
@@ -446,12 +478,31 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .stack__keys {
-      grid-auto-rows: minmax(7rem, 1fr);
+    .stack__lights {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 899px) {
+    /* No room for the text beside the fire: it goes above. 74 pixels at 3 */
+    .skills__head {
+      min-height: 0;
+      padding: 0 0 13.25rem;
     }
 
-    .stack__lights {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+    .skills__intro {
+      max-width: 60ch;
+    }
+
+    .camp {
+      --px: 3px;
+      height: calc(74 * var(--px));
+      background: var(--camp-small) center bottom / calc(300 * var(--px)) auto
+        repeat-x;
+    }
+
+    .camp__fire {
+      left: 50%;
     }
   }
 
@@ -461,7 +512,7 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
     }
 
     .stack__keys {
-      grid-auto-rows: minmax(5.25rem, 1fr);
+      grid-auto-rows: minmax(6.25rem, 1fr);
       gap: 8px;
     }
 
@@ -472,36 +523,35 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
     }
 
     .stack__key {
-      padding: 0.5rem;
+      padding: 0.4rem;
       font-size: 0.875rem;
     }
 
     .stack__key::after {
-      border-width: 2px;
       border-radius: calc(1.25rem - 3px);
     }
 
-    .stack__key-icon {
-      width: 1.75rem;
-    }
-
     .stack__panel {
-      gap: 0.75rem;
-      padding: 0.6rem;
+      gap: 1rem;
+      padding: 1rem;
     }
 
     .stack__note {
-      padding: 0.25rem 0.25rem 0;
+      gap: 0.9rem;
+    }
+
+    .stack__note .relic {
+      --px: 4px;
     }
 
     .stack__lights {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      grid-auto-rows: minmax(3rem, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 0.75rem;
     }
 
     .stack__light {
-      font-size: var(--step--2);
+      gap: 0.5rem;
+      font-size: 0.875rem;
     }
 
     .skills__more dl > div {
@@ -516,12 +566,8 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
 
   @media (max-width: 359px) {
     .stack__key {
-      padding: 0.3rem;
+      padding: 0.2rem;
       font-size: 0.75rem;
-    }
-
-    .stack__lights {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
@@ -538,15 +584,14 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
       border-color: Highlight;
     }
 
-    .stack__light[data-on] {
+    .stack__light[data-on]::before {
       forced-color-adjust: none;
       background-color: Highlight;
-      color: HighlightText;
     }
   }
 
   /* Without JS nothing can be chosen: all the sentences are listed and every
-     light is on */
+     lamp is on */
   :global(html:not(.js)) .stack {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -556,6 +601,10 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
     display: none;
   }
 
+  :global(html:not(.js)) .stack__notes {
+    gap: 0.75rem;
+  }
+
   :global(html:not(.js)) .stack__note {
     grid-area: auto;
     opacity: 1;
@@ -563,9 +612,12 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
   }
 
   :global(html:not(.js)) .stack__light {
-    border-color: var(--lit-border);
+    color: var(--white);
+  }
+
+  :global(html:not(.js)) .stack__light::before {
+    border-color: var(--light);
     background-color: var(--light);
-    color: var(--lit-ink);
   }
 
   @media print {

@@ -1,5 +1,5 @@
 ---
-import { IconExperience } from './icons/icons'
+import SectionTitle from './SectionTitle.astro'
 
 import { useTranslations } from '../i18n/utils'
 import ExperienceTimeLineItem from './ExperienceTimeLineItem.astro'
@@ -33,9 +33,9 @@ const groups = [
 ---
 
 <section class='experience' id='experience'>
-  <h2 data-reveal='up'>
-    <IconExperience /> {t('title.experience')}
-  </h2>
+  <div data-reveal='up'>
+    <SectionTitle icon='experience'>{t('title.experience')}</SectionTitle>
+  </div>
   <p class='experience__description' data-reveal='up'>
     {t('experience.description')}
   </p>

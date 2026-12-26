@@ -1,9 +1,6 @@
-// Panel of the skills section: choosing a technology lights up where it was
-// used. The served HTML already has the first one on and every sentence in it;
-// this only moves the `data-on` marks.
-
-// The lamp test runs once per visit, not every time the home is opened again
-let tested = false
+// Gear of the skills section: choosing a technology shows where it was used.
+// The served HTML already has the first one on and every sentence in it; this
+// only moves the `data-on` marks and stirs the fire.
 let observer
 
 export default function stackPanel() {
@@ -11,17 +8,22 @@ export default function stackPanel() {
     const root = document.querySelector('[data-stack]')
     if (!root) return
 
-    const panel = root.querySelector('[data-stack-panel]')
+    const fire = document.querySelector('[data-fire]')
     const status = root.querySelector('[data-stack-status]')
     const keys = [...root.querySelectorAll('[data-key]')]
     const lit = [...root.querySelectorAll('[data-uses]')]
+
+    // The animation ends by itself, and starts again only if it left the page
+    const burn = () => {
+      fire.removeAttribute('data-burn')
+      void fire.offsetWidth
+      fire.setAttribute('data-burn', '')
+    }
 
     root.addEventListener('click', event => {
       const key = event.target.closest('[data-key]')
       if (!key) return
       const id = key.dataset.key
-      tested = true
-      panel.removeAttribute('data-test')
       keys.forEach($key =>
         $key.setAttribute('aria-pressed', String($key === key))
       )
@@ -34,20 +36,15 @@ export default function stackPanel() {
       status.textContent = root.querySelector(
         '[data-note][data-on]'
       ).textContent
+      burn()
     })
 
-    if (tested || !('IntersectionObserver' in window)) return
+    if (!('IntersectionObserver' in window)) return
     observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return
-        observer.disconnect()
-        if (tested) return
-        tested = true
-        panel.setAttribute('data-test', '')
-      },
+      ([entry]) => entry.isIntersecting && burn(),
       { threshold: 0.6 }
     )
-    observer.observe(panel)
+    observer.observe(fire)
   })
   document.addEventListener('astro:before-swap', () => observer?.disconnect())
 }

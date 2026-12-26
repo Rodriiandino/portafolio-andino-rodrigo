@@ -190,11 +190,15 @@ export async function launchChrome() {
    * final state. The site stores the theme on the first visit and then ignores
    * prefers-color-scheme, so the stored choice is what has to be set.
    */
-  const open = async (url, theme) => {
+  // `theme`: 'light', 'dark' or 'blood', the red nights of the dark one. The
+  // moon is always set, or the results would change with the time of the day
+  const open = async (url, look) => {
+    const theme = look === 'light' ? 'light' : 'dark'
+    const moon = look === 'blood' ? 'roja' : 'normal'
     if (themeScript)
       await send('Page.removeScriptToEvaluateOnNewDocument', themeScript)
     themeScript = await send('Page.addScriptToEvaluateOnNewDocument', {
-      source: `try { localStorage.setItem('${THEME_KEY}', '${theme === 'dark'}') } catch {}`
+      source: `try { localStorage.setItem('${THEME_KEY}', '${theme === 'dark'}'); sessionStorage.setItem('luna', '${moon}') } catch {}`
     })
     await send('Emulation.setEmulatedMedia', {
       features: [{ name: 'prefers-reduced-motion', value: 'reduce' }]

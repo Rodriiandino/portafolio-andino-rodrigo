@@ -20,6 +20,7 @@
     "capture": "node scripts/capture.mjs",
     "og": "node scripts/og-image.mjs",
     "images": "node scripts/add-images.mjs",
+    "pixel": "node scripts/pixel-art.mjs",
     "format": "prettier --write \"src/**/*.{astro,js,jsx,ts,css}\" scripts",
     "lint": "eslint .",
     "format:check": "prettier --check \"src/**/*.{astro,js,jsx,ts,css}\" scripts",

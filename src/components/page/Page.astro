@@ -2,6 +2,7 @@
 import Layout from '../../layouts/Layout.astro'
 import Header from '../Header.astro'
 import Bento from '../Bento.astro'
+import Horizon from '../Horizon.astro'
 import Experience from '../Experience.astro'
 import Projects from '../Projects/Projects.astro'
 import Skills from '../Skills.astro'
@@ -30,8 +31,9 @@ const locales = {
   description={locales[currentLocale].description}
 >
   <Header />
-  <main>
+  <main class='home'>
     <Bento />
+    <Horizon />
     <Experience />
     <Projects />
     <Skills />
@@ -40,3 +42,11 @@ const locales = {
   <Nav />
   <Footer />
 </Layout>
+
+<style>
+  /* The sky starts at the very top, behind the header (100px) */
+  .home {
+    margin-top: -100px;
+    padding-top: 100px;
+  }
+</style>

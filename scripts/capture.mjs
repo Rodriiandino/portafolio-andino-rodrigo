@@ -20,7 +20,7 @@ const DEVICES = {
   mobile: { width: 390, height: 844, mobile: true }
 }
 const HOMES = { es: '/', en: '/en/' }
-const THEMES = ['light', 'dark']
+const THEMES = ['light', 'dark', 'blood']
 
 const { values: options } = parseArgs({
   options: {

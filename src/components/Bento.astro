@@ -172,7 +172,7 @@ const t = useTranslations(currentLocale)
       <g clip-path='url(#clip0_156_546)'>
         <path
           d='M42.3038 3.27005H30.6338C28.2177 3.27005 26.2575 5.46711 26.2575 8.17511V21.2553C26.2575 23.9633 28.2177 26.1603 30.6338 26.1603H37.9276V32.7004C37.9276 36.3077 35.3109 39.2405 32.0926 39.2405H31.3632C30.1506 39.2405 29.175 40.3339 29.175 41.693V46.5981C29.175 47.9572 30.1506 49.0506 31.3632 49.0506H32.0926C40.1522 49.0506 46.6801 41.7339 46.6801 32.7004V8.17511C46.6801 5.46711 44.7199 3.27005 42.3038 3.27005ZM16.0463 3.27005H4.37626C1.9602 3.27005 0 5.46711 0 8.17511V21.2553C0 23.9633 1.9602 26.1603 4.37626 26.1603H11.67V32.7004C11.67 36.3077 9.05338 39.2405 5.83501 39.2405H5.10563C3.89305 39.2405 2.9175 40.3339 2.9175 41.693V46.5981C2.9175 47.9572 3.89305 49.0506 5.10563 49.0506H5.83501C13.8946 49.0506 20.4225 41.7339 20.4225 32.7004V8.17511C20.4225 5.46711 18.4623 3.27005 16.0463 3.27005Z'
-          fill='#A6D1E6'
+          fill='currentColor'
         ></path>
       </g>
       <defs>
@@ -186,24 +186,21 @@ const t = useTranslations(currentLocale)
     <time id='hour'></time>
     <time id='day'></time>
     <time id='date'></time>
+    <span class='bento__8-moon'>{t('bento.bloodMoon')}</span>
   </article>
   <article class='bento__9 bento-item'>
-    <img
-      class='bento__9-img-dark bento__9-img'
-      src='/img/star-wars-dark.webp'
-      alt=''
-      width='728'
-      height='410'
-      loading='lazy'
-    />
-    <img
-      class='bento__9-img-light bento__9-img'
-      src='/img/star-wars-light.webp'
-      alt=''
-      width='728'
-      height='455'
-      loading='lazy'
-    />
+    <button
+      type='button'
+      class='orbit'
+      data-orbit
+      aria-pressed='false'
+      aria-label={t('bento.orbit')}
+    ></button>
+    <p
+      class='orbit__quote'
+      aria-live='polite'
+      data-text={t('bento.orbitQuote')}
+    ></p>
   </article>
 </section>
 
@@ -307,7 +304,7 @@ const t = useTranslations(currentLocale)
     display: flex;
     justify-content: center;
     align-items: center;
-    box-shadow: 0 0 7px 1px #97ffef;
+    box-shadow: 0 0 9px 0 var(--ember);
     animation-name: bento__4;
   }
 
@@ -563,9 +560,9 @@ const t = useTranslations(currentLocale)
     height: 600px;
     background-image: conic-gradient(
       from 90deg at 50% 50%,
-      #48d4aa,
-      #97ffef,
-      #48d4aa
+      var(--ember),
+      color-mix(in oklab, var(--ember) 35%, var(--dark-blue)),
+      var(--ember)
     );
     /* Stops by itself before 5 s: endless motion needs a pause control
        (WCAG 2.2.2) */
@@ -607,7 +604,7 @@ const t = useTranslations(currentLocale)
 
   .bento__4 a:hover {
     text-decoration: underline;
-    text-decoration-color: #48d4aa;
+    text-decoration-color: var(--ember);
   }
 
   .bento__5 div {
@@ -695,12 +692,62 @@ const t = useTranslations(currentLocale)
     text-wrap: nowrap;
   }
 
-  .bento__9-img {
+  .bento__8-moon {
+    display: none;
+    color: var(--ember);
+    font-size: var(--step--2);
+    font-weight: 700;
+  }
+
+  [data-theme='dark'][data-moon='blood'] .bento__8-moon {
+    display: block;
+  }
+
+  .bento__9 {
+    position: relative;
+    overflow: hidden;
+    min-height: 7rem;
+  }
+
+  .orbit {
+    --orbit: url('../assets/pixel/orbit-night.webp');
+    --secret: url('../assets/pixel/orbit-night-secret.webp');
+    position: absolute;
+    inset: 0;
     width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: 25px;
-    aspect-ratio: 16/9;
+    border: 0;
+    border-radius: calc(var(--border-radius) - 5px);
+    background: var(--orbit) center / 320px auto;
+    image-rendering: pixelated;
+    cursor: pointer;
+  }
+
+  [data-theme='dark'][data-moon='blood'] .orbit {
+    --orbit: url('../assets/pixel/orbit-blood.webp');
+    --secret: url('../assets/pixel/orbit-blood-secret.webp');
+  }
+
+  [data-theme='light'] .orbit {
+    --orbit: url('../assets/pixel/orbit-dawn.webp');
+    --secret: url('../assets/pixel/orbit-dawn-secret.webp');
+  }
+
+  .orbit[aria-pressed='true'] {
+    background-image: var(--secret);
+  }
+
+  .orbit:focus-visible {
+    outline-offset: -8px;
+  }
+
+  .orbit__quote {
+    position: absolute;
+    inset: auto 0 0.5rem;
+    color: var(--white);
+    font-size: var(--step--2);
+    font-weight: 700;
+    text-align: center;
+    pointer-events: none;
   }
 
   @media screen and (max-width: 1024px) {
@@ -750,6 +797,10 @@ const t = useTranslations(currentLocale)
       grid-area: 6 / 3 / 7 / 6;
     }
 
+    .orbit {
+      background-size: 480px auto;
+    }
+
     .bento__5 strong {
       font-size: var(--step-1);
     }
@@ -780,6 +831,10 @@ const t = useTranslations(currentLocale)
   }
 
   @media screen and (max-width: 600px) {
+    .orbit {
+      background-size: 320px auto;
+    }
+
     .bento {
       grid-template-columns: repeat(5, 1fr);
       grid-template-rows: repeat(7, minmax(min-content, max-content));

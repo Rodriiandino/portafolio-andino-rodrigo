@@ -1,5 +1,5 @@
 ---
-import { IconContact } from './icons/icons'
+import SectionTitle from './SectionTitle.astro'
 import { CV_URL } from '../lib/site.js'
 import { useTranslations } from '../i18n/utils'
 import { IconGmail } from './icons/icons'
@@ -11,9 +11,9 @@ const t = useTranslations(currentLocale)
 ---
 
 <section id='contact'>
-  <h2 data-reveal='up'>
-    <IconContact /> {t('title.contact')}
-  </h2>
+  <div data-reveal='up'>
+    <SectionTitle icon='contact'>{t('title.contact')}</SectionTitle>
+  </div>
   <article class='contact__container'>
     <div class='contact__container-info'>
       <div class='container__info' data-reveal='up'>

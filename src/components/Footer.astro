@@ -11,6 +11,7 @@ const { currentLocale = 'es' } = Astro
 const t = useTranslations(currentLocale)
 ---
 
+<div class='walls' aria-hidden='true'></div>
 <footer class='footer'>
   <nav class='footer__nav' aria-label={t('aria.socialNav')}>
     <a
@@ -68,17 +69,28 @@ const t = useTranslations(currentLocale)
     margin-bottom: 4.4rem;
   }
 
-  .footer::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    width: calc(var(--max-width) - 8rem);
-    max-width: 100%;
-    height: 1px;
-    background-color: var(--sky-blue);
-    box-shadow: var(--shadow-elevation-high);
+  /* The castle of the first screen, seen from afar */
+  .walls {
+    --walls: url('../assets/pixel/walls-night.webp');
+    width: 100%;
+    height: 198px;
+    background: var(--walls) bottom center / 1920px auto repeat-x;
+    image-rendering: pixelated;
+  }
+
+  :global([data-theme='dark'][data-moon='blood']) .walls {
+    --walls: url('../assets/pixel/walls-blood.webp');
+  }
+
+  :global([data-theme='light']) .walls {
+    --walls: url('../assets/pixel/walls-dawn.webp');
+  }
+
+  @media (max-width: 600px) {
+    .walls {
+      height: 132px;
+      background-size: 1280px auto;
+    }
   }
 
   .footer__nav {
