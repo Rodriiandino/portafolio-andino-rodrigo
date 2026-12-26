@@ -117,8 +117,9 @@ const OTHER_FONT = run(`
   const site = getComputedStyle(document.documentElement).fontFamily
   return all('body *').filter(ownText)
     .filter(e => getComputedStyle(e).fontFamily !== site)
-    // Section titles have their own on purpose (SectionTitle.astro)
-    .filter(e => !e.closest('.section-title'))
+    // Titles have their own on purpose
+    .filter(e => !e.closest(
+      '.section-title, .block__title, .hero__title, .next__name'))
     .map(describe)`)
 
 const BROKEN_IMAGES = run(`

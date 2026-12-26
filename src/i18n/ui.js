@@ -16,7 +16,7 @@ export const ui = {
     'bento.description':
       'Soy Rodrigo Andino, Tech Lead en NotChatbot y Licenciado en Informática, de Argentina, con más de 4 años de experiencia. Trabajo con Next.js, React, TypeScript y Convex, y con Java y Spring Boot en el backend. Enfocado en arquitecturas escalables, calidad de código y sistemas de IA: RAG, agentes y MCP.',
     'bento.download': 'Ver',
-    'bento.availability': 'Conectemos por LinkedIn 🚀',
+    'bento.availability': 'Conectemos por LinkedIn',
     'bento.country': 'ARGENTINA',
     'bento.phrase':
       '“Hay que trabajar, hay que aprender, hay que comer, hay que descansar, y también hay que jugar”',
@@ -94,8 +94,9 @@ Me gusta enfrentar nuevos desafíos, aprender tecnologías emergentes y trabajar
     'projects.lessTech': 'Ver menos',
     'experience.btnContext': 'sobre',
     'bento.portraitAlt':
-      'Retrato de Rodrigo Andino, morocho de ojos marrones, pelo corto y con una chomba negra',
-    'contact.imgAlt': 'Foto de Rodrigo Andino con una chomba gris',
+      'Retrato en pixel art de Rodrigo Andino, morocho de ojos marrones, pelo corto y con una chomba negra',
+    'contact.imgAlt':
+      'Retrato en pixel art de Rodrigo Andino con una chomba gris',
     'gallery.close': 'Cerrar',
     'gallery.label': 'Galería de imágenes del proyecto',
     'gallery.carousel': 'carrusel',
@@ -140,7 +141,7 @@ Me gusta enfrentar nuevos desafíos, aprender tecnologías emergentes y trabajar
     'bento.description':
       "I'm Rodrigo Andino, Tech Lead at NotChatbot and a Computer Science graduate from Argentina, with over 4 years of experience. I work with Next.js, React, TypeScript and Convex, and with Java and Spring Boot on the backend. Focused on scalable architectures, code quality and AI systems: RAG, agents and MCP.",
     'bento.download': 'View',
-    'bento.availability': "Let's connect on LinkedIn 🚀",
+    'bento.availability': "Let's connect on LinkedIn",
     'bento.country': 'ARGENTINA',
     'bento.phrase':
       '"You have to work, you have to learn, you have to eat, you have to rest, and you also have to play"',
@@ -217,8 +218,9 @@ Don't hesitate to reach out! I'm always open to new challenges. 🚀`,
     'projects.lessTech': 'Show less',
     'experience.btnContext': 'about',
     'bento.portraitAlt':
-      'Portrait of Rodrigo Andino, dark-haired with brown eyes, short hair and a black polo shirt',
-    'contact.imgAlt': 'Photo of Rodrigo Andino wearing a grey polo shirt',
+      'Pixel art portrait of Rodrigo Andino, dark-haired with brown eyes, short hair and a black polo shirt',
+    'contact.imgAlt':
+      'Pixel art portrait of Rodrigo Andino wearing a grey polo shirt',
     'gallery.close': 'Close',
     'gallery.label': 'Project image gallery',
     'gallery.carousel': 'carousel',

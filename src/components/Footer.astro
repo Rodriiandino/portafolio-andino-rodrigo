@@ -1,10 +1,6 @@
 ---
-import {
-  IconGitHub,
-  IconLinkedIn,
-  IconTwitter,
-  IconInstagram
-} from './icons/icons'
+import { GLYPHS } from '../../scripts/pixel/logos.mjs'
+import PixelIcon from './PixelIcon.astro'
 import { useTranslations } from '../i18n/utils'
 
 const { currentLocale = 'es' } = Astro
@@ -21,7 +17,7 @@ const t = useTranslations(currentLocale)
       rel='noopener noreferrer'
       aria-label={`GitHub (${t('a11y.newTab')})`}
     >
-      <IconGitHub />
+      <PixelIcon rows={GLYPHS.github} />
     </a>
     <a
       class='footer__item'
@@ -30,7 +26,7 @@ const t = useTranslations(currentLocale)
       rel='noopener noreferrer'
       aria-label={`LinkedIn (${t('a11y.newTab')})`}
     >
-      <IconLinkedIn />
+      <PixelIcon rows={GLYPHS.linkedin} />
     </a>
     <a
       class='footer__item'
@@ -39,7 +35,7 @@ const t = useTranslations(currentLocale)
       rel='noopener noreferrer'
       aria-label={`Twitter (${t('a11y.newTab')})`}
     >
-      <IconTwitter />
+      <PixelIcon rows={GLYPHS.twitter} />
     </a>
     <a
       class='footer__item'
@@ -48,7 +44,7 @@ const t = useTranslations(currentLocale)
       rel='noopener noreferrer'
       aria-label={`Instagram (${t('a11y.newTab')})`}
     >
-      <IconInstagram />
+      <PixelIcon rows={GLYPHS.instagram} />
     </a>
   </nav>
   <p class='footer__text'>
@@ -114,6 +110,11 @@ const t = useTranslations(currentLocale)
     justify-content: center;
     align-items: center;
     transition: all 0.3s ease-in-out;
+  }
+
+  .footer__item :global(.pixel-icon) {
+    width: 36px;
+    height: 36px;
   }
 
   .footer__item:hover {

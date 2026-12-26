@@ -1,4 +1,5 @@
-// Draws the pixel art of the site: landscapes, relics and icons, from code.
+// Draws the pixel art of the site: landscapes, relics and icons, from code, and
+// the two portraits, from the photos of src/assets/main.
 //
 // Usage: npm run pixel
 //
@@ -8,9 +9,19 @@
 import { mkdirSync, rmSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
-import { Canvas } from './pixel/canvas.mjs'
+import { Canvas, clamp } from './pixel/canvas.mjs'
 import { palettes } from './pixel/palettes.mjs'
-import { camp, flames, horizon, orbit, walls } from './pixel/scenes.mjs'
+import { portrait } from './pixel/portrait.mjs'
+import {
+  backdrop,
+  camp,
+  dissolve,
+  flames,
+  horizon,
+  land,
+  orbit,
+  walls
+} from './pixel/scenes.mjs'
 import { ICONS, K, RELICS } from './pixel/sprites.mjs'
 
 const OUT = fileURLToPath(new URL('../src/assets/pixel/', import.meta.url))
@@ -37,7 +48,39 @@ function sheet(sprites) {
   return p
 }
 
+const photo = name =>
+  fileURLToPath(new URL(`../src/assets/main/${name}.webp`, import.meta.url))
+
+// A little more contrast and color than the photo. The darkest tones lose
+// theirs: on so few pixels, brown specks on a black shirt look like dirt
+const vivid = ([L, a, b]) => {
+  const light = clamp((L ** 0.92 - 0.5) * 1.15 + 0.52)
+  const color = 1.2 * clamp((light - 0.12) / 0.25)
+  return [light, a * color, b * color - 0.02 * (1 - clamp(light / 0.4))]
+}
+
 const images = {
+  portrait: await portrait(photo('bento-img'), {
+    width: 104,
+    height: 114,
+    crop: { left: 78, top: 24, width: 600, height: 660 },
+    face: { x: 0.49, y: 0.42, rx: 0.26, ry: 0.34, colors: 18 },
+    colors: 7,
+    tone: vivid,
+    sharp: 0.8,
+    dither: 0.2,
+    outline: '#0b0a14'
+  }),
+  'portrait-contact': await portrait(photo('contact-img'), {
+    width: 104,
+    height: 124,
+    crop: { left: 60, top: 0, width: 620, height: 739 },
+    face: { x: 0.48, y: 0.36, rx: 0.27, ry: 0.32, colors: 14 },
+    colors: 11,
+    tone: vivid,
+    sharp: 1
+  }),
+  dissolve: dissolve({ width: 8, height: 40 }),
   relics: sheet(RELICS),
   icons: sheet(ICONS),
   flames: flames({ width: 15, height: 22, frames: 10 })
@@ -55,6 +98,13 @@ for (const [name, palette] of Object.entries(palettes)) {
     height: 74,
     small: true
   })
+  images[`land-${name}`] = land(palette, { width: 640, height: 74 })
+  images[`land-${name}-s`] = land(palette, {
+    width: 200,
+    height: 56,
+    small: true
+  })
+  images[`backdrop-${name}`] = backdrop(palette, { width: 104, height: 114 })
   images[`walls-${name}`] = walls(palette, { width: 640, height: 66 })
   images[`orbit-${name}`] = orbit(palette, { width: 160, height: 72 })
   images[`orbit-${name}-secret`] = orbit(palette, {
@@ -64,10 +114,16 @@ for (const [name, palette] of Object.entries(palettes)) {
   })
 }
 
+// Shown at any size, not at a whole multiple of their own like the rest: with
+// every pixel already enlarged, the browser can shrink them and they stay even
+const ENLARGED = { portrait: 7, 'portrait-contact': 7, dissolve: 4 }
+
 rmSync(OUT, { recursive: true, force: true })
 mkdirSync(OUT, { recursive: true })
 for (const [name, { data, width, height }] of Object.entries(images)) {
+  const scale = ENLARGED[name] ?? 1
   const { size } = await sharp(data, { raw: { width, height, channels: 4 } })
+    .resize(width * scale, height * scale, { kernel: 'nearest' })
     .webp({ lossless: true, effort: 6 })
     .toFile(`${OUT}${name}.webp`)
   console.log(

@@ -342,3 +342,61 @@ export function orbit(palette, { width, height, secret }) {
   ridge(p, height + 3, 9, 14, 3, palette.stars ? palette.ground : palette.far)
   return p
 }
+
+// Project page: the land under the picture of the project, which takes the
+// place of the sky. Lower on the left, where the title goes
+export function land(palette, { width, height, small }) {
+  const p = new Canvas(width, height)
+  const mid = width >> 1
+  const rise = x => 0.3 + 0.7 * clamp((x - mid + (small ? 30 : 60)) / 70)
+  const hills = (base, high, wide, seed, color, rim) => {
+    for (let x = 0; x < width; x++) {
+      const top = Math.floor(
+        height - base - clouds(x / wide + seed, seed) * high * rise(x)
+      )
+      p.rect(x, top, 1, height - top, color)
+      if (rim && noise(x / 5, seed) > 0.45) p.set(x, top, rim)
+    }
+  }
+  hills(4, small ? 26 : 38, small ? 26 : 44, 5, palette.far, palette.rim)
+  castle(
+    p,
+    palette,
+    palette.stars ? palette.mid : palette.tree,
+    small ? mid + 62 : mid + 104,
+    height - 8,
+    small ? 0.42 : 0.6
+  )
+  hills(2, 18, 30, 14, palette.mid)
+  const spot = small ? mid + 26 : mid + 24
+  for (let x = 0; x < width; x++) {
+    const away = Math.abs(x - spot) / (small ? 30 : 60)
+    const top = Math.floor(
+      height - 8 + Math.min(7, away * away * 7) - noise(x / 7, 2) * 2
+    )
+    p.rect(x, top, 1, height - top, palette.ground)
+  }
+  watcher(p, palette, spot, height - 7)
+  return p
+}
+
+// Bento: the sky behind the portrait, with the moon over a shoulder
+export function backdrop(palette, { width, height }) {
+  const p = new Canvas(width, height)
+  sky(p, palette, height + 10, { glow: 0.3 })
+  const [x, y, r] = [Math.round(width * 0.2), Math.round(height * 0.3), 13]
+  if (palette.stars) moon(p, palette, x, y, r)
+  else {
+    moon(p, palette, x, y, r - 2)
+    moon(p, palette, x + 15, y - 14, 6)
+  }
+  return p
+}
+
+// Not a picture but a mask: how a flat color breaks into pixels upwards
+export function dissolve({ width, height }) {
+  const p = new Canvas(width, height)
+  p.rect(0, 0, width, height, '#000000')
+  p.fadeTop(height)
+  return p
+}

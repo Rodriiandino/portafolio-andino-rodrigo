@@ -1,0 +1,54 @@
+---
+// Title of a block of the project page: pixel drawing and gothic letters, like
+// the sections of the home
+import { GLYPHS } from '../../../scripts/pixel/logos.mjs'
+import { ICONS } from '../../../scripts/pixel/sprites.mjs'
+import PixelIcon from '../PixelIcon.astro'
+
+const drawings = {
+  about: ICONS.experience,
+  built: GLYPHS.forge,
+  toy: GLYPHS.orb,
+  learned: GLYPHS.book,
+  idea: ICONS.contact
+}
+
+interface Props {
+  icon: keyof typeof drawings
+}
+---
+
+<h2 class='block__title'>
+  <PixelIcon rows={drawings[Astro.props.icon]} />
+  <span>
+    <slot />
+  </span>
+</h2>
+
+<style>
+  .block__title {
+    width: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin-bottom: 1rem;
+    border: 0;
+    box-shadow: none;
+    font-family: 'Jacquard 24', var(--font-body);
+    font-size: clamp(2.2rem, 2rem + 0.7vw, 2.7rem);
+    font-weight: 400;
+    line-height: 0.95;
+    text-transform: none;
+  }
+
+  .block__title :global(.pixel-icon) {
+    width: 36px;
+    height: 36px;
+  }
+
+  :global(.toy) .block__title {
+    justify-self: stretch;
+    margin-bottom: 0;
+    text-align: left;
+  }
+</style>

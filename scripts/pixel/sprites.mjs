@@ -18,7 +18,10 @@ export const K = {
   t: '#94602f',
   T: '#54301c',
   k: '#120d18',
-  o: '#ff8f3c'
+  o: '#ff8f3c',
+  p: '#b794f6',
+  P: '#6b46c1',
+  m: '#ff8fc7'
 }
 export const RELICS = {
   'Next.js': [
