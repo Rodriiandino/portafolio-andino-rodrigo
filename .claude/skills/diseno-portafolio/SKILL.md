@@ -21,15 +21,22 @@ En el tema claro **intercambian valores**: `--white` pasa a ser oscuro,
 
 - Usá siempre las variables (`--white`, `--black`, `--light-blue`, `--sky-blue`,
   `--grey`…), nunca colores literales.
-- **Son tres paletas**, elegidas por Rodrigo: amanecer (claro), noche azul (oscuro) y
-  luna de sangre, que reemplaza al oscuro ciertas noches (`src/lib/blood-moon.js`,
-  `[data-moon='blood']`). Un token nuevo va en las tres. `--ember` es el naranja del
-  fuego: solo para lo elegido o encendido, no como segundo color de marca.
+- **Son dos estilos y cinco paletas.** El **clásico** (claro y oscuro) es la primera
+  impresión: sobrio, para quien contrata. El **pixel fantasy** lo activa quien quiere,
+  desde el botón de sol/luna: amanecer (claro), noche azul (oscuro) y luna de sangre,
+  que reemplaza al oscuro ciertas noches (`src/lib/blood-moon.js`). Un token nuevo va en
+  las cinco. `--ember` es solo para lo elegido o encendido, no un segundo color de marca.
+- **El CSS base de un componente es el clásico.** Lo pixel va aparte, bajo
+  `[data-style='pixel']` (`:global([data-style='pixel']) .clase` en un `<style>` con
+  scope). Dos íconos en un lugar: `data-icons` en el padre, adentro el SVG clásico y el
+  `PixelIcon`. Algo de un solo estilo: `classic-only` o `pixel-only`.
+- Botones, chips y links con forma de botón: `border-radius: var(--radius-control)`
+  (píldora en el clásico, esquina corta en el pixel). Títulos: `var(--font-title)`.
 - No "arregles" los nombres: habría que migrar todos los componentes juntos.
 - Tamaños de texto: la escala fluida `--step--2` … `--step-5` (`clamp()`), ya
   responsive. Sombras: `--shadow-elevation-low | medium | high`.
 
-Todo cambio visual se revisa en **las tres paletas y los dos idiomas** (`/` y `/en`),
+Todo cambio visual se revisa en **los dos estilos, sus paletas y los dos idiomas** (`/` y `/en`),
 en desktop y en mobile.
 
 ## 2. Las entradas por scroll son un atributo: `data-reveal`
@@ -171,9 +178,9 @@ Un juguete chico que muestra qué hace el proyecto. Máximo 1 KB de JS.
 Que se entienda sin instrucciones, que ande con teclado, que un resultado que
 cambia esté en una región `aria-live` y que no parezca un formulario real.
 
-## 7. El mundo pixelado y la hoguera de Tecnologías
+## 7. El estilo pixel fantasy y la hoguera de Tecnologías
 
-Es la personalidad del sitio: dark fantasy y Star Wars, en pixel art y con los
+Es la parte personal del sitio, y se elige: dark fantasy y Star Wars, en pixel art y con los
 colores de la paleta. **Rodrigo lo pidió sutil**: acompaña al contenido, no compite.
 
 - **El arte se dibuja por código** (`scripts/pixel/`, `npm run pixel`), una vez por
@@ -195,6 +202,9 @@ colores de la paleta. **Rodrigo lo pidió sutil**: acompaña al contenido, no co
 - **En la página de proyecto la captura es el cielo**: el suelo (`land-*`) sube detrás
   del título, tan alto como el texto, y se deshace en píxeles (`dissolve.webp`, una
   máscara) sobre la imagen. Las capturas nunca se pixelan: muestran el trabajo real.
+- **Los controles son de un juego, no de una web**: el nav de abajo es una barra de
+  objetos con una casilla por sección, y chips, interruptor y botones tienen esquinas
+  cortas y se encienden en `--ember`. Un control nuevo sigue eso.
 - **Lo que se mueve** (llamas, agua) usa `steps()` y se queda quieto con movimiento
   reducido.
 

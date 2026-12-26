@@ -53,7 +53,9 @@ limitate a lo que se prueba en el código.
   En táctil, celular y con teclado sí tiene que verse.
 - El bento, el celeste, las cards redondeadas, los paisajes pixelados y la letra gótica
   de los títulos: son la identidad. Se afinan.
-- Todo rojo en el tema oscuro: es la luna de sangre (`src/lib/blood-moon.js`).
+- Que haya dos estilos: se entra en el clásico y el pixel fantasy se elige en el botón de
+  sol/luna. Los dos se auditan, y el clásico importa más.
+- Todo rojo en el estilo pixel oscuro: es la luna de sangre (`src/lib/blood-moon.js`).
 - El tema que sigue al del sistema, el header que se esconde al scrollear y el nav
   que aparece abajo: es a propósito.
 - Preferencias tuyas sin un usuario al que le cambien algo.

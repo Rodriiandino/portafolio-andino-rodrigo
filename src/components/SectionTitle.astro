@@ -1,17 +1,31 @@
 ---
-// Title of a section of the home, with its pixel icon. The order is the one of
-// ICONS in scripts/pixel/sprites.mjs
+// Title of a section of the home, with the icon of each style. The order of the
+// pixel ones is that of ICONS in scripts/pixel/sprites.mjs
+import {
+  IconContact,
+  IconExperience,
+  IconProjects,
+  IconTech
+} from './icons/icons'
+
 interface Props {
   icon: 'experience' | 'projects' | 'skills' | 'contact'
 }
 
 const { icon } = Astro.props
+const Icon = {
+  experience: IconExperience,
+  projects: IconProjects,
+  skills: IconTech,
+  contact: IconContact
+}[icon]
 const index = ['experience', 'projects', 'skills', 'contact'].indexOf(icon)
 ---
 
-<h2 class='section-title'>
+<h2 class='section-title' data-icons>
+  <Icon />
   <span
-    class='section-title__icon'
+    class='section-title__icon pixel-only'
     aria-hidden='true'
     style={`--n:${index}`}
   ></span>
@@ -19,9 +33,9 @@ const index = ['experience', 'projects', 'skills', 'contact'].indexOf(icon)
 </h2>
 
 <style>
-  .section-title {
+  :global([data-style='pixel']) .section-title {
     gap: 0.75rem;
-    font-family: 'Jacquard 24', var(--font-body);
+    font-family: var(--font-title);
     font-size: clamp(3rem, 2.4rem + 2.4vw, 4.5rem);
     font-weight: 400;
     line-height: 0.95;

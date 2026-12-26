@@ -197,7 +197,9 @@ try {
     ground: getComputedStyle(document.documentElement)
       .getPropertyValue('--dark-background').trim()
   })`
-  await goto('/?luna=normal')
+  await goto('/?luna=roja')
+  const classic = await evaluate(MOON)
+  await goto('/?estilo=pixel&luna=normal')
   const calm = await evaluate(MOON)
   await goto('/?luna=roja')
   const red = await evaluate(MOON)
@@ -215,16 +217,79 @@ try {
   await evaluate(`document.documentElement.dataset.theme = 'light'`)
   const dawn = await evaluate(MOON)
   check(
-    calm.moon === '' &&
+    classic.moon === '' &&
+      calm.moon === '' &&
       red.moon === 'blood' &&
       red.ground !== calm.ground &&
       redProject.moon === 'blood' &&
       redProject.ground === red.ground,
-    'the red moon paints the dark theme and survives a navigation'
+    'the red moon paints the dark pixel style and survives a navigation'
   )
   check(dawn.ground !== red.ground, 'the red moon leaves the light theme alone')
   check(quote.on && !quote.off, 'the moon of the bento answers and goes back')
   await evaluate(`sessionStorage.removeItem('luna')`)
+  await evaluate(`localStorage.removeItem('estilo-portafolio-andino')`)
+
+  // The appearance panel: opens from the button, inside the window, and what is
+  // chosen is painted, remembered and kept by a navigation
+  const LOOK = `({
+    style: document.documentElement.dataset.style ?? 'classic',
+    theme: document.documentElement.dataset.theme,
+    ground: getComputedStyle(document.body).backgroundColor,
+    photo: document.querySelector('.bento__2-img.classic-only')?.checkVisibility()
+  })`
+  const choose = value =>
+    evaluate(`(async () => {
+      const button = [...document.querySelectorAll('[data-appearance]')]
+        .find(b => b.checkVisibility())
+      const panel = document.getElementById('appearance')
+      if (!panel.matches(':popover-open')) button.click()
+      const box = panel.getBoundingClientRect()
+      panel.querySelector('[value="${value}"]').click()
+      await new Promise(done => setTimeout(done, 1200))
+      return box.width > 200 && box.left >= 0 && box.top >= 0 &&
+        box.right <= innerWidth && box.bottom <= innerHeight
+    })()`)
+  for (const width of [1440, 390]) {
+    await viewport(width, 844, width < 768)
+    await goto('/')
+    const start = await evaluate(LOOK)
+    const inside = await choose('pixel')
+    const pixel = await evaluate(LOOK)
+    await choose(start.theme === 'dark' ? 'light' : 'dark')
+    const other = await evaluate(LOOK)
+    await evaluate(`document.querySelector('.item__title a').click()`)
+    await sleep(2500)
+    const project = await evaluate(LOOK)
+    const insideProject = await choose('classic')
+    await goto('/')
+    const end = await evaluate(LOOK)
+    check(
+      inside && insideProject,
+      `the appearance panel opens inside the window (${width} px)`
+    )
+    check(
+      start.style === 'classic' &&
+        start.photo &&
+        pixel.style === 'pixel' &&
+        !pixel.photo &&
+        pixel.ground !== start.ground,
+      `the classic style is the first one and the pixel one can be chosen (${width} px)`
+    )
+    check(
+      other.theme !== start.theme &&
+        other.ground !== pixel.ground &&
+        project.style === 'pixel' &&
+        project.theme === other.theme,
+      `light and dark change too, and a navigation keeps both (${width} px)`
+    )
+    check(
+      end.style === 'classic' && end.theme === other.theme,
+      `the choice is there after loading again (${width} px)`
+    )
+    await evaluate(`localStorage.clear()`)
+  }
+  await viewport(1440, 900)
   await evaluate(`localStorage.removeItem('darkMode-portafolio-andino')`)
 
   // 4. Mobile: no stagger, no horizontal overflow from the slide-ins

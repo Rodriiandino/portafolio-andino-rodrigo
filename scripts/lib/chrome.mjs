@@ -19,6 +19,17 @@ const CHROME_CANDIDATES = [
 
 // Same key as Layout.astro and theme-change.js
 const THEME_KEY = 'darkMode-portafolio-andino'
+const STYLE_KEY = 'estilo-portafolio-andino'
+
+// Everything the site can look like: the classic style, in light and dark, and
+// the pixel one with its three palettes (scripts/pixel/palettes.mjs)
+export const LOOKS = {
+  light: { theme: 'light', style: 'classic' },
+  dark: { theme: 'dark', style: 'classic' },
+  dawn: { theme: 'light', style: 'pixel' },
+  night: { theme: 'dark', style: 'pixel' },
+  blood: { theme: 'dark', style: 'pixel', moon: 'roja' }
+}
 
 // Generous on purpose: a cold start on a small, busy machine takes >10 s
 const START_TIMEOUT_MS = 45_000
@@ -190,15 +201,14 @@ export async function launchChrome() {
    * final state. The site stores the theme on the first visit and then ignores
    * prefers-color-scheme, so the stored choice is what has to be set.
    */
-  // `theme`: 'light', 'dark' or 'blood', the red nights of the dark one. The
-  // moon is always set, or the results would change with the time of the day
+  // `look`: one of LOOKS. The moon is always set, or the results would change
+  // with the time of the day
   const open = async (url, look) => {
-    const theme = look === 'light' ? 'light' : 'dark'
-    const moon = look === 'blood' ? 'roja' : 'normal'
+    const { theme, style, moon = 'normal' } = LOOKS[look]
     if (themeScript)
       await send('Page.removeScriptToEvaluateOnNewDocument', themeScript)
     themeScript = await send('Page.addScriptToEvaluateOnNewDocument', {
-      source: `try { localStorage.setItem('${THEME_KEY}', '${theme === 'dark'}'); sessionStorage.setItem('luna', '${moon}') } catch {}`
+      source: `try { localStorage.setItem('${THEME_KEY}', '${theme === 'dark'}'); localStorage.setItem('${STYLE_KEY}', '${style}'); sessionStorage.setItem('luna', '${moon}') } catch {}`
     })
     await send('Emulation.setEmulatedMedia', {
       features: [{ name: 'prefers-reduced-motion', value: 'reduce' }]
@@ -208,9 +218,11 @@ export async function launchChrome() {
     await loaded
     // Bento, skills and the gallery finish rendering after load
     await sleep(600)
-    const shown = await evaluate('document.documentElement.dataset.theme')
-    if (shown !== theme)
-      throw new Error(`${url}: asked for ${theme}, the page shows ${shown}`)
+    const shown = await evaluate(
+      `document.documentElement.dataset.theme + ' ' + (document.documentElement.dataset.style ?? 'classic')`
+    )
+    if (shown !== `${theme} ${style}`)
+      throw new Error(`${url}: asked for ${look}, the page shows ${shown}`)
   }
 
   await send('Page.enable')

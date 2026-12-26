@@ -10,7 +10,7 @@
 // Errors fail (exit code 1). Warnings need a pair of eyes: use npm run capture.
 import convertTitleToURL from '../src/components/utils/convert_title_to_url.js'
 import projects from '../src/data/projects_es.json' with { type: 'json' }
-import { launchChrome, requireServer, sleep } from './lib/chrome.mjs'
+import { LOOKS, launchChrome, requireServer, sleep } from './lib/chrome.mjs'
 
 const BASE = (
   process.argv[2] ||
@@ -19,7 +19,7 @@ const BASE = (
 ).replace(/\/$/, '')
 const WIDTHS = [320, 390, 768, 1024, 1440, 1920]
 const MOBILE_MAX = 768
-const THEMES = ['light', 'dark', 'blood']
+const THEMES = Object.keys(LOOKS)
 
 await requireServer('check-ui', BASE)
 
@@ -228,19 +228,24 @@ try {
       }
     }
 
-    for (const width of WIDTHS) {
-      await viewport(width, 900, width <= MOBILE_MAX)
-      await sleep(200)
-      const where = `${path} ${width}`
-      report(errors, 'cut off by the window', where, await evaluate(CUT_OFF))
-      report(errors, 'out of reach below', where, await evaluate(CUT_BELOW))
-      if (width > MOBILE_MAX) continue
-      report(errors, 'tap target under 24x24', where, await evaluate(TARGETS))
-      report(warnings, 'text under 12 px', where, await evaluate(TINY_TEXT))
-    }
+    // Each style has its own controls, letters and images
+    for (const look of ['dark', 'night']) {
+      const here = `${path} ${look}`
+      await viewport(1440, 900)
+      await open(`${BASE}${path}`, look)
+      for (const width of WIDTHS) {
+        await viewport(width, 900, width <= MOBILE_MAX)
+        await sleep(200)
+        const where = `${path} ${look} ${width}`
+        report(errors, 'cut off by the window', where, await evaluate(CUT_OFF))
+        report(errors, 'out of reach below', where, await evaluate(CUT_BELOW))
+        if (width > MOBILE_MAX) continue
+        report(errors, 'tap target under 24x24', where, await evaluate(TARGETS))
+        report(warnings, 'text under 12 px', where, await evaluate(TINY_TEXT))
+      }
 
-    // Lazy images only load when they come near the window
-    await evaluate(`(async () => {
+      // Lazy images only load when they come near the window
+      await evaluate(`(async () => {
       for (let y = 0; y < document.body.scrollHeight; y += innerHeight / 2) {
         scrollTo({ top: y, behavior: 'instant' })
         await new Promise(resolve => setTimeout(resolve, 60))
@@ -251,9 +256,10 @@ try {
         new Promise(resolve => setTimeout(resolve, 5000))
       ])
     })()`)
-    report(errors, 'image not loaded', path, await evaluate(BROKEN_IMAGES))
-    report(errors, 'control without a name', path, await evaluate(NAMELESS))
-    report(warnings, 'not in the site font', path, await evaluate(OTHER_FONT))
+      report(errors, 'image not loaded', here, await evaluate(BROKEN_IMAGES))
+      report(errors, 'control without a name', here, await evaluate(NAMELESS))
+      report(warnings, 'not in the site font', here, await evaluate(OTHER_FONT))
+    }
     console.log(`checked ${path}`)
   }
 
@@ -266,10 +272,13 @@ try {
       const where = `${path} ${theme}`
       report(errors, 'contrast under AA', where, await evaluate(CONTRAST))
     }
-    await viewport(320, 700, true)
-    await sleep(200)
-    report(errors, 'cut off by the window', path, await evaluate(CUT_OFF))
-    report(errors, 'tap target under 24x24', path, await evaluate(TARGETS))
+    for (const look of ['dark', 'night']) {
+      await viewport(320, 700, true)
+      await open(`${BASE}${path}`, look)
+      const where = `${path} ${look} 320`
+      report(errors, 'cut off by the window', where, await evaluate(CUT_OFF))
+      report(errors, 'tap target under 24x24', where, await evaluate(TARGETS))
+    }
   }
   report(errors, 'uncaught error', 'any page', pageErrors)
 } catch (error) {

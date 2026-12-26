@@ -2,6 +2,7 @@
 import Layout from '../../layouts/Layout.astro'
 import Header from '../Header.astro'
 import Bento from '../Bento.astro'
+import Appearance from '../Appearance.astro'
 import Horizon from '../Horizon.astro'
 import Experience from '../Experience.astro'
 import Projects from '../Projects/Projects.astro'
@@ -41,12 +42,36 @@ const locales = {
   </main>
   <Nav />
   <Footer />
+  <Appearance />
 </Layout>
 
 <style>
-  /* The sky starts at the very top, behind the header (100px) */
-  .home {
+  /* Pixel style: the sky starts at the very top, behind the header (100px) */
+  :global([data-style='pixel']) .home {
+    position: relative;
     margin-top: -100px;
     padding-top: 100px;
+  }
+
+  /* No stars behind the menu */
+  :global([data-style='pixel']) .home::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -1;
+    height: 9rem;
+    background: linear-gradient(var(--sky) 6rem, transparent);
+  }
+
+  :global([data-style='pixel']) {
+    --sky: #070b20;
+  }
+
+  :global([data-style='pixel'][data-moon='blood']) {
+    --sky: #12070f;
+  }
+
+  :global([data-style='pixel'][data-theme='light']) {
+    --sky: #86aea0;
   }
 </style>

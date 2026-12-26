@@ -47,7 +47,7 @@ Node: `engines.node` = `24.x` (Astro 7 pide >= 22.23.4; Vercel toma esta versió
 | Framework | Astro 7 (`output: 'static'`, `@astrojs/vercel`), `ClientRouter` (view transitions) |
 | Islas | Preact 10 (`.jsx`). Solo `ProjectsGallery` se hidrata (`client:visible`). **No subir a Preact 11**: con `@astrojs/preact` 6.1 la isla no hidrata y no da ningún error |
 | Estilos | CSS plano: `<style>` scoped en cada `.astro` + tokens globales en `src/layouts/Layout.astro`. **Sin Tailwind** |
-| Fuente | Títulos (secciones, proyectos y sus bloques): Jacquard 24 (`src/assets/fonts`, letras latinas; licencia OFL). Todo lo demás: `@fontsource-variable/onest`, solo subset latin: `@font-face` inline + `preload` en `Layout.astro` (no reimportar el paquete completo) |
+| Fuente | Todo: `@fontsource-variable/onest`, solo subset latin: `@font-face` inline + `preload` en `Layout.astro` (no reimportar el paquete completo). En el estilo pixel, los títulos usan Jacquard 24 (`--font-title`; `src/assets/fonts`, letras latinas, licencia OFL): se descarga solo ahí |
 | Galería | PhotoSwipe 5 (`src/load-gallery.js`, importado solo desde `Project.astro`; se inicializa en `astro:page-load` y avisa con `gallery:change` qué imagen quedó) |
 | SEO | `src/components/SEO.astro`, `@astrojs/sitemap` con i18n, `public/robots.txt` |
 | Lenguaje | JS + TS en el frontmatter de `.astro` (`astro/tsconfigs/base`, `jsxImportSource: preact`) |
@@ -69,9 +69,10 @@ src/
     site.js                               -> URLs, canonical/hreflang, JSON-LD (Person, ProfilePage, WebSite, proyectos) y datos de contacto/redes
     markdown.js                           -> generadores de llms.txt, llms-full.txt y las versiones .md
   components/
-    Horizon.astro                         -> el cielo detrás del bento y el paisaje donde termina la primera pantalla
-    PixelIcon.astro                       -> un dibujo de scripts/pixel/logos.mjs como SVG en el HTML
-    SectionTitle.astro                    -> título de sección: ícono pixelado + letra gótica
+    Horizon.astro                         -> (pixel) el cielo detrás del bento y el paisaje donde termina la primera pantalla
+    Appearance.astro                      -> el panel del botón de sol/luna: claro/oscuro y clásico/pixel fantasy
+    PixelIcon.astro                       -> un dibujo de scripts/pixel/logos.mjs como SVG en el HTML (solo se ve en el estilo pixel)
+    SectionTitle.astro                    -> título de sección, con el ícono y la letra de cada estilo
     SEO.astro                             -> <head>: meta, OG, hreflang, link text/markdown y JSON-LD (usa lib/site.js)
     page/Page.astro                       -> home + <title>/<meta description> por idioma (hardcodeados)
     page/Project.astro                    -> página de proyecto: portada a pantalla completa, visor + panel, "Continuará…"
@@ -79,7 +80,7 @@ src/
     project/Toy.astro, project/toys/*     -> el bloque interactivo propio de cada proyecto (uno por `toy`)
     Bento, Experience, Skills, Contact, Nav, Header, Footer (.astro)
     Projects/ProjectsGallery.jsx, ProjectsGalleryCard.jsx (Preact) + styles/*.css
-    dom/*.js                              -> JS vanilla de cada sección (tema, nav, bento) + reveal.js (entradas por scroll)
+    dom/*.js                              -> JS vanilla de cada sección (apariencia, nav, bento) + reveal.js (entradas por scroll)
     dom/project-stage.js                  -> la portada que se achica con el scroll hasta el visor (desktop)
     dom/project-viewer.js                 -> visor: miniaturas en desktop, tira que se desliza en mobile
     dom/stack-panel.js                    -> la hoguera de Tecnologías: elegir una reliquia enciende dónde la usó
@@ -154,7 +155,7 @@ Claude Code las carga solo. Si usás otro agente (Codex, Gemini), abrí la que c
 
 - **Animaciones ligadas al scroll: longhands, nunca el shorthand.** Vite 8 minifica con lightningcss, que fusiona `animation` + `animation-timeline: scroll()` en `animation: … scroll()`, un valor inválido que el navegador descarta: en dev anda y en producción el header no se esconde ni aparece el nav de abajo. Header y Nav usan `animation-name`/`-timing-function`/`-fill-mode`/`-timeline` por separado.
 - **Entradas por scroll = `data-reveal='up|down|left|right|fade|zoom'`.** El CSS (`Layout.astro`) oculta solo con `html.js` y sin movimiento reducido; `dom/reveal.js` pone `data-revealed` con un IntersectionObserver, escalona por tanda (70 ms, tope 3 pasos, sin escalonado en mobile) y toma solo los nodos que se agreguen después. Estado en atributos, no en clases (Preact las pisa). No marcar el bento (LCP) ni anidar `data-reveal`. Detalle en la skill `diseno-portafolio`.
-- **`<html>` se reescribe en cada navegación.** ClientRouter copia los atributos del documento entrante: el script inline del `<head>` repone `js`, `dark` y `data-theme` en `astro:before-swap`. Toda marca nueva en `<html>` va ahí.
+- **`<html>` se reescribe en cada navegación.** ClientRouter copia los atributos del documento entrante: el script inline del `<head>` repone `js`, `dark`, `data-theme`, `data-style` y `data-moon` en `astro:before-swap`. Toda marca nueva en `<html>` va ahí.
 - **Las redirecciones van en `vercel.json` con `(/?)` al final.** Los `redirects` de `astro.config.mjs` generan solo la versión sin barra, y la URL indexada la lleva.
 - **`<html>` y `<main>` esconden el desborde horizontal**: lo que se sale del ancho queda cortado sin barra de scroll. Lo mide `check:ui`. La página de proyecto lo devuelve a `visible`: con `overflow` puesto, el `position: sticky` del visor no anda.
 - **`rangeStart`/`rangeEnd` de una animación con `ScrollTimeline` van como texto (`'0px'`).** Chrome ignora `CSS.px()` ahí sin dar error, y la animación se estira a toda la página. `project-stage.js` lo comprueba y, si el rango no quedó, mueve la animación desde el evento de scroll.
@@ -164,7 +165,9 @@ Claude Code las carga solo. Si usás otro agente (Codex, Gemini), abrí la que c
 - **La galería puede romperse sin dar error.** Tras actualizar Astro, Preact o `@astrojs/preact`, verificá en el navegador que en `#projects` el botón "Ver Todos" muestre más proyectos y que el filtro por tecnología funcione (`check:reveal` lo prueba). Si `<astro-island>` sigue con el atributo `ssr`, no hidrató.
 - **El panel del navegador oculto no pinta frames** (≈3 fps, sin `requestAnimationFrame`): lo animado puede verse vacío ahí sin que haya bug. Confirmá con `npm run check:reveal`.
 - **Tema invertido**: en `Layout.astro`, los tokens bajo `[data-theme='light']` intercambian valores (`--white` es oscuro, `--light-background` es oscuro, etc.). Usá las variables semánticas (`--white`, `--black`, `--light-blue`…) tal como ya se usan; no inventes colores literales ni "arregles" los nombres sin migrar todos los componentes.
-- **Tres paletas:** claro = amanecer, oscuro = noche azul y, dentro del oscuro, luna de sangre (`data-moon='blood'` en `<html>`; `?luna=roja` la muestra ya, `?luna=normal` la apaga). Un color nuevo se define en las tres. El fondo de cada una está también en `scripts/pixel/palettes.mjs` (`ground`): si cambia uno, cambiar el otro y correr `npm run pixel`, o se ve el borde de las escenas.
+- **Dos estilos, cinco apariencias.** El **clásico** es el que ve todo el mundo al entrar (claro y oscuro); el **pixel fantasy** se activa desde el botón de sol/luna (`Appearance.astro` + `dom/appearance.js`) y pone `data-style='pixel'` en `<html>`: amanecer (claro), noche azul (oscuro) y luna de sangre (`data-moon='blood'`, solo ahí). Links directos: `?estilo=pixel`, `?estilo=clasico`, `?luna=roja`, `?luna=normal`. **El CSS base es el clásico**; todo lo pixel va bajo `[data-style='pixel']`. Un color nuevo se define en las cinco.
+- **Los fondos de las escenas** (`ground` en `scripts/pixel/palettes.mjs`) son el `--dark-background` de cada paleta pixel: si cambia uno, cambiar el otro y correr `npm run pixel`, o se ve el borde.
+- **Lo que es de un solo estilo** lleva `classic-only` o `pixel-only`; donde hay dos íconos, el padre lleva `data-icons` y adentro van el SVG clásico y su `PixelIcon`. Así el HTML es uno solo y los fondos de un estilo no se descargan en el otro.
 - **La función de `blood-moon.js` no puede usar nada de afuera**: `Layout.astro` la imprime como texto en el `<head>`.
 - **`src/assets/pixel` no se incrusta en el CSS** (`assetsInlineLimit` en `astro.config.mjs`): en base64 el CSS de la home pasa de 9 a 43 KB.
 - **El arte pixelado no pasa por `<Image>`**: recomprimido, los píxeles se ensucian. Va con `<img>`, como fondo CSS o, los íconos, con `PixelIcon.astro`.

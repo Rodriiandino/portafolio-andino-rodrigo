@@ -34,7 +34,7 @@ export const ui = {
     'experience.details': 'Ver detalle',
     'projects.btn': 'Ver todos',
     'skills.intro':
-      'Mi equipo para cada viaje. Elegí una tecnología y mirá en qué proyectos, trabajo o tesis la usé.',
+      'Las que uso para trabajar. Elegí una y mirá en qué proyectos, trabajo o tesis la usé.',
     'skills.coreLabel': 'Tecnologías principales',
     'skills.lightsLabel': 'Dónde las usé',
     'skills.used': 'la usé ahí',
@@ -94,8 +94,11 @@ Me gusta enfrentar nuevos desafíos, aprender tecnologías emergentes y trabajar
     'projects.lessTech': 'Ver menos',
     'experience.btnContext': 'sobre',
     'bento.portraitAlt':
+      'Retrato de Rodrigo Andino, morocho de ojos marrones, pelo corto y con una chomba negra',
+    'bento.pixelPortraitAlt':
       'Retrato en pixel art de Rodrigo Andino, morocho de ojos marrones, pelo corto y con una chomba negra',
-    'contact.imgAlt':
+    'contact.imgAlt': 'Foto de Rodrigo Andino con una chomba gris',
+    'contact.pixelImgAlt':
       'Retrato en pixel art de Rodrigo Andino con una chomba gris',
     'gallery.close': 'Cerrar',
     'gallery.label': 'Galería de imágenes del proyecto',
@@ -119,7 +122,13 @@ Me gusta enfrentar nuevos desafíos, aprender tecnologías emergentes y trabajar
     'aria.socialNav': 'Redes sociales',
     'aria.contactLinks': 'Formas de contacto',
     'aria.changeLang': 'Cambiar idioma a inglés',
-    'aria.darkMode': 'Modo oscuro',
+    'appearance.title': 'Apariencia',
+    'appearance.style': 'Estilo',
+    'appearance.classic': 'Clásico',
+    'appearance.pixel': 'Pixel fantasy',
+    'appearance.mode': 'Modo',
+    'appearance.light': 'Claro',
+    'appearance.dark': 'Oscuro',
     'aria.codeOf': 'Código de',
     'aria.demoOf': 'Demo de',
     'link.code': 'Código',
@@ -159,7 +168,7 @@ Me gusta enfrentar nuevos desafíos, aprender tecnologías emergentes y trabajar
     'experience.details': 'Show details',
     'projects.btn': 'See all',
     'skills.intro':
-      'My gear for every journey. Pick a technology to see the projects, job or thesis where I used it.',
+      'The ones I work with. Pick one to see the projects, job or thesis where I used it.',
     'skills.coreLabel': 'Main technologies',
     'skills.lightsLabel': 'Where I used them',
     'skills.used': 'used here',
@@ -218,8 +227,11 @@ Don't hesitate to reach out! I'm always open to new challenges. 🚀`,
     'projects.lessTech': 'Show less',
     'experience.btnContext': 'about',
     'bento.portraitAlt':
+      'Portrait of Rodrigo Andino, dark-haired with brown eyes, short hair and a black polo shirt',
+    'bento.pixelPortraitAlt':
       'Pixel art portrait of Rodrigo Andino, dark-haired with brown eyes, short hair and a black polo shirt',
-    'contact.imgAlt':
+    'contact.imgAlt': 'Photo of Rodrigo Andino wearing a grey polo shirt',
+    'contact.pixelImgAlt':
       'Pixel art portrait of Rodrigo Andino wearing a grey polo shirt',
     'gallery.close': 'Close',
     'gallery.label': 'Project image gallery',
@@ -244,7 +256,13 @@ Don't hesitate to reach out! I'm always open to new challenges. 🚀`,
     'aria.socialNav': 'Social media',
     'aria.contactLinks': 'Contact options',
     'aria.changeLang': 'Switch language to Spanish',
-    'aria.darkMode': 'Dark mode',
+    'appearance.title': 'Appearance',
+    'appearance.style': 'Style',
+    'appearance.classic': 'Classic',
+    'appearance.pixel': 'Pixel fantasy',
+    'appearance.mode': 'Mode',
+    'appearance.light': 'Light',
+    'appearance.dark': 'Dark',
     'aria.codeOf': 'Code for',
     'aria.demoOf': 'Demo of',
     'link.code': 'Code',

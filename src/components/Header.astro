@@ -7,6 +7,8 @@ import {
   IconMoon,
   IconSun
 } from './icons/icons'
+import { GLYPHS } from '../../scripts/pixel/logos.mjs'
+import PixelIcon from './PixelIcon.astro'
 
 const { currentLocale = 'es' } = Astro
 
@@ -23,9 +25,11 @@ const otherLang = currentLocale === 'en' ? 'es' : 'en'
     href={currentLocale === 'es' ? '/' : '/en/'}
     class='header__logo'
     aria-label={t('aria.logoHome')}
+    data-icons
   >
     <IconLogo />
     <IconLogoLight />
+    <PixelIcon rows={GLYPHS.logo} />
   </a>
   <nav class='header__nav' aria-label={t('aria.mainNav')}>
     <ul class='nav__lists'>
@@ -52,18 +56,24 @@ const otherLang = currentLocale === 'en' ? 'es' : 'en'
       class='utils__button'
       hreflang={otherLang}
       aria-label={t('aria.changeLang')}
+      data-icons
     >
       <IconLanguage />
+      <PixelIcon rows={GLYPHS.globe} />
     </a>
     <button
       type='button'
       class='utils__button'
-      btn-switch-theme
-      aria-label={t('aria.darkMode')}
-      aria-pressed='false'
+      popovertarget='appearance'
+      aria-label={t('appearance.title')}
+      data-appearance
+      data-icons
     >
       <IconMoon />
       <IconSun />
+      <PixelIcon rows={GLYPHS.moon} class='icon-moon' />
+      <PixelIcon rows={GLYPHS.sun} class='icon-sun' />
+      <PixelIcon rows={GLYPHS.sword} class='pixel-hint' />
     </button>
   </div>
 </header>
@@ -120,6 +130,7 @@ const otherLang = currentLocale === 'en' ? 'es' : 'en'
   }
 
   .header__logo {
+    color: var(--white);
     justify-content: flex-start;
   }
 
@@ -197,6 +208,16 @@ const otherLang = currentLocale === 'en' ? 'es' : 'en'
   .utils__button:hover {
     box-shadow: var(--shadow-elevation-medium);
     transition: all 0.6s;
+  }
+
+  .header :global(.pixel-icon) {
+    width: 36px;
+    height: 36px;
+  }
+
+  .utils__button {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
   }
 
   @media (max-width: 850px) {

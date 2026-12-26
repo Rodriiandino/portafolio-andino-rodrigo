@@ -2,7 +2,15 @@
 import { useTranslations } from '../../i18n/utils'
 import Layout from '../../layouts/Layout.astro'
 import convertTitleToURL from '../utils/convert_title_to_url'
-import { IconLanguage } from '../../components/icons/icons'
+import {
+  IconCode,
+  IconDemo,
+  IconLanguage,
+  IconMoon,
+  IconSun
+} from '../../components/icons/icons'
+import { skillsData } from '../../data/skills.js'
+import Appearance from '../Appearance.astro'
 import BlockTitle from '../project/BlockTitle.astro'
 import Toy from '../project/Toy.astro'
 import PixelIcon from '../PixelIcon.astro'
@@ -56,16 +64,29 @@ const facts = [
   }
 ].filter(Boolean)
 
+// The brand icon of each technology, where there is one (classic style)
+const icons = new Map(
+  Object.values(skillsData)
+    .flat()
+    .map(({ name, icon }) => [name, icon])
+)
+const technologies = project.technologies.map(name => ({
+  name,
+  icon: icons.get(name.replace('Vercel AI SDK', 'AI SDK'))
+}))
+
 const links = [
   project.deploy.demo && {
     href: project.deploy.demo,
     text: t('project.viewDemo'),
-    icon: GLYPHS.arrow
+    Icon: IconDemo,
+    drawing: GLYPHS.arrow
   },
   project.github && {
     href: project.github,
     text: t('project.viewCode'),
-    icon: GLYPHS.github
+    Icon: IconCode,
+    drawing: GLYPHS.github
   }
 ].filter(Boolean)
 
@@ -144,7 +165,11 @@ const seoDescription = fitSentences(project.description)
     style={`--accent-solid: ${project.accent}; --ratio: ${ratio.toFixed(4)}`}
   >
     <div class='project__bar'>
-      <a href={`${homePath(currentLocale)}#projects`} class='project__pill'>
+      <a
+        href={`${homePath(currentLocale)}#projects`}
+        class='project__pill'
+        data-icons
+      >
         <svg
           aria-hidden='true'
           viewBox='0 0 24 24'
@@ -156,16 +181,33 @@ const seoDescription = fitSentences(project.description)
         >
           <path d='M10.5 19.5 3 12l7.5-7.5M3 12h18'></path>
         </svg>
+        <PixelIcon rows={GLYPHS.back} class='project__back' />
         {t('project.back')}
       </a>
       <a
         href={projectPath(otherLocale, index)}
         hreflang={otherLocale}
-        class='project__pill project__pill--language'
+        class='project__pill project__pill--icon'
         aria-label={t('aria.changeLang')}
+        data-icons
       >
         <IconLanguage />
+        <PixelIcon rows={GLYPHS.globe} />
       </a>
+      <button
+        type='button'
+        popovertarget='appearance'
+        class='project__pill project__pill--icon'
+        aria-label={t('appearance.title')}
+        data-appearance
+        data-icons
+      >
+        <IconMoon />
+        <IconSun />
+        <PixelIcon rows={GLYPHS.moon} class='icon-moon' />
+        <PixelIcon rows={GLYPHS.sun} class='icon-sun' />
+        <PixelIcon rows={GLYPHS.sword} class='pixel-hint' />
+      </button>
     </div>
 
     {/* Decoration: the same image, with its text, is in the viewer */}
@@ -184,7 +226,7 @@ const seoDescription = fitSentences(project.description)
       </div>
       <div class='cover__scrim' data-cover-scrim></div>
     </div>
-    <div class='land' aria-hidden='true'></div>
+    <div class='land pixel-only' aria-hidden='true'></div>
 
     <div class='hero'>
       <div class='hero__content' data-hero-content>
@@ -203,9 +245,21 @@ const seoDescription = fitSentences(project.description)
               target='_blank'
               rel='noopener noreferrer'
               class:list={['button', { 'button--quiet': i > 0 }]}
+              data-icons
             >
               {text}
               <span class='sr-only'>({t('a11y.newTab')})</span>
+              <svg
+                aria-hidden='true'
+                viewBox='0 0 24 24'
+                fill='none'
+                stroke='currentColor'
+                stroke-width='2'
+                stroke-linecap='round'
+                stroke-linejoin='round'
+              >
+                <path d='M7 17 17 7M8 7h9v9'></path>
+              </svg>
               <PixelIcon rows={GLYPHS.arrow} />
             </a>
           ))}
@@ -213,8 +267,20 @@ const seoDescription = fitSentences(project.description)
             href='#details'
             class:list={['button', links.length ? 'button--round' : '']}
             aria-label={links.length ? t('project.viewDetails') : undefined}
+            data-icons
           >
             {!links.length && t('project.viewDetails')}
+            <svg
+              aria-hidden='true'
+              viewBox='0 0 24 24'
+              fill='none'
+              stroke='currentColor'
+              stroke-width='2'
+              stroke-linecap='round'
+              stroke-linejoin='round'
+            >
+              <path d='M12 4v16m-6-6 6 6 6-6'></path>
+            </svg>
             <PixelIcon rows={GLYPHS.down} />
           </a>
         </div>
@@ -308,8 +374,9 @@ const seoDescription = fitSentences(project.description)
         <div class='block' data-shot='1'>
           <BlockTitle icon='built'>{t('project.builtWith')}</BlockTitle>
           <ul class='stack'>
-            {project.technologies.map(name => (
-              <li>
+            {technologies.map(({ name, icon }) => (
+              <li data-icons>
+                {icon && <Fragment set:html={icon} />}
                 <PixelIcon rows={technologyIcon(name)} />
                 {name}
               </li>
@@ -356,14 +423,16 @@ const seoDescription = fitSentences(project.description)
 
         {links.length > 0 && (
           <div class='block panel__links'>
-            {links.map(({ href, text, icon }) => (
+            {links.map(({ href, text, Icon, drawing }) => (
               <a
                 href={href}
                 target='_blank'
                 rel='noopener noreferrer'
                 class='button button--quiet'
+                data-icons
               >
-                <PixelIcon rows={icon} />
+                <Icon />
+                <PixelIcon rows={drawing} />
                 {text}
                 <span class='sr-only'>({t('a11y.newTab')})</span>
               </a>
@@ -424,6 +493,7 @@ const seoDescription = fitSentences(project.description)
     projectStage()
     projectViewer()
   </script>
+  <Appearance />
 </Layout>
 
 <style>
@@ -447,7 +517,7 @@ const seoDescription = fitSentences(project.description)
     --accent: color-mix(in oklab, var(--accent-solid) 34%, #0a2233);
   }
 
-  :global([data-theme='light']) .project {
+  :global([data-style='pixel'][data-theme='light']) .project {
     --land-wide: url('../../assets/pixel/land-dawn.webp');
     --land-small: url('../../assets/pixel/land-dawn-s.webp');
   }
@@ -498,7 +568,7 @@ const seoDescription = fitSentences(project.description)
     gap: 0.5rem;
     padding: 0.5rem 1rem;
     border: 1px solid var(--accent-solid);
-    border-radius: 99px;
+    border-radius: var(--radius-control);
     background: var(--black);
     color: var(--white);
     font-weight: 600;
@@ -510,13 +580,34 @@ const seoDescription = fitSentences(project.description)
     height: 1.2rem;
   }
 
-  .project__pill--language {
-    padding: 0.5rem;
+  .project__pill:first-child {
+    margin-right: auto;
   }
 
-  .project__pill--language :global(svg) {
+  .project__pill--icon {
+    padding: 0.4rem;
+    cursor: pointer;
+  }
+
+  .project__pill--icon :global(svg:not(.pixel-hint)) {
     width: 1.8rem;
     height: 1.8rem;
+  }
+
+  :global([data-style='pixel']) .project__pill {
+    border: 3px solid var(--accent-solid);
+    background: linear-gradient(180deg, var(--dark-blue), var(--black));
+  }
+
+  .project__pill :global(.project__back) {
+    width: 32px;
+    height: 26px;
+  }
+
+  .project__pill--icon :global(.pixel-icon) {
+    width: 36px;
+    height: 36px;
+    margin: -0.25rem;
   }
 
   /* Cover. On phones it stays behind and the sheet slides over it; on wide
@@ -560,19 +651,24 @@ const seoDescription = fitSentences(project.description)
   .cover__scrim {
     position: absolute;
     inset: 0;
+    --shade: linear-gradient(
+      to top,
+      var(--dark-background) 6%,
+      color-mix(in srgb, var(--dark-background) 80%, transparent) 30%,
+      transparent 75%
+    );
+    background: var(--shade);
+  }
+
+  :global([data-style='pixel']) .cover__scrim {
     background:
       var(--land) bottom center / var(--land-size) repeat-x,
-      linear-gradient(
-        to top,
-        var(--dark-background) 6%,
-        color-mix(in srgb, var(--dark-background) 80%, transparent) 30%,
-        transparent 75%
-      );
+      var(--shade);
     image-rendering: pixelated;
   }
 
-  /* The ground comes up behind the text, as tall as the text needs, and breaks
-     into pixels over the picture */
+  /* The ground comes up behind the text, as tall as the text needs, and fades
+     into the picture. In the pixel style it breaks into pixels instead */
   .hero__content,
   .next__content {
     position: relative;
@@ -585,14 +681,20 @@ const seoDescription = fitSentences(project.description)
     position: absolute;
     inset: -9rem calc(var(--gutter) * -1) calc(var(--below) * -1);
     z-index: -1;
+    background: color-mix(in srgb, var(--dark-background) 90%, transparent);
+    mask: linear-gradient(transparent, #000 10rem);
+    pointer-events: none;
+  }
+
+  :global([data-style='pixel']) .hero__content::before,
+  :global([data-style='pixel']) .next__content::before {
     background: var(--dark-background);
     mask:
       linear-gradient(#000 0 0) bottom / 100% calc(100% - 159px) no-repeat,
       url('../../assets/pixel/dissolve.webp') top left / 32px 160px repeat-x;
-    pointer-events: none;
   }
 
-  .hero__content::before {
+  :global([data-style='pixel']) .hero__content::before {
     background: var(--land) bottom center / var(--land-size) repeat-x
       var(--dark-background);
     image-rendering: pixelated;
@@ -633,12 +735,19 @@ const seoDescription = fitSentences(project.description)
   }
 
   .hero__title {
-    font-family: 'Jacquard 24', var(--font-body);
+    font-size: clamp(2.3rem, 1.4rem + 4.2vw, 5rem);
+    font-weight: 700;
+    line-height: 1.05;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+
+  :global([data-style='pixel']) .hero__title {
+    font-family: var(--font-title);
     font-size: clamp(3.4rem, 2.2rem + 5.4vw, 7rem);
     font-weight: 400;
     line-height: 0.88;
     text-transform: none;
-    overflow-wrap: anywhere;
   }
 
   .hero__tagline {
@@ -646,6 +755,7 @@ const seoDescription = fitSentences(project.description)
     margin-top: 0.9rem;
     color: var(--accent);
     font-family: var(--font-body);
+    text-transform: none;
     font-size: var(--step-0);
     font-weight: 600;
     line-height: 1.3;
@@ -665,7 +775,7 @@ const seoDescription = fitSentences(project.description)
     gap: 0.5rem;
     padding: 0.6rem 1.35rem;
     border: 2px solid var(--accent-solid);
-    border-radius: 99px;
+    border-radius: var(--radius-control);
     background: var(--accent-solid);
     color: var(--accent-ink);
     font-weight: 700;
@@ -675,6 +785,11 @@ const seoDescription = fitSentences(project.description)
 
   .button:active {
     transform: scale(0.97);
+  }
+
+  .button :global(svg) {
+    width: 1.35rem;
+    height: 1.35rem;
   }
 
   .button :global(.pixel-icon) {
@@ -843,28 +958,46 @@ const seoDescription = fitSentences(project.description)
     gap: 0.6rem;
   }
 
-  /* What the hero carries: one slot each */
   .stack li {
-    min-height: 3.25rem;
+    min-height: 2.4rem;
     display: flex;
     align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.95rem;
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    border-radius: 99px;
+    font-weight: 550;
+  }
+
+  .stack :global(svg) {
+    width: 1.4rem;
+    height: 1.4rem;
+    color: var(--accent);
+  }
+
+  /* What the hero carries: one slot each */
+  :global([data-style='pixel']) .stack li {
+    min-height: 3.25rem;
     gap: 0.6rem;
     padding: 0.4rem 1rem 0.4rem 0.6rem;
-    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
-    border-radius: 1rem;
+    border-radius: 0.6rem;
     background: color-mix(in srgb, var(--accent-solid) 8%, transparent);
-    font-weight: 550;
   }
 
   .stack :global(.pixel-icon) {
     width: 36px;
     height: 36px;
+    color: inherit;
   }
 
   .learnings {
     display: grid;
     gap: 0.7rem;
     padding-left: 1.1rem;
+    list-style: disc;
+  }
+
+  :global([data-style='pixel']) .learnings {
     list-style: square;
   }
 
@@ -993,9 +1126,18 @@ const seoDescription = fitSentences(project.description)
   }
 
   .next__name {
-    font-family: 'Jacquard 24', var(--font-body);
+    font-size: clamp(2rem, 1.3rem + 3.4vw, 4rem);
+    font-weight: 700;
+    line-height: 1.1;
+    text-transform: uppercase;
+  }
+
+  :global([data-style='pixel']) .next__name {
+    font-family: var(--font-title);
     font-size: clamp(3rem, 2rem + 4.4vw, 5.5rem);
+    font-weight: 400;
     line-height: 0.95;
+    text-transform: none;
   }
 
   .next__tagline {
@@ -1075,6 +1217,10 @@ const seoDescription = fitSentences(project.description)
     }
 
     .hero__title {
+      font-size: clamp(1.8rem, 9svh, 2.6rem);
+    }
+
+    :global([data-style='pixel']) .hero__title {
       font-size: clamp(2.4rem, 13svh, 3.4rem);
     }
 

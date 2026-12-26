@@ -14,9 +14,9 @@ más caro. Corré los que correspondan al cambio, no todos siempre.
 | `npm run lint` | segundos | Errores de JS y de accesibilidad en el marcado |
 | `npm run build` | segundos | Imports rotos, `getStaticPaths`, APIs de Astro mal usadas |
 | `npm run check:site` | 1 s | En el HTML **compilado**: links, anclas e imágenes rotas, `id` repetidos, canonical, hreflang recíproco, JSON-LD que apunta a la nada, `llms.txt` y sitemap completos, todos los proyectos enlazados desde la home, la 404, animación ligada al scroll que lightningcss rompió, peso de la home |
-| `npm run check:ui` | ~30 s | En Chrome: contenido cortado de 320 a 1920 px, contraste AA en las tres paletas, zonas táctiles chicas, controles sin nombre, imágenes que no cargan, tipografía que no es la del sitio |
-| `npm run check:reveal` | ~2 min | Entradas por scroll, ClientRouter, movimiento reducido, sin JS, foco, header y nav, "Ver todos", filtros, el panel de Tecnologías y la luna de sangre |
-| `npm run check:project` | ~2 min | En las 32 páginas de proyecto: que la portada encaje en el visor y que responda cada bloque interactivo. Además miniaturas, lightbox, tira y pantalla apaisada en celular, ida y vuelta, movimiento reducido, sin JS |
+| `npm run check:ui` | ~2 min | En Chrome: contenido cortado de 320 a 1920 px en los dos estilos, contraste AA en las cinco apariencias (`LOOKS` en `scripts/lib/chrome.mjs`), zonas táctiles chicas, controles sin nombre, imágenes que no cargan, tipografía que no es la del sitio |
+| `npm run check:reveal` | ~2 min | Entradas por scroll, ClientRouter, movimiento reducido, sin JS, foco, header y nav, "Ver todos", filtros, el panel de Tecnologías, el de apariencia y la luna de sangre |
+| `npm run check:project` | ~2 min | En las 32 páginas de proyecto (las de español en el estilo clásico, las de inglés en el pixel): que la portada encaje en el visor y que responda cada bloque interactivo. Además miniaturas, lightbox, tira y pantalla apaisada en celular, ida y vuelta, movimiento reducido, sin JS |
 | `npm run capture` | ~1 min | Nada por sí solo: saca las capturas para **mirarlas** |
 
 `npm run check` encadena los cuatro primeros. Los cuatro últimos
@@ -53,7 +53,7 @@ npm run with:preview -- "npm run capture -- --only=projects --lang=es"
 ```
 
 Quedan en `.captures/` (fuera de git) con nombres como
-`home-mobile-dark-projects.png`. Mirá **las tres paletas** (la luna de sangre sale como `blood`), desktop y mobile. Para el
+`home-mobile-dark-projects.png`. Mirá los dos estilos: clásico (`light`, `dark`) y pixel (`dawn`, `night`, `blood`), desktop y mobile. Con `--theme=night` sale uno solo. Para el
 antes y después, sacá las del `main` con `--out=.captures/antes`.
 
 ## Trampas

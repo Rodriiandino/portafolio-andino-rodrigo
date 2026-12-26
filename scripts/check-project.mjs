@@ -5,6 +5,7 @@
 // - phones: the images are a strip that is swiped, and nothing else moves; on
 //   its side, the buttons and a whole image fit
 // - every interactive block answers, in both languages
+// - the Spanish pages in the classic style and the English ones in the pixel one
 // - card → project → next project → back, with the scripts still working
 // - the lightbox opens, and the viewer stays on the image it closed with
 // - reduced motion and no JS: everything is there, nothing travels
@@ -45,6 +46,12 @@ try {
   process.exit(1)
 }
 const { send, evaluate, viewport, pageErrors } = browser
+
+// Every page is checked once per language: Spanish in the classic style and
+// English in the pixel one
+await send('Page.addScriptToEvaluateOnNewDocument', {
+  source: `try { localStorage.setItem('estilo-portafolio-andino', location.pathname.startsWith('/en/') ? 'pixel' : 'classic') } catch {}`
+})
 
 const goto = async path => {
   await send('Page.navigate', { url: `${BASE}${path}` })

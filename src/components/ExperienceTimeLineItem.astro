@@ -85,8 +85,14 @@ const t = useTranslations(currentLocale)
     width: 0.75rem;
     height: 0.75rem;
     margin-top: 0.375rem;
-    background-color: var(--ember);
+    background-color: var(--sky-blue);
+    border-radius: 50%;
     left: -0.3rem;
+  }
+
+  :global([data-style='pixel']) .timeline__separator {
+    background-color: var(--ember);
+    border-radius: 0;
   }
 
   .timeline__time {
@@ -154,7 +160,7 @@ const t = useTranslations(currentLocale)
     width: fit-content;
     min-height: 2rem;
     padding: 0.2rem 1rem;
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-control);
     background-color: var(--white);
     cursor: pointer;
     color: var(--black);

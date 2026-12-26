@@ -3,11 +3,10 @@
 // the images are drawn by scripts/pixel-art.mjs
 ---
 
-<div class='horizon' aria-hidden='true'></div>
+<div class='horizon pixel-only' aria-hidden='true'></div>
 
 <style>
   .horizon {
-    --sky: #070b20;
     --land: url('../assets/pixel/horizon-night.webp');
     --land-small: url('../assets/pixel/horizon-night-s.webp');
     position: relative;
@@ -18,13 +17,11 @@
   }
 
   :global([data-theme='dark'][data-moon='blood']) .horizon {
-    --sky: #12070f;
     --land: url('../assets/pixel/horizon-blood.webp');
     --land-small: url('../assets/pixel/horizon-blood-s.webp');
   }
 
   :global([data-theme='light']) .horizon {
-    --sky: #86aea0;
     --land: url('../assets/pixel/horizon-dawn.webp');
     --land-small: url('../assets/pixel/horizon-dawn-s.webp');
   }
@@ -35,6 +32,7 @@
     position: absolute;
     inset: auto 0 0;
     height: 200rem;
+    /* --sky: Page.astro */
     background: var(--sky) var(--land) bottom center / 2560px auto repeat-x;
     image-rendering: pixelated;
   }

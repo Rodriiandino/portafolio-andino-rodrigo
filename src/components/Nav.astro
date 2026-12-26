@@ -12,6 +12,9 @@ import {
   IconSunNav,
   IconTech
 } from './icons/icons'
+import { GLYPHS } from '../../scripts/pixel/logos.mjs'
+import { ICONS } from '../../scripts/pixel/sprites.mjs'
+import PixelIcon from './PixelIcon.astro'
 
 const { currentLocale = 'es' } = Astro
 const otherLang = currentLocale === 'en' ? 'es' : 'en'
@@ -26,10 +29,12 @@ const t = useTranslations(currentLocale)
         <a
           href={currentLocale === 'es' ? '/' : '/en/'}
           class='item tooltip'
+          data-icons
           aria-label={t('nav.home')}
           data-section='home'
         >
           <IconHouse />
+          <PixelIcon rows={GLYPHS.castle} />
           <span class='tooltip__text'>{t('nav.home')}</span>
         </a>
       </li>
@@ -37,27 +42,47 @@ const t = useTranslations(currentLocale)
         <a
           href='#experience'
           class='item tooltip'
+          data-icons
           aria-label={t('nav.experience')}
         >
           <IconExperience />
+          <PixelIcon rows={ICONS.experience} />
           <span class='tooltip__text'>{t('nav.experience')}</span>
         </a>
       </li>
       <li>
-        <a href='#projects' class='item tooltip' aria-label={t('nav.projects')}>
+        <a
+          href='#projects'
+          class='item tooltip'
+          data-icons
+          aria-label={t('nav.projects')}
+        >
           <IconProjects />
+          <PixelIcon rows={ICONS.projects} />
           <span class='tooltip__text'>{t('nav.projects')}</span>
         </a>
       </li>
       <li>
-        <a href='#skills' class='item tooltip' aria-label={t('nav.skills')}>
+        <a
+          href='#skills'
+          class='item tooltip'
+          data-icons
+          aria-label={t('nav.skills')}
+        >
           <IconTech />
+          <PixelIcon rows={ICONS.skills} />
           <span class='tooltip__text'>{t('nav.skills')}</span>
         </a>
       </li>
       <li>
-        <a href='#contact' class='item tooltip' aria-label={t('nav.contact')}>
+        <a
+          href='#contact'
+          class='item tooltip'
+          data-icons
+          aria-label={t('nav.contact')}
+        >
           <IconContact />
+          <PixelIcon rows={ICONS.contact} />
           <span class='tooltip__text'>{t('nav.contact')}</span>
         </a>
       </li>
@@ -67,20 +92,26 @@ const t = useTranslations(currentLocale)
           class='utils__button'
           hreflang={otherLang}
           aria-label={t('aria.changeLang')}
+          data-icons
         >
           <IconLanguageNav />
           <IconLanguageNavLight />
+          <PixelIcon rows={GLYPHS.globe} />
         </a>
 
         <button
           type='button'
           class='utils__button'
-          btn-switch-theme
-          aria-label={t('aria.darkMode')}
-          aria-pressed='false'
+          popovertarget='appearance'
+          aria-label={t('appearance.title')}
+          data-appearance
+          data-icons
         >
           <IconMoonNav />
           <IconSunNav />
+          <PixelIcon rows={GLYPHS.moon} class='icon-moon' />
+          <PixelIcon rows={GLYPHS.sun} class='icon-sun' />
+          <PixelIcon rows={GLYPHS.sword} class='pixel-hint' />
         </button>
       </li>
     </ul>
@@ -148,7 +179,9 @@ const t = useTranslations(currentLocale)
       align-items: center;
       gap: 1rem;
       padding: 0 1.5rem;
-      background-color: var(--sky-blue-transparent);
+      /* Dark or light enough to read the icons over any picture */
+      border: 1px solid var(--sky-blue-transparent);
+      background-color: color-mix(in srgb, var(--black) 82%, transparent);
       backdrop-filter: blur(5px);
       border-radius: var(--border-radius);
     }
@@ -287,6 +320,79 @@ const t = useTranslations(currentLocale)
 
       .nav__list:last-child {
         gap: 0.3rem;
+      }
+    }
+
+    /* Pixel style: the row of objects of a game, one slot each */
+    [data-style='pixel'] {
+      .nav__container {
+        width: auto;
+        max-width: none;
+        height: auto;
+        padding: 6px;
+        border: 3px solid var(--dark-background);
+        border-radius: 0.9rem;
+        background: linear-gradient(180deg, var(--dark-blue), var(--black));
+        box-shadow:
+          0 0 0 2px color-mix(in srgb, var(--light-blue) 45%, transparent),
+          var(--shadow-elevation-medium);
+        backdrop-filter: none;
+      }
+
+      .nav__list,
+      .nav__list:last-child {
+        gap: 6px;
+      }
+
+      .nav :is(.item, .utils__button) {
+        width: 48px;
+        height: 48px;
+        border: 2px solid color-mix(in srgb, var(--light-blue) 22%, transparent);
+        border-radius: 0.5rem;
+        background: color-mix(in srgb, var(--dark-background) 60%, transparent);
+        transition: border-color 0.16s ease-out;
+      }
+
+      .nav :is(.item, .utils__button):is(:hover, :focus-visible) {
+        border-color: var(--ember);
+        box-shadow: none;
+        transform: none;
+      }
+
+      .nav .pixel-icon {
+        width: 36px;
+        height: 36px;
+        transition: translate 0.15s steps(2);
+      }
+
+      .nav :hover > .pixel-icon {
+        translate: 0 -3px;
+      }
+
+      .tooltip__text {
+        padding: 0.25rem 0.7rem;
+        border-radius: 0.4rem;
+        bottom: calc(100% + 14px);
+      }
+
+      .tooltip__text::after {
+        border-top-color: var(--light-background);
+      }
+
+      @media screen and (max-width: 460px) {
+        .nav__list,
+        .nav__list:last-child {
+          gap: 4px;
+        }
+
+        .nav__container {
+          padding: 4px;
+        }
+
+        .nav :is(.item, .utils__button) {
+          width: min(44px, (100vw - 46px) / 7);
+          height: 44px;
+        }
       }
     }
   </style>

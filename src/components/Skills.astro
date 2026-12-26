@@ -40,6 +40,8 @@ const lights = [
   }
 ]
 
+const allSkills = Object.values(skillsData).flat()
+
 const INITIAL = 0
 const isOn = uses => uses.split(' ').includes(String(INITIAL))
 
@@ -50,6 +52,7 @@ const technologies = core.map((tech, id) => {
   return {
     id,
     name: tech.name,
+    icon: allSkills.find(skill => skill.name === tech.name).icon,
     note: t(`skills.note.${tech.note}`).replace('{count}', String(count)),
     where: lights
       .filter(light => light.uses.split(' ').includes(String(id)))
@@ -78,7 +81,7 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
       <SectionTitle icon='skills'>{t('title.skills')}</SectionTitle>
       <p class='skills__intro'>{t('skills.intro')}</p>
     </div>
-    <div class='camp' aria-hidden='true'>
+    <div class='camp pixel-only' aria-hidden='true'>
       <span class='camp__fire' data-fire></span>
     </div>
   </div>
@@ -90,14 +93,19 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
       aria-label={t('skills.coreLabel')}
       data-reveal='up'
     >
-      {technologies.map(({ id, name }) => (
+      {technologies.map(({ id, name, icon }) => (
         <button
           type='button'
           class='stack__key'
           data-key={id}
           aria-pressed={String(id === INITIAL)}
         >
-          <span class='relic' aria-hidden='true' style={`--n:${id}`} />
+          <span class='stack__icon classic-only' set:html={icon} />
+          <span
+            class='relic pixel-only'
+            aria-hidden='true'
+            style={`--n:${id}`}
+          />
           {name}
         </button>
       ))}
@@ -112,7 +120,11 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
             data-uses={id}
             data-on={id === INITIAL ? '' : undefined}
           >
-            <span class='relic' aria-hidden='true' style={`--n:${id}`} />
+            <span
+              class='relic pixel-only'
+              aria-hidden='true'
+              style={`--n:${id}`}
+            />
             <span>
               <strong>{name}</strong> <span>{note}</span>{' '}
               <span class='sr-only'>{where}.</span>
@@ -176,19 +188,26 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
     position: relative;
   }
 
-  /* As tall as the scene behind it: 104 drawn pixels at 4 */
   .skills__head {
     display: grid;
     align-content: start;
     gap: 1.25rem;
+  }
+
+  /* As tall as the scene behind it: 104 drawn pixels at 4 */
+  :global([data-style='pixel']) .skills__head {
     min-height: 26rem;
     padding-top: 3.25rem;
   }
 
   .skills__intro {
-    max-width: 44ch;
+    max-width: 60ch;
     font-size: var(--step-0);
     line-height: 1.5;
+  }
+
+  :global([data-style='pixel']) .skills__intro {
+    max-width: 44ch;
   }
 
   .camp {
@@ -249,6 +268,18 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
     background: url('../assets/pixel/relics.webp')
       calc(var(--n) * -18 * var(--px)) 0 / auto 100% no-repeat;
     image-rendering: pixelated;
+  }
+
+  .stack__icon {
+    display: grid;
+    place-items: center;
+    height: 3rem;
+  }
+
+  .stack__icon :global(svg) {
+    width: auto;
+    max-width: 3rem;
+    height: 100%;
   }
 
   .stack {
@@ -399,13 +430,14 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
     transition: color 0.16s ease-out;
   }
 
-  /* A lamp of the size of the drawn pixels: full where it was used */
+  /* A lamp, full where it was used */
   .stack__light::before {
     content: '';
     flex: none;
     width: 12px;
     height: 12px;
-    border: 3px solid color-mix(in srgb, var(--grey) 55%, transparent);
+    border: 2px solid color-mix(in srgb, var(--grey) 55%, transparent);
+    border-radius: 50%;
     transition:
       background-color 0.16s ease-out,
       border-color 0.16s ease-out;
@@ -420,6 +452,11 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
     border-color: var(--light);
     background-color: var(--light);
     box-shadow: 0 0 10px var(--light);
+  }
+
+  :global([data-style='pixel']) .stack__light::before {
+    border-width: 3px;
+    border-radius: 0;
   }
 
   /* The accents are light colors: on the light theme they need a dark edge */
@@ -485,12 +522,12 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
 
   @media (max-width: 899px) {
     /* No room for the text beside the fire: it goes above. 74 pixels at 3 */
-    .skills__head {
+    :global([data-style='pixel']) .skills__head {
       min-height: 0;
       padding: 0 0 13.25rem;
     }
 
-    .skills__intro {
+    :global([data-style='pixel']) .skills__intro {
       max-width: 60ch;
     }
 
