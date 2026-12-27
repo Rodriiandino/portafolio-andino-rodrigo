@@ -203,14 +203,19 @@ colores de la paleta. **Rodrigo lo pidió sutil**: acompaña al contenido, no co
 - **Los retratos salen de las fotos** de `src/assets/main` con `portrait.mjs`: pocos
   colores, la mayoría para la cara. Si cambia una foto, ajustá el recorte (`crop`,
   `face`) en `pixel-art.mjs`, corré `npm run pixel` y mirá los ojos y la boca de cerca.
-- **En la página de proyecto la captura es el cielo**: el suelo (`land-*`) sube detrás
-  del título, tan alto como el texto, y se deshace en píxeles (`dissolve.webp`, una
-  máscara) sobre la imagen. Lo pidió Rodrigo:
-  en este estilo las capturas también van pixeladas, y la real se abre al tocarlas.
-- **Las capturas de proyectos se pixelan solas en el build** (`src/lib/pixel-image.js`,
-  servidas en `/pixel/`): no hay archivos que dibujar ni versionar. Cada imagen va dos
-  veces, `classic-only` y `pixel-only pixel-art`, con `loading='lazy'`: la escondida no
-  se descarga. Para buscar «la imagen» desde JS, la que cumple `checkVisibility()`.
+- **La portada de cada proyecto es un lugar de este mundo**, dibujado a partir de su
+  captura (`scripts/pixel/covers/`): la tienda, la cantera, el invernadero. Achicar la
+  captura ya se probó y Rodrigo lo rechazó. Cómo se hace una:
+  `.claude/skills/add-project/portada-pixel.md`. Las demás imágenes del proyecto son
+  las capturas reales, y la portada abre la suya al tocarla.
+- **En la página de proyecto**, en desktop el dibujo va entero a la derecha y el título
+  a su izquierda (`--side`); la unión se deshace en píxeles (`dissolve-left.webp`). En
+  el celular el dibujo es el cielo y el suelo (`land-*`) sube detrás del título
+  (`dissolve.webp`). `project-stage.js` se vuelve a armar al cambiar de estilo, porque
+  la portada tiene otro lugar en cada uno.
+- **La portada va dos veces en el HTML**, `classic-only` y `pixel-only`, con
+  `loading='lazy'`: la escondida no se descarga. Para buscar «la imagen» desde JS, la
+  que cumple `checkVisibility()`.
 - **Los controles son de un juego, no de una web**: el nav de abajo es una barra de
   objetos con una casilla por sección, y chips, interruptor y botones tienen esquinas
   cortas y se encienden en `--ember`. Un control nuevo sigue eso.

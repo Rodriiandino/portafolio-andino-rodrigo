@@ -40,19 +40,21 @@ export default function ProjectsGalleryCard({
           width={image_width}
           height={image_height}
           alt={image_alt}
-          class='gallery__img classic-only'
+          class={`gallery__img ${image_pixel ? 'classic-only' : ''}`}
           loading='lazy'
           decoding={'async'}
         />
-        <img
-          src={image_pixel}
-          width={image_width}
-          height={image_height}
-          alt={image_alt}
-          class='gallery__img pixel-only pixel-art'
-          loading='lazy'
-          decoding={'async'}
-        />
+        {image_pixel && (
+          <img
+            src={image_pixel}
+            width='960'
+            height='960'
+            alt=''
+            class='gallery__img pixel-only'
+            loading='lazy'
+            decoding='async'
+          />
+        )}
         {archived && (
           <span class='item__badge'>{t('projects.practiceBadge')}</span>
         )}

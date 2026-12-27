@@ -29,7 +29,7 @@ function initGallery() {
     errorMsg: t('gallery.error')
   })
 
-  // Each picture is there twice, one per style: it grows from the one on screen
+  // The cover is there twice, one per style: it grows from the one on screen
   const onScreen = ({ element }) =>
     [...(element?.querySelectorAll('img') ?? [])].find(image =>
       image.checkVisibility()

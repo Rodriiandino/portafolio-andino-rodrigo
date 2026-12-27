@@ -276,35 +276,38 @@ try {
     `card → project → next → back (${opening.path} → ${next.path}) ${answered}${answeredNext}`
   )
 
-  // Each style shows its own version of the pictures, and only downloads that.
-  // The classic style goes first: a picture already in memory counts as
-  // downloaded even if nothing asks for it
-  const pictures = []
+  // Each style shows its own cover, and does not download the one of the other.
+  // Without cache: a picture already in memory counts as downloaded even if
+  // nothing asks for it
+  await send('Network.enable')
+  await send('Network.setCacheDisabled', { cacheDisabled: true })
+  const covers = []
   for (const style of ['clasico', 'pixel']) {
     await goto(`${first}?estilo=${style}`)
     await scrollTo((await evaluate(TRIP)) + 10)
-    pictures.push(
+    covers.push(
       await evaluate(`(() => {
-        const seen = [...document.querySelectorAll('main img')]
-          .filter(image => image.checkVisibility())
-          .map(image => image.currentSrc)
+        const drawn = [...document.querySelectorAll('main img.pixel-only')]
         return {
-          pixel: seen.filter(src => src.includes('/pixel/')).length,
-          real: seen.filter(src => !src.includes('/pixel/')).length,
+          drawn: drawn.length,
+          seen: drawn.filter(image => image.checkVisibility()).length,
+          real: document.querySelector('main img.classic-only').checkVisibility(),
           downloaded: performance.getEntriesByType('resource')
-            .filter(({ name }) => name.includes('/pixel/') &&
-              !name.includes('/_astro/')).length
+            .filter(({ name }) => drawn.some(image => image.src === name)).length
         }
       })()`)
     )
   }
-  const [inClassic, inPixel] = pictures
+  await send('Network.setCacheDisabled', { cacheDisabled: false })
+  const [inClassic, inPixel] = covers
   check(
-    inPixel.pixel > 0 &&
-      inPixel.real === 0 &&
-      inClassic.pixel === 0 &&
+    inPixel.seen === inPixel.drawn &&
+      inPixel.drawn > 0 &&
+      !inPixel.real &&
+      inClassic.real &&
+      inClassic.seen === 0 &&
       inClassic.downloaded === 0,
-    `each style shows its own pictures (${JSON.stringify(pictures)})`
+    `each style shows its own cover (${JSON.stringify(covers)})`
   )
 
   // 5. Phone: a strip to swipe; the cover stays where it is

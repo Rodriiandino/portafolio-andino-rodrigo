@@ -46,7 +46,8 @@ async function prepareCover(page, from) {
   if (from) box.style.background = `url("${from}") center / cover`
 
   const pixel = document.documentElement.dataset.style === 'pixel'
-  const cover = box.querySelector(pixel ? '[data-cover-fine]' : '.classic-only')
+  const cover =
+    (pixel && box.querySelector('.pixel-only')) || box.querySelector('img')
   const image = new Image()
   image.sizes = cover.sizes
   image.srcset = cover.srcset

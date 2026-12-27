@@ -185,7 +185,7 @@ export default function ProjectsGallery({ projects, locale }) {
             description={project.description}
             image={project.cover?.src}
             image_srcset={project.cover?.srcset}
-            image_pixel={project.cover?.pixel}
+            image_pixel={project.pixel}
             image_sizes={project.cover?.sizes}
             image_width={project.cover?.width}
             image_height={project.cover?.height}

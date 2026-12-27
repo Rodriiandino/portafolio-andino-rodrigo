@@ -31,7 +31,6 @@ export default function projectStage() {
     const viewer = main.querySelector('[data-viewer]')
     const shots = main.querySelector('[data-shots]')
     const thumbs = main.querySelector('[data-thumbs]')
-    const fine = main.querySelector('[data-cover-fine]')
 
     delete main.dataset.morph
     delete main.dataset.landed
@@ -76,8 +75,16 @@ export default function projectStage() {
       const stage = viewer.getBoundingClientRect()
       const frame = shots.getBoundingClientRect()
       const scale = frame.width / box.offsetWidth
-      const x = frame.left - from.left + frame.width / 2 - from.width / 2
-      const y = frame.top - stage.top + frame.height / 2 - from.height / 2
+      // From the center of one to the center of the other
+      const x =
+        frame.left +
+        frame.width / 2 -
+        (from.left + box.offsetLeft + box.offsetWidth / 2)
+      const y =
+        frame.top -
+        stage.top +
+        frame.height / 2 -
+        (box.offsetTop + box.offsetHeight / 2)
 
       // Drawn once at their final size: animating them would repaint
       box.style.setProperty('--cover-radius', `${FRAME_RADIUS / scale}px`)
@@ -120,16 +127,6 @@ export default function projectStage() {
           ]
         ]
       )
-      // Pixel style: from the fine picture to the one of the viewer
-      tracks.push([
-        fine,
-        [
-          { opacity: 1, offset: 0 },
-          { opacity: 1, offset: 0.35 },
-          { opacity: 0, offset: 0.85 },
-          { opacity: 0, offset: 1 }
-        ]
-      ])
       if (thumbs)
         tracks.push([
           thumbs,
@@ -191,11 +188,13 @@ export default function projectStage() {
 
   let width = 0
   let height = 0
+  let style
   const init = () => {
     const main = document.querySelector('[data-project]')
     if (!main) return
     width = window.innerWidth
     height = window.innerHeight
+    style = document.documentElement.dataset.style
     build(main)
   }
 
@@ -207,7 +206,10 @@ export default function projectStage() {
     resizeTimer = setTimeout(() => {
       const sameHeight =
         window.innerHeight === height || !window.matchMedia(DESKTOP).matches
-      if (window.innerWidth !== width || !sameHeight) init()
+      // appearance.js announces a change of style as a resize: the cover has
+      // another place in each one
+      const sameStyle = document.documentElement.dataset.style === style
+      if (window.innerWidth !== width || !sameHeight || !sameStyle) init()
     }, 120)
   }
 

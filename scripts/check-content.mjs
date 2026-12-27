@@ -176,6 +176,11 @@ projects.es.forEach((es, i) => {
     errors.push(`${pair}: "accent" or "toy" differs between es and en`)
   if (es.toy && !toys.es[es.toy])
     errors.push(`${pair}: toy "${es.toy}" has no texts in i18n/toys.js`)
+  const cover = es.images?.[0]?.src.match(/([^/]+)_1\.webp$/)?.[1]
+  if (!existsSync(`src/assets/pixel/covers/${cover}.webp`))
+    warnings.push(
+      `${pair}: no pixel cover (draw scripts/pixel/covers/${cover}.mjs and run npm run pixel -- ${cover})`
+    )
   const digits = project =>
     (project.highlights ?? []).map(({ value }) => value.replace(/\D/g, ''))
   if (String(digits(es)) !== String(digits(en)))

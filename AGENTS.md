@@ -21,6 +21,7 @@ npm run check:browser  # check:ui (medidas) + check:reveal (animaciones) + check
 npm run with:preview -- "npm run capture -- --lang=es"  # capturas en .captures/
 npm run images -- <dir> a.png b.jpg   # capturas de un proyecto -> WebP en su lugar
 npm run pixel          # redibuja las escenas, reliquias e íconos pixelados (src/assets/pixel) en las tres paletas
+npm run pixel -- vivero  # solo la portada pixel de un proyecto
 npm run og             # redibuja las imágenes para compartir (og-image*.jpg y el og.jpg de cada proyecto)
 npm run lint           # ESLint 10 (flat config: eslint.config.js) con reglas de Astro
 npm run format         # prettier (comillas simples, sin punto y coma, sin trailing commas)
@@ -63,12 +64,11 @@ src/
     404.astro                             -> error, bilingüe y con noindex
     llms.txt.ts, llms-full.txt.ts         -> /llms.txt y /llms-full.txt (GEO, generados de los JSON)
     index.md.ts, en/index.md.ts           -> /index.md y /en/index.md (perfil completo en Markdown)
-    pixel/[file].webp.ts                  -> /pixel/*.webp, las capturas en el estilo pixel (sin archivos versionados)
     projects/[title].md.ts (+ en/)        -> /projects/<slug>.md por proyecto e idioma
   lib/
     blood-moon.js                         -> cuándo sale la luna de sangre (corre en el navegador, impresa en el <head>)
     site.js                               -> URLs, canonical/hreflang, JSON-LD (Person, ProfilePage, WebSite, proyectos) y datos de contacto/redes
-    pixel-image.js                        -> versión pixelada de cada captura de proyecto, dibujada en el build
+    pixel-cover.js                        -> la portada dibujada de cada proyecto en el estilo pixel
     markdown.js                           -> generadores de llms.txt, llms-full.txt y las versiones .md
   components/
     Horizon.astro                         -> (pixel) el cielo detrás del bento y el paisaje donde termina la primera pantalla
@@ -104,6 +104,7 @@ scripts/check-project.mjs                 -> páginas de proyecto: portada, viso
 scripts/capture.mjs                       -> capturas por sección, tema, idioma y tamaño
 scripts/with-preview.mjs                  -> sirve el build, corre comandos contra él y lo cierra
 scripts/og-image.mjs                      -> imágenes 1200x630 para compartir: una por idioma y una por proyecto
+scripts/pixel/covers/*.mjs                -> la portada pixel de cada proyecto (se dibuja con paint.mjs)
 scripts/pixel-art.mjs, pixel/*.mjs        -> dibuja el pixel art por código: paletas, sprites, escenas, logos y los dos retratos (desde las fotos)
 scripts/add-images.mjs                    -> capturas a WebP, nombradas y ubicadas
 scripts/lib/chrome.mjs                    -> control de Chrome por CDP, sin dependencias
@@ -174,7 +175,7 @@ Claude Code las carga solo. Si usás otro agente (Codex, Gemini), abrí la que c
 - **Lo pesado del estilo pixel se precarga solo ahí**: la prop `pixelPreload` de `Layout.astro` lo pide desde el script del `<head>`. Un `<link rel="preload">` común lo bajaría también en el clásico.
 - **La función de `blood-moon.js` no puede usar nada de afuera**: `Layout.astro` la imprime como texto en el `<head>`.
 - **`src/assets/pixel` no se incrusta en el CSS** (`assetsInlineLimit` en `astro.config.mjs`): en base64 el CSS de la home pasa de 9 a 43 KB.
-- **Las capturas de proyectos están dos veces en el HTML**, una por estilo (`classic-only` / `pixel-only`). La pixelada la genera el build: sumar un proyecto no pide ningún paso extra. Detalle en `diseno-portafolio`.
+- **La portada de un proyecto en el estilo pixel es un dibujo**, no la captura achicada (Rodrigo lo descartó: «no es pixelar, es bajarle la calidad»). Cada proyecto nuevo lleva el suyo: `.claude/skills/add-project/portada-pixel.md`. Sin dibujo se ve la captura y `check:content` avisa.
 - **El arte pixelado no pasa por `<Image>`**: recomprimido, los píxeles se ensucian. Va con `<img>`, como fondo CSS o, los íconos, con `PixelIcon.astro`.
 - El tema se aplica antes del paint con un script inline (localStorage `darkMode-portafolio-andino` + `prefers-color-scheme`) y se repite en cada `astro:page-load`. Todo JS vanilla nuevo debe engancharse a `astro:page-load` (el sitio usa `ClientRouter`), no solo a `DOMContentLoaded`.
 - Idioma: los componentes leen `Astro.currentLocale` (es por defecto, sin prefijo). Toda ruta nueva necesita su gemela en `src/pages/en/`.

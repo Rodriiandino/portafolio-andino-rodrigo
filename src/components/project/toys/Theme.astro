@@ -2,7 +2,6 @@
 // Same page in its two themes: the first two images of the project
 const { copy, images } = Astro.props
 const [dark, light] = images
-const pixel = ({ width, height, 'data-pixel': src }) => ({ src, width, height })
 ---
 
 <button
@@ -13,24 +12,8 @@ const pixel = ({ width, height, 'data-pixel': src }) => ({ src, width, height })
   aria-label={copy.label}
   data-switch
 >
-  {[dark, light].map(image => (
-    <span class:list={{ theme__light: image === light }}>
-      <img
-        {...image}
-        alt=''
-        loading='lazy'
-        decoding='async'
-        class='classic-only'
-      />
-      <img
-        {...pixel(image)}
-        alt=''
-        loading='lazy'
-        decoding='async'
-        class='pixel-only pixel-art'
-      />
-    </span>
-  ))}
+  <img {...dark} alt='' loading='lazy' decoding='async' />
+  <img {...light} alt='' loading='lazy' decoding='async' class='theme__light' />
   <span class='theme__track' aria-hidden='true'></span>
 </button>
 

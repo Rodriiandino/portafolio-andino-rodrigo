@@ -394,9 +394,16 @@ export function backdrop(palette, { width, height }) {
 }
 
 // Not a picture but a mask: how a flat color breaks into pixels upwards
-export function dissolve({ width, height }) {
+// `side`: the one that stays solid when it dissolves sideways
+export function dissolve({ width, height, side }) {
   const p = new Canvas(width, height)
   p.rect(0, 0, width, height, '#000000')
-  p.fadeTop(height)
+  if (!side) p.fadeTop(height)
+  else
+    for (let y = 0; y < height; y++)
+      for (let x = 0; x < width; x++) {
+        const solid = (side === 'left' ? width - x : x + 1) / width
+        if (solid < bayer(x, y)) p.data[(y * width + x) * 4 + 3] = 0
+      }
   return p
 }

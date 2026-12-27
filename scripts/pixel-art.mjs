@@ -1,13 +1,14 @@
 // Draws the pixel art of the site: landscapes, relics and icons, from code, and
 // the two portraits, from the photos of src/assets/main.
 //
-// Usage: npm run pixel
+// Usage: npm run pixel            everything
+//        npm run pixel -- vivero  only the cover of that project
 //
 // Writes src/assets/pixel/*, which are versioned: run it only after
 // touching something in scripts/pixel/. The result is always the same for the
 // same code, so git shows exactly what changed.
 import { GLYPHS } from './pixel/logos.mjs'
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 import { Canvas, clamp } from './pixel/canvas.mjs'
@@ -26,7 +27,36 @@ import {
 import { ICONS, K, RELICS } from './pixel/sprites.mjs'
 
 const OUT = fileURLToPath(new URL('../src/assets/pixel/', import.meta.url))
+const COVERS = new URL('./pixel/covers/', import.meta.url)
 const SIDE = 18
+
+// `scale`: how many real pixels each drawn one takes in the file
+async function write(name, { data, width, height }, scale = 1) {
+  const { size } = await sharp(data, { raw: { width, height, channels: 4 } })
+    .resize(width * scale, height * scale, { kernel: 'nearest' })
+    .webp({ lossless: true, effort: 6 })
+    .toFile(`${OUT}${name}.webp`)
+  console.log(
+    `  ${name}.webp ${width}x${height} ${(size / 1024).toFixed(1)} KB`
+  )
+}
+
+// The place of each project. Enlarged, so a card of any size shows even pixels
+async function covers(names) {
+  mkdirSync(`${OUT}covers`, { recursive: true })
+  for (const name of names) {
+    const { default: draw } = await import(new URL(`${name}.mjs`, COVERS))
+    const p = new Canvas(240, 240)
+    draw(p)
+    await write(`covers/${name}`, p, 4)
+  }
+}
+
+const only = process.argv.slice(2)
+if (only.length) {
+  await covers(only)
+  process.exit()
+}
 
 // One row of 16x16 sprites, each with the dark outline that makes it readable
 // on any background
@@ -93,6 +123,8 @@ const images = {
     sharp: 1
   }),
   dissolve: dissolve({ width: 8, height: 40 }),
+  'dissolve-left': dissolve({ width: 40, height: 8, side: 'left' }),
+  'dissolve-right': dissolve({ width: 40, height: 8, side: 'right' }),
   relics: sheet(RELICS),
   icons: sheet(ICONS),
   flames: flames({ width: 15, height: 22, frames: 10 })
@@ -128,19 +160,18 @@ for (const [name, palette] of Object.entries(palettes)) {
 
 // Shown at any size, not at a whole multiple of their own like the rest: with
 // every pixel already enlarged, the browser can shrink them and they stay even
-const ENLARGED = { portrait: 7, 'portrait-contact': 7, dissolve: 4 }
+const ENLARGED = {
+  portrait: 7,
+  'portrait-contact': 7,
+  dissolve: 4,
+  'dissolve-left': 4,
+  'dissolve-right': 4
+}
 
 rmSync(OUT, { recursive: true, force: true })
 mkdirSync(OUT, { recursive: true })
 for (const name of ['arrow', 'code'])
   writeFileSync(`${OUT}glyph-${name}.svg`, glyph(GLYPHS[name]))
-for (const [name, { data, width, height }] of Object.entries(images)) {
-  const scale = ENLARGED[name] ?? 1
-  const { size } = await sharp(data, { raw: { width, height, channels: 4 } })
-    .resize(width * scale, height * scale, { kernel: 'nearest' })
-    .webp({ lossless: true, effort: 6 })
-    .toFile(`${OUT}${name}.webp`)
-  console.log(
-    `  ${name}.webp ${width}x${height} ${(size / 1024).toFixed(1)} KB`
-  )
-}
+for (const [name, image] of Object.entries(images))
+  await write(name, image, ENLARGED[name])
+await covers(readdirSync(COVERS).map(file => file.replace('.mjs', '')))

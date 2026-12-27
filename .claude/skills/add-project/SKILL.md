@@ -66,15 +66,19 @@ Reglas:
 - `src` de las imágenes idénticos en es y en; los `alt` sí se traducen.
 - `what_i_learned`: 4 a 10 ítems, en tono de logro técnico (qué y con qué), igual que los existentes. Proyectos de clientes reales: sin datos sensibles.
 
-## 4. Archivar un proyecto viejo o de práctica (opcional)
+## 4. La portada pixel
+
+Todo proyecto nuevo lleva su dibujo para el estilo pixel. Lo hacés vos, por código, mirando su captura: seguí [portada-pixel.md](portada-pixel.md). Mostrale el resultado a Rodrigo antes de cerrar.
+
+## 5. Archivar un proyecto viejo o de práctica (opcional)
 
 Agregá `"archived": true` en el mismo índice de es y en. Queda oculto por defecto y solo se ve con el interruptor "Incluir prácticas", con la etiqueta "Práctica". Es preferible a borrarlo, porque no rompe su URL.
 
-## 5. Destacar un proyecto (opcional)
+## 6. Destacar un proyecto (opcional)
 
 `src/components/Projects/ProjectsGallery.jsx` → `highlightedProjects` contiene **títulos exactos** (los de es y los de en, si difieren). Si renombrás un proyecto destacado, actualizalo ahí.
 
-## 6. Verificar
+## 7. Verificar
 
 ```bash
 npm run check           # contenido, lint, build y el HTML compilado
@@ -85,4 +89,4 @@ Mirá las capturas de `.captures/`: la card en es y en, y la página del proyect
 
 ## Quitar un proyecto
 
-Borralo del mismo índice en ambos JSON, sacalo de `highlightedProjects` si estaba, y borrá `src/assets/projects/<dir>/` y `public/projects/<dir>/` (mostrá al usuario qué se borra antes de hacerlo). Sus dos URL quedan muertas: agregá las redirecciones a `/#projects` y `/en/#projects` (skill `seo-ia-portafolio`). Corré `npm run check`. Si el proyecto solo es viejo, archivarlo no rompe nada.
+Borralo del mismo índice en ambos JSON, sacalo de `highlightedProjects` si estaba, y borrá `src/assets/projects/<dir>/`, `public/projects/<dir>/` y su portada pixel (`scripts/pixel/covers/` y `src/assets/pixel/covers/`) (mostrá al usuario qué se borra antes de hacerlo). Sus dos URL quedan muertas: agregá las redirecciones a `/#projects` y `/en/#projects` (skill `seo-ia-portafolio`). Corré `npm run check`. Si el proyecto solo es viejo, archivarlo no rompe nada.

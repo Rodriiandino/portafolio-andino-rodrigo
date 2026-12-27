@@ -30,7 +30,7 @@ import {
   projectSeoTitle
 } from '../../lib/site.js'
 import { getResponsiveImage } from '../utils/responsive_image'
-import { pixelImage } from '../../lib/pixel-image.js'
+import { pixelCover } from '../../lib/pixel-cover.js'
 
 const { title } = Astro.params
 const { currentLocale = 'es' } = Astro
@@ -120,7 +120,7 @@ const MAX_WIDTH = 1920
 const shots = await Promise.all(
   project.images.map(async ({ src, alt }) => {
     const original = getFile(src)
-    const [display, thumb, pixel] = await Promise.all([
+    const [display, thumb] = await Promise.all([
       getResponsiveImage(original, {
         widths: [480, 720, 960, 1440],
         width: 720,
@@ -131,10 +131,9 @@ const shots = await Promise.all(
         widths: [160],
         width: 160,
         quality: 70
-      }),
-      pixelImage(src)
+      })
     ])
-    return { alt, original, display, thumb: thumb.src, pixel }
+    return { alt, original, display, thumb: thumb.src }
   })
 )
 
@@ -147,9 +146,8 @@ const getCover = src =>
   })
 const cover = await getCover(project.images[0].src)
 const nextCover = await getCover(next.images[0].src)
-const [pixelCover, nextPixelCover] = await Promise.all(
-  [project, next].map(({ images }) => pixelImage(images[0].src, 'cover'))
-)
+// In the pixel style, the cover is a drawing and the rest, the real screenshots
+const [art, nextArt] = [project, next].map(pixelCover)
 
 const ratio = cover.width / cover.height
 // On a phone the picture is cropped and has a gradient on top: the width of
@@ -168,7 +166,7 @@ const seoDescription = fitSentences(project.description)
   image={project.images[0].src.replace(/[^/]+$/, 'og.jpg')}
   pixelPreload={[
     { href: titleFont, as: 'font' },
-    { href: pixelCover, as: 'image' }
+    ...(art ? [{ href: art.src, as: 'image' }] : [])
   ]}
   imageAlt={project.images[0].alt}
 >
@@ -176,6 +174,7 @@ const seoDescription = fitSentences(project.description)
     class='project'
     id='main-content'
     data-project
+    data-art={art ? '' : undefined}
     style={`--accent-solid: ${project.accent}; --ratio: ${ratio.toFixed(4)}`}
   >
     <div class='project__bar'>
@@ -237,27 +236,18 @@ const seoDescription = fitSentences(project.description)
           alt=''
           loading='eager'
           fetchpriority='high'
-          class='classic-only'
+          class:list={{ 'classic-only': art }}
         />
-        {/* The coarse one is what the viewer shows: the fine one fades over it
-            on the way, so the pixels grow until they match */}
-        <img
-          src={shots[0].pixel}
-          width={cover.width}
-          height={cover.height}
-          alt=''
-          loading='lazy'
-          class='pixel-only pixel-art'
-        />
-        <img
-          src={pixelCover}
-          width={cover.width}
-          height={cover.height}
-          alt=''
-          loading='lazy'
-          class='pixel-only pixel-art'
-          data-cover-fine
-        />
+        {art && (
+          <img
+            src={art.src}
+            width={art.width}
+            height={art.height}
+            alt=''
+            loading='lazy'
+            class='pixel-only pixel-art'
+          />
+        )}
       </div>
       <div class='cover__scrim' data-cover-scrim></div>
     </div>
@@ -330,7 +320,7 @@ const seoDescription = fitSentences(project.description)
         data-viewer
       >
         <div class='viewer__shots' id='my-gallery' data-shots>
-          {shots.map(({ original, display, alt, pixel }, i) => (
+          {shots.map(({ original, display, alt }, i) => (
             <a
               href={original.src}
               data-pswp-width={original.width}
@@ -347,24 +337,26 @@ const seoDescription = fitSentences(project.description)
                 alt={alt}
                 loading='lazy'
                 decoding='async'
-                class='classic-only'
+                class:list={{ 'classic-only': art && i === 0 }}
               />
-              <img
-                src={pixel}
-                width={original.width}
-                height={original.height}
-                alt={alt}
-                loading='lazy'
-                decoding='async'
-                class='pixel-only pixel-art'
-              />
+              {art && i === 0 && (
+                <img
+                  src={art.src}
+                  width={art.width}
+                  height={art.height}
+                  alt={alt}
+                  loading='lazy'
+                  decoding='async'
+                  class='pixel-only viewer__art'
+                />
+              )}
             </a>
           ))}
         </div>
         {shots.length > 1 && (
           <>
             <div class='viewer__thumbs' data-thumbs>
-              {shots.map(({ thumb, alt, pixel }, i) => (
+              {shots.map(({ thumb, alt }, i) => (
                 <button
                   type='button'
                   aria-pressed={String(i === 0)}
@@ -379,17 +371,19 @@ const seoDescription = fitSentences(project.description)
                     height='72'
                     loading='lazy'
                     decoding='async'
-                    class='classic-only'
+                    class:list={{ 'classic-only': art && i === 0 }}
                   />
-                  <img
-                    src={pixel}
-                    alt=''
-                    width='72'
-                    height='72'
-                    loading='lazy'
-                    decoding='async'
-                    class='pixel-only'
-                  />
+                  {art && i === 0 && (
+                    <img
+                      src={art.src}
+                      alt=''
+                      width='72'
+                      height='72'
+                      loading='lazy'
+                      decoding='async'
+                      class='pixel-only'
+                    />
+                  )}
                 </button>
               ))}
             </div>
@@ -400,7 +394,7 @@ const seoDescription = fitSentences(project.description)
             </p>
           </>
         )}
-        <p class='viewer__hint pixel-only'>{t('project.realImage')}</p>
+        {art && <p class='viewer__hint pixel-only'>{t('project.realImage')}</p>}
       </div>
 
       <div class='panel'>
@@ -444,9 +438,8 @@ const seoDescription = fitSentences(project.description)
           <div class='block' data-shot='2'>
             <Toy
               name={project.toy}
-              images={shots.map(({ display, alt, pixel }) => ({
+              images={shots.map(({ display, alt }) => ({
                 ...display,
-                'data-pixel': pixel,
                 sizes: '22rem',
                 'data-alt': alt
               }))}
@@ -525,17 +518,21 @@ const seoDescription = fitSentences(project.description)
         alt=''
         loading='lazy'
         decoding='async'
-        class='next__cover classic-only'
+        class:list={['next__cover', { 'classic-only': nextArt }]}
       />
-      <img
-        src={nextPixelCover}
-        width={nextCover.width}
-        height={nextCover.height}
-        alt=''
-        loading='lazy'
-        decoding='async'
-        class='next__cover pixel-only pixel-art'
-      />
+      {nextArt && (
+        <div class='next__art pixel-only pixel-art'>
+          <img
+            src={nextArt.src}
+            width={nextArt.width}
+            height={nextArt.height}
+            alt=''
+            loading='lazy'
+            decoding='async'
+            class='next__cover'
+          />
+        </div>
+      )}
       <div class='next__content'>
         {EMBLEMS[next.toy] && (
           <PixelIcon rows={EMBLEMS[next.toy]} class='next__emblem' />
@@ -970,6 +967,12 @@ const seoDescription = fitSentences(project.description)
     height: auto;
   }
 
+  /* Square, in the frame of the screenshot it stands for */
+  .viewer__shot .viewer__art {
+    aspect-ratio: var(--ratio);
+    object-fit: cover;
+  }
+
   .viewer__thumbs {
     display: none;
   }
@@ -1182,6 +1185,7 @@ const seoDescription = fitSentences(project.description)
     isolation: isolate;
   }
 
+  .next__art,
   .next__cover {
     position: absolute;
     inset: 0;
@@ -1380,6 +1384,55 @@ const seoDescription = fitSentences(project.description)
 
     .hero__tagline {
       font-size: var(--step-1);
+    }
+
+    /* Pixel style: the drawing is a place, and is seen whole. The title goes on
+       its left, on the color of the page */
+    :global([data-style='pixel']) .project[data-art] {
+      --side: 39vw;
+    }
+
+    :global([data-style='pixel']) .project[data-art] .cover__box {
+      --width: max(62vw, 108svh * var(--ratio));
+      left: calc(70vw - var(--width) / 2);
+    }
+
+    :global([data-style='pixel']) .project[data-art] .cover__scrim {
+      background: var(--land) bottom center / var(--land-size) repeat-x
+        var(--dark-background);
+      mask:
+        linear-gradient(#000 0 0) left / calc(var(--side) + 1px) 100% no-repeat,
+        url('../../assets/pixel/dissolve-left.webp') var(--side) 0 / 160px 32px
+          repeat-y;
+    }
+
+    :global([data-style='pixel']) .project[data-art] .hero {
+      align-items: center;
+      padding-bottom: 6rem;
+    }
+
+    :global([data-style='pixel'])
+      .project[data-art]
+      :is(.hero__content, .next__content) {
+      max-width: calc(var(--side) + 0.5rem - var(--gutter));
+    }
+
+    :global([data-style='pixel']) .project[data-art] .hero__title {
+      font-size: clamp(3.4rem, 1.4rem + 4.7vw, 6.4rem);
+    }
+
+    :global([data-style='pixel'])
+      .project[data-art]
+      :is(.hero__content, .next__content)::before {
+      display: none;
+    }
+
+    .next__art {
+      left: var(--side);
+      width: auto;
+      mask:
+        linear-gradient(#000 0 0) right / calc(100% - 159px) 100% no-repeat,
+        url('../../assets/pixel/dissolve-right.webp') 0 0 / 160px 32px repeat-y;
     }
 
     .details {
