@@ -16,6 +16,8 @@ El perfil está repartido en varios archivos y cada texto existe en dos idiomas.
 | Texto de Contacto | `src/i18n/ui.js` → `contact.paragraph.1..4`, `contact.btn` |
 | Trabajos y estudios | `src/data/experience_{es,en}.json` → `[0].workExperience`, `[0].education` |
 | Cursos | `src/data/experience_{es,en}.json` → `[1].professionalCourses` |
+| El camino sobre Experiencia (qué pasó a la par de qué) | `src/data/way.js` y `way.*` en `ui.js`; el trabajo actual lleva `id: notchatbot` en `experience_*.json`: si cambia, mover el `id` |
+| Lo que cuenta cada verbo de la frase del bento, y sus favoritos | `src/i18n/phrase.js` |
 | Tecnologías (sección Skills) | `src/data/skills.js` → `aiAgents`, `frontEnd`, `backEnd`, `databases`, `else` (`{ name, icon }`, SVG inline con `stroke="CurrentColor"`; `icon` solo si se dibuja). Las nueve del panel, en `src/data/stack.js` |
 | Trabajo actual en el panel de Tecnologías | `src/i18n/ui.js` → `skills.light.job`, `skills.note.*` y las listas `job` (nombradas en `experience_*.json`) y `thesis` (las que usa su repo) de `src/data/stack.js` |
 | `<title>` y description de la home | `src/components/page/Page.astro` → `locales.es` / `locales.en` |

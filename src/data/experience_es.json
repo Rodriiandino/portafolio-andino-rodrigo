@@ -2,6 +2,7 @@
   {
     "education": [
       {
+        "id": "carrera",
         "date": "2022 - 2026",
         "title": "Licenciatura en Informática",
         "complementary": "Universidad Siglo 21",
@@ -16,6 +17,7 @@
         "link": ""
       },
       {
+        "id": "electricista",
         "date": "2014 - 2021",
         "title": "Técnico Electricista",
         "complementary": "Instituto Mariano Fragueiro",
@@ -25,6 +27,7 @@
     ],
     "workExperience": [
       {
+        "id": "notchatbot",
         "date": "02/2026 - Actualidad",
         "title": "Tech Lead",
         "complementary": "NotChatbot",
@@ -46,6 +49,7 @@
         "link": ""
       },
       {
+        "id": "vivero",
         "date": "2021 - 2025",
         "title": "Desarrollador web y Atención al Cliente",
         "complementary": "Vivero Irupé",
@@ -53,6 +57,7 @@
         "link": "https://viveroirupe.com"
       },
       {
+        "id": "central",
         "date": "2021 - 2024",
         "title": "Oficial Especializado en Instrumentación y Control",
         "complementary": "Henisa Sudamericana S.A. & Nucleoeléctrica Argentina S.A.",

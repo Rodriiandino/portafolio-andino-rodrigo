@@ -12,6 +12,7 @@ import { skillsData } from '../data/skills.js'
 import { GLYPHS, technologyIcon } from '../../scripts/pixel/logos.mjs'
 import { useTranslations } from '../i18n/utils'
 import portrait from '../assets/pixel/portrait.webp'
+import Phrase from './Phrase.astro'
 import PixelIcon from './PixelIcon.astro'
 import { CV_URL } from '../lib/site.js'
 
@@ -199,10 +200,7 @@ const t = useTranslations(currentLocale)
     <strong id='stack-title'>{t('bento.myStack')}</strong>
   </article>
   <article class='bento__7 bento-item' data-icons>
-    <blockquote>
-      <p>{t('bento.phrase')}</p>
-      <cite>{t('bento.author')}</cite>
-    </blockquote>
+    <Phrase />
     <svg
       aria-hidden='true'
       class='bento__7-icon'

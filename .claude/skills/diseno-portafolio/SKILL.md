@@ -64,6 +64,8 @@ Lo demás que se mueve, y dónde está:
 | Cards que se inclinan hacia el mouse | `data-tilt` + `dom/tilt.js`. En pixel suben en pasos: girar un dibujo le rompe los píxeles |
 | Luces de Tecnologías que prenden de a una | CSS en `Skills.astro`, con `--i` |
 | Línea de carga si la página siguiente tarda más de 150 ms | `html[data-loading]` + `dom/navigation.js` |
+| El camino de Experiencia: se dibuja la línea, salen los lugares y crece el vivero, una vez | CSS en `Way.astro`, con `data-revealed` |
+| Los verbos de la frase se encienden de a uno al entrar, una vez | CSS en `Phrase.astro` |
 | 404: los números caen y el del medio se balancea | CSS en `404.astro` |
 
 El catálogo sale de los portafolios de Trinidad y RSDesign, escrito en CSS: no hace

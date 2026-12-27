@@ -1,0 +1,265 @@
+---
+// The phrase of the bento. Its verbs open a small panel each, next to the word
+// (dom/phrase.js); without JS the browser opens them in the middle by itself.
+import { phrase } from '../i18n/phrase.js'
+import { getProjects, projectPath } from '../lib/site.js'
+
+const { currentLocale = 'es' } = Astro
+const { quote, author, hint, rooms } = phrase[currentLocale]
+// Even: text. Odd: a verb
+const parts = quote.split(/[[\]]/)
+
+const href = ({ to, project }) =>
+  to ??
+  projectPath(
+    currentLocale,
+    getProjects(currentLocale).findIndex(({ toy }) => toy === project)
+  )
+---
+
+<blockquote class='phrase'>
+  <p>
+    {parts.map((part, i) =>
+      i % 2 ? (
+        <button
+          type='button'
+          class='phrase__verb'
+          popovertarget={`phrase-${rooms[(i - 1) / 2].id}`}
+          aria-describedby='phrase-hint'
+          style={`--n:${(i - 1) / 2}`}
+          set:text={part}
+        />
+      ) : (
+        <Fragment set:text={part} />
+      )
+    )}
+  </p>
+  <cite>{author}</cite>
+  <span id='phrase-hint' hidden>
+    {hint}
+  </span>
+</blockquote>
+
+{rooms.map(({ id, title, text, links, action, favorites }, index) => (
+  <div
+    class='room'
+    id={`phrase-${id}`}
+    popover
+    role='dialog'
+    tabindex='-1'
+    autofocus
+    aria-labelledby={`phrase-${id}-title`}
+    data-room
+  >
+    <h2 class='room__title' id={`phrase-${id}-title`}>
+      <span
+        class='room__icon pixel-only'
+        aria-hidden='true'
+        style={`--n:${index}`}
+      />
+      {title}
+    </h2>
+    <p>{text}</p>
+    {favorites.length > 0 && (
+      <ul class='room__favorites'>
+        {favorites.map(({ kind, name, by }) => (
+          <li>
+            <span>{kind}</span>
+            <strong>{name}</strong>
+            {by && <span>{by}</span>}
+          </li>
+        ))}
+      </ul>
+    )}
+    <div class='room__links'>
+      {links.map(link => (
+        <a href={href(link)}>{link.label}</a>
+      ))}
+      {action && (
+        <button type='button' data-switch={action.name}>
+          <span class='room__off'>{action.off}</span>
+          <span class='room__on'>{action.on}</span>
+        </button>
+      )}
+    </div>
+  </div>
+))}
+
+<script>
+  import phrase from './dom/phrase.js'
+  phrase()
+</script>
+
+<style>
+  .phrase__verb {
+    padding: 0 0.05em;
+    border: 0;
+    border-bottom: 2px dotted
+      color-mix(in srgb, var(--light-blue) 55%, transparent);
+    background: none;
+    color: var(--light-blue);
+    font: inherit;
+    font-weight: 600;
+    line-height: 1.3;
+    cursor: pointer;
+    transition:
+      color 0.16s ease-out,
+      border-color 0.16s ease-out;
+  }
+
+  .phrase__verb:is(:hover, [data-open]) {
+    border-bottom-style: solid;
+    border-color: var(--ember);
+    color: var(--ember);
+  }
+
+  /* Once, after the bento settles: the verbs light up one after the other */
+  @media (prefers-reduced-motion: no-preference) {
+    .phrase__verb {
+      animation: verb-hint 0.9s ease-out calc(1.5s + var(--n) * 0.16s) backwards;
+    }
+
+    :global([data-style='pixel']) .phrase__verb {
+      animation-timing-function: steps(4);
+    }
+  }
+
+  @keyframes verb-hint {
+    from {
+      border-color: transparent;
+      color: var(--white);
+    }
+
+    45% {
+      border-color: var(--ember);
+      color: var(--ember);
+    }
+  }
+
+  .room {
+    --width: min(20.5rem, 100vw - 2rem);
+    /* Of the page, not of the window: it goes with its word when scrolling */
+    position: absolute;
+    inset: var(--top, 20vh) auto auto var(--left, 1rem);
+    width: var(--width);
+    padding: 1rem 1.1rem 1.1rem;
+    border: 2px solid color-mix(in srgb, var(--light-blue) 45%, transparent);
+    border-radius: 1.4rem;
+    background: var(--black);
+    box-shadow: var(--shadow-elevation-high);
+    color: var(--white);
+    font-size: var(--step--1);
+    line-height: 1.5;
+  }
+
+  .room:focus {
+    outline: none;
+  }
+
+  .room[data-side='top'] {
+    transform: translateY(-100%);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .room:popover-open {
+      animation: room-in 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  }
+
+  @keyframes room-in {
+    from {
+      opacity: 0;
+      translate: 0 0.5rem;
+    }
+  }
+
+  /* The h2 of the site is the title of a section */
+  .room__title {
+    gap: 0.5rem;
+    width: auto;
+    margin-bottom: 0.25rem;
+    border: 0;
+    box-shadow: none;
+    color: var(--light-blue);
+    font-size: var(--step-0);
+    text-transform: none;
+  }
+
+  .room__icon {
+    flex: none;
+    width: 36px;
+    height: 36px;
+    background: url('../assets/pixel/verbs.webp') calc(var(--n) * -36px) 0 /
+      auto 36px no-repeat;
+    image-rendering: pixelated;
+  }
+
+  .room__favorites {
+    display: grid;
+    gap: 0.35rem;
+    margin-top: 0.75rem;
+  }
+
+  .room__favorites li {
+    display: grid;
+    padding-left: 0.75rem;
+    border-left: 2px solid var(--ember);
+    line-height: 1.35;
+  }
+
+  .room__favorites span {
+    color: var(--grey);
+    font-size: var(--step--2);
+  }
+
+  .room__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.85rem;
+  }
+
+  .room__links > * {
+    display: grid;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.3rem 1rem;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: var(--white);
+    color: var(--black);
+    font-size: var(--step--1);
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .room__links > *:hover {
+    text-decoration: underline;
+  }
+
+  /* The button says what it would do now */
+  .room__on,
+  :global([data-theme='dark']) [data-switch='theme'] .room__off,
+  :global([data-style='pixel']) [data-switch='style'] .room__off {
+    display: none;
+  }
+
+  :global([data-theme='dark']) [data-switch='theme'] .room__on,
+  :global([data-style='pixel']) [data-switch='style'] .room__on {
+    display: inline;
+  }
+
+  :global([data-style='pixel']) .room {
+    border: 3px solid var(--ember);
+    border-radius: 0.75rem;
+    background: linear-gradient(180deg, var(--dark-blue), var(--black));
+  }
+
+  :global([data-style='pixel']) .room__title {
+    font-family: var(--font-title);
+    font-size: 2.1rem;
+    font-weight: 400;
+    line-height: 1;
+  }
+</style>

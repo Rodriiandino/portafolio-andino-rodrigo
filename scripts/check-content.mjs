@@ -4,9 +4,11 @@
 // Usage: npm run check:content  (exit code 1 when something is wrong)
 import { readFileSync, existsSync } from 'node:fs'
 import { ui } from '../src/i18n/ui.js'
+import { phrase } from '../src/i18n/phrase.js'
 import { toys } from '../src/i18n/toys.js'
 import { skillsData } from '../src/data/skills.js'
 import { core, job, notes, thesis, withImplied } from '../src/data/stack.js'
+import { meanwhile, places } from '../src/data/way.js'
 import { isBloodMoon } from '../src/lib/blood-moon.js'
 import convertTitleToURL from '../src/components/utils/convert_title_to_url.js'
 
@@ -46,6 +48,13 @@ const shape = value =>
       : typeof value
 if (JSON.stringify(shape(toys.es)) !== JSON.stringify(shape(toys.en)))
   errors.push('toys.js: es and en do not have the same shape')
+
+// The phrase of the bento: a panel for each verb
+if (JSON.stringify(shape(phrase.es)) !== JSON.stringify(shape(phrase.en)))
+  errors.push('phrase.js: es and en do not have the same shape')
+for (const [lang, { quote, rooms }] of Object.entries(phrase))
+  if (quote.match(/\[/g)?.length !== rooms.length)
+    errors.push(`phrase.js (${lang}): one verb between brackets per room`)
 
 // Projects
 const projects = {
@@ -224,6 +233,27 @@ for (const [name, index] of sections) {
       `experience.${name}: es has ${es.length} items, en has ${en.length}`
     )
 }
+
+// The way opens items of the list by their `id`
+const idsOf = lang =>
+  sections.flatMap(([name, index]) =>
+    (experience[lang][index]?.[name] ?? []).map(({ id }) => id ?? '')
+  )
+if (String(idsOf('es')) !== String(idsOf('en')))
+  errors.push('experience: "id" differs between es and en')
+for (const { id } of [...places, ...meanwhile]) {
+  if (!idsOf('es').includes(id))
+    errors.push(`way.js "${id}": no item of experience_*.json has that id`)
+  for (const key of [`way.${id}`, `way.${id}.date`])
+    if (!ui.es[key]) errors.push(`way.js "${id}": ui.js has no "${key}"`)
+}
+for (const [lang, { rooms }] of Object.entries(phrase))
+  for (const { to, project } of rooms.flatMap(({ links }) => links)) {
+    if (project && !projects[lang].some(({ toy }) => toy === project))
+      errors.push(`phrase.js (${lang}): no project with the toy "${project}"`)
+    if (to?.startsWith('#exp-') && !idsOf(lang).includes(to.slice(5)))
+      errors.push(`phrase.js (${lang}): "${to}" is not in experience_*.json`)
+  }
 
 for (const w of warnings) console.warn(`warn  ${w}`)
 for (const e of errors) console.error(`error ${e}`)

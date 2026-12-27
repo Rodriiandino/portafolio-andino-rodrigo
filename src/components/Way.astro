@@ -1,0 +1,496 @@
+---
+// Over the list of Experience: how work, studies and the nursery overlapped,
+// with its years to scale from 2021 on. Every part is a link to its item in the
+// list. What it shows is in data/way.js; the drawings of the pixel style, in
+// scripts/pixel/way.mjs
+import { at, meanwhile, places } from '../data/way.js'
+import { useTranslations } from '../i18n/utils'
+
+const { currentLocale = 'es' } = Astro
+const t = useTranslations(currentLocale)
+---
+
+<div class='way' data-reveal='fade'>
+  <p class='way__title'>{t('way.title')}</p>
+  <div class='way__places'>
+    <ol>
+      {places.map(({ id, art }) => (
+        <li>
+          <a class='way__place' href={`#exp-${id}`}>
+            <span
+              class:list={['way__art', `way__art--${art}`, 'pixel-only']}
+              aria-hidden='true'
+            />
+            <svg
+              class='way__draw classic-only'
+              viewBox='0 0 96 80'
+              aria-hidden='true'
+            >
+              {art === 'school' && (
+                <>
+                  <path
+                    class='line'
+                    d='M8 12v68M0 20h16M2 14q14 26 38 24M14 14q8 20 26 24'
+                  />
+                  <path class='wall' d='M28 48h48v32H28z' />
+                  <path class='solid' d='M22 50l12-16h36l12 16z' />
+                  <path class='light' d='M34 56h12v10H34z' />
+                  <path class='solid' d='M56 58h12v22H56z' />
+                </>
+              )}
+              {art === 'plant' && (
+                <>
+                  <path class='wall' d='M48 46h46v34H48z' />
+                  <path class='line' d='M85 45V20' />
+                  <path
+                    class='light'
+                    d='M60 54h5v6h-5zM71 54h5v6h-5zM82 54h5v6h-5zM60 66h5v6h-5zM71 66h5v6h-5zM82 66h5v6h-5z'
+                  />
+                  <path class='wall' d='M2 34Q2 10 28 10t26 24v46H2z' />
+                  <path class='solid' d='M0 32h56v5H0zM26.5 2h3v9h-3z' />
+                </>
+              )}
+              {art === 'tower' && (
+                <>
+                  <path class='wall' d='M10 30h34v50H10zM44 50h22v30H44z' />
+                  <path
+                    class='light'
+                    d='M17 38h7v6h-7zM30 38h7v6h-7zM17 51h7v6h-7zM30 51h7v6h-7zM52 58h6v6h-6z'
+                  />
+                  <path class='solid' d='M21 66h12v14H21z' />
+                  <path
+                    class='solid'
+                    d='M44 2h30q5 0 5 5v14q0 5-5 5H56l-8 8v-8h-4q-5 0-5-5V7q0-5 5-5z'
+                  />
+                  <path
+                    class='dots'
+                    d='M49 12h4v4h-4zM57 12h4v4h-4zM65 12h4v4h-4z'
+                  />
+                </>
+              )}
+            </svg>
+            <span class='way__text'>
+              <strong>{t(`way.${id}`)}</strong>
+              <span>{t(`way.${id}.date`)}</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ol>
+    <div class='way__line' aria-hidden='true'>
+      <i class='way__mark' style='left: 0'></i>
+      <div>
+        {places
+          .flatMap(({ marks = [] }) => marks)
+          .map(year => (
+            <i class='way__mark' style={`left: ${at(year)}%`} />
+          ))}
+      </div>
+    </div>
+    <span class='way__walker pixel-only' aria-hidden='true'></span>
+  </div>
+  <ul class='way__meanwhile'>
+    {meanwhile.map(({ id, from, to }) => (
+      <li>
+        <a class='way__lane' href={`#exp-${id}`}>
+          <span class='way__text'>
+            <strong>{t(`way.${id}`)}</strong>
+            <span>{t(`way.${id}.date`)}</span>
+          </span>
+          <span class='way__track' aria-hidden='true'>
+            <i
+              class={`way__bar way__bar--${id}`}
+              style={`left: ${at(from)}%; right: ${(100 - at(to)).toFixed(1)}%`}
+            />
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<script>
+  import way from './dom/way.js'
+  way()
+</script>
+
+<style>
+  .way {
+    /* Up to 2021, and the last part: from May 2025 on (at() in way.js) */
+    --before: 24%;
+    --last: calc((100% - var(--before)) * 0.275);
+    --leaf: #2b8a52;
+    --wall: var(--dark-blue);
+    /* Real pixels for each drawn one */
+    --px: 3px;
+    --draw: 6.5rem;
+    --time: 1.6s;
+  }
+
+  :global([data-theme='dark']) .way {
+    --leaf: #5fd39a;
+    --wall: color-mix(in srgb, var(--light-blue) 32%, var(--dark-background));
+  }
+
+  .way__title {
+    color: var(--white);
+    font-size: var(--step-0);
+    font-weight: 600;
+  }
+
+  .way ol,
+  .way ul {
+    list-style: none;
+  }
+
+  .way__places {
+    position: relative;
+    margin-top: 0.75rem;
+  }
+
+  .way__places > ol {
+    display: grid;
+    grid-template-columns: var(--before) 1fr var(--last);
+  }
+
+  .way__places li {
+    min-width: 0;
+  }
+
+  .way__place {
+    display: block;
+  }
+
+  .way__place,
+  .way__lane {
+    border-radius: 0.5rem;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .way__text {
+    display: grid;
+    align-content: start;
+    font-size: var(--step--1);
+    line-height: 1.3;
+  }
+
+  .way__text strong {
+    color: var(--light-blue);
+    font-weight: 600;
+  }
+
+  .way__text > span {
+    color: var(--grey);
+    font-size: var(--step--2);
+  }
+
+  @media (hover: hover) {
+    :is(.way__place, .way__lane):hover strong {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+  }
+
+  /* The drawings stand on the line */
+  .way__place .way__text {
+    padding-top: 1.1rem;
+  }
+
+  .way__draw {
+    display: block;
+    width: auto;
+    height: var(--draw);
+    max-width: none;
+  }
+
+  .way__draw .wall {
+    fill: var(--wall);
+  }
+
+  .way__draw .solid {
+    fill: var(--light-blue);
+  }
+
+  .way__draw .light {
+    fill: color-mix(in srgb, var(--light-blue) 60%, var(--dark-background));
+  }
+
+  .way__draw .dots {
+    fill: var(--dark-background);
+  }
+
+  .way__draw .line {
+    fill: none;
+    stroke: var(--light-blue);
+    stroke-width: 2.5;
+  }
+
+  .way__line {
+    position: absolute;
+    inset: var(--draw) 0 auto;
+    height: 2px;
+    background: color-mix(in srgb, var(--grey) 60%, transparent);
+  }
+
+  .way__line > div {
+    position: absolute;
+    inset: 0 0 0 var(--before);
+  }
+
+  .way__mark {
+    position: absolute;
+    top: -4px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--light-blue);
+  }
+
+  /* Today */
+  .way__line > div > .way__mark:last-child {
+    background: var(--ember);
+  }
+
+  .way__meanwhile {
+    display: grid;
+    margin-top: 0.75rem;
+  }
+
+  .way__lane {
+    display: grid;
+    grid-template-columns: var(--before) 1fr;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  .way__track {
+    position: relative;
+    height: 26px;
+  }
+
+  .way__bar {
+    position: absolute;
+    bottom: 0;
+    height: 4px;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--light-blue) 55%, transparent);
+  }
+
+  .way__bar--vivero {
+    background: var(--leaf);
+  }
+
+  /* The nursery grows on its own bar */
+  .way__bar--vivero::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 100%;
+    height: 20px;
+    background: var(--leaf);
+    mask: url('../assets/way-sprouts.svg') 0 100% / 72px 20px round;
+  }
+
+  /* Pixel style */
+  :global([data-style='pixel']) .way {
+    --sheet: url('../assets/pixel/way-night.webp');
+    --land: url('../assets/pixel/way-land-night.webp');
+    --draw: calc(46 * var(--px));
+  }
+
+  :global([data-style='pixel'][data-moon='blood']) .way {
+    --sheet: url('../assets/pixel/way-blood.webp');
+    --land: url('../assets/pixel/way-land-blood.webp');
+  }
+
+  :global([data-style='pixel'][data-theme='light']) .way {
+    --sheet: url('../assets/pixel/way-dawn.webp');
+    --land: url('../assets/pixel/way-land-dawn.webp');
+  }
+
+  :global([data-style='pixel']) .way__places::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: calc(var(--draw) - 22 * var(--px)) 0 auto;
+    height: calc(22 * var(--px));
+    background: var(--land) 0 0 / auto 100% repeat-x;
+    image-rendering: pixelated;
+  }
+
+  /* `--x` and `--w`: CELLS in scripts/pixel/way.mjs */
+  .way__art,
+  .way__walker {
+    display: block;
+    width: calc(var(--w) * var(--px));
+    height: calc(46 * var(--px));
+    background: var(--sheet) calc(var(--x) * -1 * var(--px)) 0 /
+      calc(142 * var(--px)) auto no-repeat;
+    image-rendering: pixelated;
+  }
+
+  .way__art--school {
+    --x: 0;
+    --w: 36;
+  }
+
+  .way__art--plant {
+    --x: 36;
+    --w: 52;
+  }
+
+  .way__art--tower {
+    --x: 88;
+    --w: 36;
+  }
+
+  .way__walker {
+    --x: 124;
+    --w: 18;
+    position: absolute;
+    top: 0;
+    right: calc(var(--last) + 0.5rem);
+    pointer-events: none;
+  }
+
+  :global([data-style='pixel']) .way__line {
+    height: var(--px);
+  }
+
+  :global([data-style='pixel']) .way__mark {
+    top: calc(var(--px) * -1);
+    width: calc(3 * var(--px));
+    height: calc(3 * var(--px));
+    border-radius: 0;
+  }
+
+  :global([data-style='pixel']) .way__bar {
+    border-radius: 0;
+  }
+
+  :global([data-style='pixel']) .way__bar--vivero::before {
+    height: 26px;
+    background: url('../assets/pixel/plants.webp') 0 100% / 152px 26px repeat-x;
+    image-rendering: pixelated;
+    mask: none;
+  }
+
+  :global([data-style='pixel']) .way__track {
+    height: 34px;
+  }
+
+  @media (max-width: 768px) {
+    .way {
+      --px: 2px;
+      --draw: 4rem;
+    }
+
+    .way__text {
+      font-size: 0.875rem;
+    }
+
+    .way__line > div > .way__mark,
+    .way__line > .way__mark {
+      width: 8px;
+      height: 8px;
+      top: -3px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    /* The last name is longer than its part of the line */
+    .way__places li:last-child .way__text {
+      justify-items: end;
+      justify-content: end;
+      margin-left: -3rem;
+      text-align: right;
+    }
+
+    .way__places li:nth-child(2) .way__text {
+      padding-right: 2.1rem;
+    }
+
+    .way__walker {
+      right: calc(var(--last) - 0.25rem);
+    }
+  }
+
+  @media (max-width: 360px) {
+    .way {
+      --before: 30%;
+    }
+
+    .way__draw {
+      width: 100%;
+    }
+  }
+
+  /* Once, on arrival: the line is drawn, the places come up as it passes and the
+     nursery grows. In the pixel style someone walks it */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js [data-revealed]:not([data-revealed='instant'])) {
+      & .way__line,
+      & .way__bar {
+        animation: way-draw var(--time) linear backwards;
+      }
+
+      & .way__bar {
+        animation-delay: 0.5s;
+      }
+
+      & .way__places li:nth-child(n + 2) :is(.way__art, .way__draw) {
+        animation: way-rise 0.45s cubic-bezier(0.16, 1, 0.3, 1)
+          calc(var(--time) * 0.24) backwards;
+      }
+
+      & .way__places li:nth-child(3) :is(.way__art, .way__draw) {
+        animation-delay: calc(var(--time) * 0.8);
+      }
+    }
+
+    :global(
+      html.js[data-style='pixel'] [data-revealed]:not([data-revealed='instant'])
+    ) {
+      & .way__line,
+      & .way__bar {
+        animation-timing-function: steps(24);
+      }
+
+      & .way__places li :is(.way__art, .way__draw) {
+        animation-timing-function: steps(5);
+      }
+
+      & .way__walker {
+        animation: way-walk calc(var(--time) * 1.1) steps(26) backwards;
+      }
+    }
+  }
+
+  @keyframes way-draw {
+    from {
+      clip-path: inset(-40px 100% -40px 0);
+    }
+
+    to {
+      clip-path: inset(-40px -10px -40px 0);
+    }
+  }
+
+  /* Out of the ground: what is still under the line is cut */
+  @keyframes way-rise {
+    from {
+      clip-path: inset(0 0 100%);
+      translate: 0 100%;
+    }
+
+    to {
+      clip-path: inset(0);
+    }
+  }
+
+  @keyframes way-walk {
+    from {
+      right: calc(100% - 18 * var(--px));
+    }
+  }
+</style>

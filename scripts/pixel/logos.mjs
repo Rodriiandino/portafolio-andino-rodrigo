@@ -699,6 +699,24 @@ export const GLYPHS = {
     '................',
     '................'
   ],
+  meat: [
+    '................',
+    '.......TTTTT....',
+    '.....TTtttttT...',
+    '....TtttooottT..',
+    '....TttoggottT..',
+    '...TtttoggottT..',
+    '...TttttoottTT..',
+    '...TttttttttT...',
+    '...TTttttttTT...',
+    '....TTttttTT....',
+    '...wwTTTTT......',
+    '.wwwwwT.........',
+    '.wwwww..........',
+    '..wwww..........',
+    '..www...........',
+    '................'
+  ],
   orb: [
     '................',
     '.....cccccc.....',

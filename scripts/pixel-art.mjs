@@ -25,6 +25,7 @@ import {
   walls
 } from './pixel/scenes.mjs'
 import { ICONS, K, RELICS } from './pixel/sprites.mjs'
+import { plants, way, wayLand } from './pixel/way.mjs'
 
 const OUT = fileURLToPath(new URL('../src/assets/pixel/', import.meta.url))
 const COVERS = new URL('./pixel/covers/', import.meta.url)
@@ -127,7 +128,12 @@ const images = {
   'dissolve-right': dissolve({ width: 40, height: 8, side: 'right' }),
   relics: sheet(RELICS),
   icons: sheet(ICONS),
-  flames: flames({ width: 15, height: 22, frames: 10 })
+  // In the order of the verbs (src/i18n/phrase.js)
+  verbs: sheet(
+    ['forge', 'book', 'meat', 'moon', 'sword'].map(name => GLYPHS[name])
+  ),
+  flames: flames({ width: 15, height: 22, frames: 10 }),
+  plants: plants({ width: 76, height: 13 })
 }
 for (const [name, palette] of Object.entries(palettes)) {
   images[`horizon-${name}`] = horizon(palette, { width: 640, height: 300 })
@@ -149,6 +155,8 @@ for (const [name, palette] of Object.entries(palettes)) {
     small: true
   })
   images[`backdrop-${name}`] = backdrop(palette, { width: 104, height: 114 })
+  images[`way-${name}`] = way(palette, name)
+  images[`way-land-${name}`] = wayLand(palette, { width: 180, height: 22 })
   images[`walls-${name}`] = walls(palette, { width: 640, height: 66 })
   images[`orbit-${name}`] = orbit(palette, { width: 160, height: 72 })
   images[`orbit-${name}-secret`] = orbit(palette, {

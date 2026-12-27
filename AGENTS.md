@@ -71,6 +71,8 @@ src/
     pixel-cover.js                        -> la portada dibujada de cada proyecto en el estilo pixel
     markdown.js                           -> generadores de llms.txt, llms-full.txt y las versiones .md
   components/
+    Phrase.astro                          -> la frase del bento: cada verbo abre un panel (textos en i18n/phrase.js)
+    Way.astro                             -> el camino, sobre la lista de Experiencia: qué pasó a la par de qué
     Horizon.astro                         -> (pixel) el cielo detrás del bento y el paisaje donde termina la primera pantalla
     Appearance.astro                      -> el panel del botón de sol/luna: claro/oscuro y clásico/pixel fantasy
     PixelIcon.astro                       -> un dibujo de scripts/pixel/logos.mjs como SVG en el HTML (solo se ve en el estilo pixel)
@@ -83,6 +85,7 @@ src/
     Bento, Experience, Skills, Contact, Nav, Header, Footer (.astro)
     Projects/ProjectsGallery.jsx, ProjectsGalleryCard.jsx (Preact) + styles/*.css
     dom/*.js                              -> JS vanilla de cada sección (apariencia, nav, bento) + reveal.js (entradas por scroll), tilt.js (cards que se inclinan) y navigation.js (línea de carga)
+    dom/phrase.js, way.js                 -> ubicar los paneles de la frase; abrir el detalle al que lleva el camino
     dom/project-stage.js                  -> la portada que se achica con el scroll hasta el visor (desktop)
     dom/project-viewer.js                 -> visor: miniaturas en desktop, tira que se desliza en mobile
     dom/stack-panel.js                    -> la hoguera de Tecnologías: elegir una reliquia enciende dónde la usó
@@ -93,7 +96,9 @@ src/
     experience_es.json / experience_en.json
     skills.js                             -> todas las tecnologías por área (nombre y, si se dibuja, SVG inline)
     stack.js                              -> las nueve principales del panel de Tecnologías, el trabajo, la tesis y de dónde sale cada luz
+    way.js                                -> el camino: lugares, años y lo que pasó mientras tanto
   i18n/ui.js, i18n/utils.js               -> strings de UI + useTranslations(lang)
+  i18n/phrase.js                          -> los paneles de la frase del bento, misma forma en es y en
   i18n/toys.js                            -> textos de los bloques interactivos, misma forma en es y en
   assets/                                 -> imágenes optimizadas (bento, contacto, projects/*)
 public/                                   -> favicons, og-image, portadas de proyectos, manifest, robots
@@ -126,7 +131,11 @@ scripts/lib/chrome.mjs                    -> control de Chrome por CDP, sin depe
 - `archived: true` (opcional, igual en es y en) oculta un proyecto viejo o de práctica: solo aparece al activar "Incluir prácticas" en la galería, con la etiqueta "Práctica". Su página de detalle sigue existiendo. Hoy: Hotel Alura, Inmobiliaria, Pokedex, Conversor y Encriptador.
 - Nombres de tecnologías: el filtro agrupa por string exacto, así que reutilizá los existentes (`Tailwind CSS`, `Next.js`…).
 
-**Experiencia** (`src/data/experience_{es,en}.json`): `[ {education[], workExperience[]}, {professionalCourses[]} ]`, ítems `{date, title, complementary, description, link}`. Mismo largo y orden en es y en.
+**Experiencia** (`src/data/experience_{es,en}.json`): `[ {education[], workExperience[]}, {professionalCourses[]} ]`, ítems `{date, title, complementary, description, link}`. Mismo largo y orden en es y en. `id` (opcional, igual en los dos) es el ancla `#exp-<id>` a la que llevan el camino y la frase del bento.
+
+**El camino** (`src/data/way.js` + `way.*` en `ui.js`): los años van a escala desde 2021. Rodrigo no quiere que se lea como una carrera en línea recta: el vivero **no es una etapa**, corre a la par de todo hasta que entró a NotChatbot (2025), igual que la carrera. Lo que pasó en simultáneo va en `meanwhile`, nunca como un lugar más.
+
+**La frase del bento** (`src/i18n/phrase.js`): cada verbo entre corchetes abre su panel. `favorites` es para lo que Rodrigo elija contar (un libro, un disco, un juego): vacío no se ve, y no se inventa.
 
 **Tecnologías** (`src/data/skills.js` + `src/data/stack.js`): se puede elegir cualquier tecnología de `skills.js` que encienda algo: los proyectos no archivados cuyo `technologies` incluye ese nombre exacto (o uno que lo implica: `implies`), el trabajo (`job`, lo que dice `experience_*.json`) y la tesis (`thesis`, lo que usa su repo). Una tecnología de un proyecto que falta en `skills.js` hace avisar a `check:content`. Sin niveles, porcentajes ni años. Un proyecto nuevo suma su luz solo.
 

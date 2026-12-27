@@ -48,6 +48,29 @@ const place = ($panel, $button) => {
   $panel.style.setProperty('--right', `${Math.round(clientWidth - right)}px`)
 }
 
+/** Changes `theme` or `style`. The new look opens from `$origin`, if given. */
+export function choose(name, value, $origin) {
+  const $html = document.documentElement
+  const change = () => {
+    apply[name](value)
+    window.__syncMoon()
+    syncBrowserBar()
+    // The titles change size: whatever measured the page does it again
+    window.dispatchEvent(new Event('resize'))
+  }
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (still || !document.startViewTransition || !$origin) return change()
+
+  const { left, top, width, height } = $origin.getBoundingClientRect()
+  $html.style.setProperty('--switch-x', `${left + width / 2}px`)
+  $html.style.setProperty('--switch-y', `${top + height / 2}px`)
+  $html.dataset.switching =
+    name === 'style' ? value : $html.dataset.style || 'classic'
+  document
+    .startViewTransition(change)
+    .finished.finally(() => delete $html.dataset.switching)
+}
+
 export default function appearance() {
   const handleAppearance = () => {
     syncBrowserBar()
@@ -74,28 +97,9 @@ export default function appearance() {
       })
     )
 
-    $panel.addEventListener('change', ({ target }) => {
-      const change = () => {
-        apply[target.name](target.value)
-        window.__syncMoon()
-        syncBrowserBar()
-        // The titles change size: whatever measured the page does it again
-        window.dispatchEvent(new Event('resize'))
-      }
-      const still = matchMedia('(prefers-reduced-motion: reduce)').matches
-      if (still || !document.startViewTransition || !$origin) return change()
-
-      const { left, top, width, height } = $origin.getBoundingClientRect()
-      $html.style.setProperty('--switch-x', `${left + width / 2}px`)
-      $html.style.setProperty('--switch-y', `${top + height / 2}px`)
-      $html.dataset.switching =
-        target.name === 'style'
-          ? target.value
-          : $html.dataset.style || 'classic'
-      document
-        .startViewTransition(change)
-        .finished.finally(() => delete $html.dataset.switching)
-    })
+    $panel.addEventListener('change', ({ target }) =>
+      choose(target.name, target.value, $origin)
+    )
   }
 
   document.addEventListener('astro:page-load', handleAppearance)

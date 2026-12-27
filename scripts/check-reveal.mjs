@@ -8,6 +8,8 @@
 // - keyboard focus shows a hidden block at once, without animating it
 // - the red moon turns on, survives a swap and leaves the light theme alone
 // - the skills panel marks the projects of each technology without moving
+// - each verb of the bento phrase opens its panel, and the way over Experience
+//   leads to its item, unfolded
 // - the header hides and the bottom nav shows on scroll (issue fixed in #15)
 //
 // Usage: npm run build && npm run check:browser, which serves the build. Against
@@ -456,6 +458,74 @@ try {
       )
       await evaluate(`localStorage.clear()`)
     }
+    // The phrase of the bento: each verb opens its panel inside the page, away
+    // from the phrase, one at a time; and the last one changes the style
+    for (const width of [1440, 390]) {
+      await viewport(width, 844, width < 768)
+      await goto('/')
+      const rooms = await evaluate(`(async () => {
+      const wait = ms => new Promise(done => setTimeout(done, ms))
+      const phrase = document.querySelector('.phrase p')
+      phrase.scrollIntoView({ block: 'center', behavior: 'instant' })
+      const verbs = [...phrase.querySelectorAll('button')]
+      const wrong = []
+      for (const verb of verbs) {
+        verb.click()
+        await wait(300)
+        const open = [...document.querySelectorAll('[data-room]:popover-open')]
+        const box = open[0]?.getBoundingClientRect()
+        const said = phrase.getBoundingClientRect()
+        const ok = open.length === 1 &&
+          open[0].id === verb.getAttribute('popovertarget') &&
+          verb.hasAttribute('data-open') &&
+          phrase.querySelectorAll('[data-open]').length === 1 &&
+          box.left >= 0 && box.right <= innerWidth &&
+          box.top >= 0 && box.bottom <= innerHeight &&
+          (box.top >= said.bottom || box.bottom <= said.top)
+        if (!ok) wrong.push(verb.textContent)
+      }
+      const before = document.documentElement.dataset.style
+      document.querySelector(':popover-open [data-switch=style]').click()
+      await wait(900)
+      const after = document.documentElement.dataset.style
+      document.querySelector(':popover-open').hidePopover()
+      return { verbs: verbs.length, wrong, before, after }
+    })()`)
+      check(
+        rooms.verbs === 5 && rooms.wrong.length === 0,
+        `each verb of the phrase opens its panel (${width} px)` +
+          (rooms.wrong.length ? `\n    ${rooms.wrong.join(', ')}` : '')
+      )
+      check(
+        !rooms.before && rooms.after === 'pixel',
+        `the phrase changes the style (${width} px)`
+      )
+      await evaluate(`localStorage.clear()`)
+    }
+
+    // The way over Experience: on a phone, each part leads to its item, unfolded
+    const ways = await evaluate(`document.querySelectorAll('.way a').length`)
+    const lost = []
+    for (let i = 0; i < ways; i++) {
+      await goto('/')
+      const missed = await evaluate(`(async () => {
+      const link = document.querySelectorAll('.way a')[${i}]
+      link.scrollIntoView({ block: 'center', behavior: 'instant' })
+      link.click()
+      await new Promise(done => setTimeout(done, 1500))
+      const item = document.getElementById(link.hash.slice(1))
+      const { top } = item.getBoundingClientRect()
+      const ok = item.matches(':target') && item.querySelector('details').open &&
+        top >= 0 && top < innerHeight / 2
+      return ok ? '' : link.hash + ' at ' + Math.round(top)
+    })()`)
+      if (missed) lost.push(missed)
+    }
+    check(
+      ways === 5 && lost.length === 0,
+      `each part of the way leads to its item (${ways})` +
+        (lost.length ? `\n    ${lost.join(', ')}` : '')
+    )
     await viewport(1440, 900)
     await evaluate(`localStorage.removeItem('darkMode-portafolio-andino')`)
 
