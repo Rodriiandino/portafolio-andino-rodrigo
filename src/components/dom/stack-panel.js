@@ -1,6 +1,7 @@
 // Gear of the skills section: choosing a technology shows where it was used.
-// The served HTML already has the first one on and every sentence in it; this
-// only moves the `data-on` marks and stirs the fire.
+// The served HTML already has the first one on and the sentences of the main
+// ones; this moves the `data-on` marks, writes the sentence of the others and
+// stirs the fire.
 let observer
 
 export default function stackPanel() {
@@ -10,7 +11,11 @@ export default function stackPanel() {
 
     const fire = document.querySelector('[data-fire]')
     const status = root.querySelector('[data-stack-status]')
-    const keys = [...root.querySelectorAll('[data-key]')]
+    const panel = root.querySelector('[data-stack-panel]')
+    const other = root.querySelector('[data-other]')
+    // The nine main ones and the list under the panel
+    const section = root.closest('section')
+    const keys = [...section.querySelectorAll('[data-key]')]
     const lit = [...root.querySelectorAll('[data-uses]')]
 
     // The animation ends by itself, and starts again only if it left the page
@@ -21,7 +26,7 @@ export default function stackPanel() {
     }
 
     const choose = key => {
-      const id = key.dataset.key
+      const { key: id, name, text } = key.dataset
       keys.forEach($key =>
         $key.setAttribute('aria-pressed', String($key === key))
       )
@@ -31,15 +36,32 @@ export default function stackPanel() {
           $item.dataset.uses.split(' ').includes(id)
         )
       )
-      status.textContent = root.querySelector(
-        '[data-note][data-on]'
-      ).textContent
+      other.toggleAttribute('data-on', Boolean(text))
+      if (text) {
+        other.querySelector('strong').textContent = name
+        other.querySelector('span > span').textContent = text
+      }
+      status.textContent = text
+        ? `${name}: ${text} ${lit
+            .filter($item => $item.matches('a[data-on]'))
+            .map($item => $item.firstChild.textContent.trim())
+            .join(', ')}.`
+        : root.querySelector('[data-note][data-on]').textContent
       burn()
     }
 
-    root.addEventListener('click', event => {
+    const behavior = () =>
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        ? 'instant'
+        : 'smooth'
+
+    section.addEventListener('click', event => {
       const key = event.target.closest('[data-key]')
-      if (key) choose(key)
+      if (!key) return
+      choose(key)
+      // The list is under the panel: what it lights has to be in view
+      if (key.dataset.text)
+        panel.scrollIntoView({ block: 'nearest', behavior: behavior() })
     })
 
     // The icons of "My stack", at the top of the page, open their own here.
@@ -52,12 +74,7 @@ export default function stackPanel() {
         if (!key) return
         event.preventDefault()
         choose(key)
-        root.scrollIntoView({
-          behavior: window.matchMedia('(prefers-reduced-motion: reduce)')
-            .matches
-            ? 'instant'
-            : 'smooth'
-        })
+        root.scrollIntoView({ behavior: behavior() })
         key.focus({ preventScroll: true })
       })
 

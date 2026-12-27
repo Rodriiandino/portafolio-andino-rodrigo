@@ -37,7 +37,7 @@ export const ui = {
     'experience.details': 'Ver detalle',
     'projects.btn': 'Ver todos',
     'skills.intro':
-      'Mis tecnologías principales. Elegí una y mirá dónde la usé: proyectos, trabajo o tesis.',
+      'Elegí cualquiera y mirá dónde la usé: proyectos, trabajo o tesis.',
     'skills.coreLabel': 'Tecnologías principales',
     'skills.lightsLabel': 'Dónde las usé',
     'skills.used': 'la usé ahí',
@@ -45,11 +45,13 @@ export const ui = {
     'skills.light.thesis': 'Mi tesis de grado',
     'skills.where': 'En',
     'skills.where.projects': '{count} proyectos',
+    'skills.where.project': '1 proyecto',
     'skills.where.job': 'mi trabajo actual',
     'skills.where.thesis': 'mi tesis',
     'skills.see': 'ver dónde la usé',
     'skills.note.rag': 'Es el tema de la tesis, aprobada con 10.',
-    'skills.note.agents': 'El equipo que lidero los sumó a sus procesos.',
+    'skills.note.agents':
+      'En la tesis buscan, organizan y crean material desde el chat. En el trabajo, el equipo que lidero los sumó a sus procesos.',
     'skills.note.mcp': 'El equipo que lidero lo sumó a sus procesos.',
     'skills.note.convex':
       'Participé en la migración a tiempo real en NotChatbot.',
@@ -179,7 +181,7 @@ Me gusta enfrentar nuevos desafíos, aprender tecnologías emergentes y trabajar
     'experience.details': 'Show details',
     'projects.btn': 'See all',
     'skills.intro':
-      'My main technologies. Pick one to see where I used it: projects, job or thesis.',
+      'Pick any of them to see where I used it: projects, job or thesis.',
     'skills.coreLabel': 'Main technologies',
     'skills.lightsLabel': 'Where I used them',
     'skills.used': 'used here',
@@ -187,11 +189,13 @@ Me gusta enfrentar nuevos desafíos, aprender tecnologías emergentes y trabajar
     'skills.light.thesis': 'My degree thesis',
     'skills.where': 'In',
     'skills.where.projects': '{count} projects',
+    'skills.where.project': '1 project',
     'skills.where.job': 'my current job',
     'skills.where.thesis': 'my thesis',
     'skills.see': 'see where I used it',
     'skills.note.rag': 'It is the subject of the thesis, graded 10 out of 10.',
-    'skills.note.agents': 'The team I lead added them to its workflows.',
+    'skills.note.agents':
+      'In the thesis they search, organize and create material from the chat. At work, the team I lead added them to its workflows.',
     'skills.note.mcp': 'The team I lead added it to its workflows.',
     'skills.note.convex':
       "I took part in NotChatbot's migration to real-time data.",

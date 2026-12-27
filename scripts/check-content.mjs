@@ -6,7 +6,7 @@ import { readFileSync, existsSync } from 'node:fs'
 import { ui } from '../src/i18n/ui.js'
 import { toys } from '../src/i18n/toys.js'
 import { skillsData } from '../src/data/skills.js'
-import { core } from '../src/data/stack.js'
+import { core, job, notes, thesis, withImplied } from '../src/data/stack.js'
 import { isBloodMoon } from '../src/lib/blood-moon.js'
 import convertTitleToURL from '../src/components/utils/convert_title_to_url.js'
 
@@ -125,20 +125,29 @@ for (const [expected, ...date] of [
     errors.push(`blood-moon.js: ${new Date(...date)} should be ${expected}`)
 
 // Skills panel: every main technology has its icon, its sentence and somewhere
-// to light up
+// to light up, and each name is written like in skills.js
 const skills = Object.values(skillsData).flat()
-for (const { name, note, job, thesis } of core) {
-  const where = `stack.js "${name}"`
+const known = new Set(skills.map(({ name }) => name))
+const used = withImplied([
+  ...job,
+  ...thesis,
+  ...projects.es
+    .filter(project => !project.archived)
+    .flatMap(project => project.technologies)
+])
+for (const name of core) {
   if (!skills.find(skill => skill.name === name)?.icon)
-    errors.push(`${where}: needs an icon in skills.js`)
-  if (note && !ui.es[`skills.note.${note}`])
-    errors.push(`${where}: ui.js has no "skills.note.${note}"`)
-  const used = projects.es.some(
-    project => !project.archived && project.technologies.includes(name)
-  )
-  if (!job && !thesis && !used)
-    errors.push(`${where}: no project uses it, nothing would light up`)
+    errors.push(`stack.js "${name}": needs an icon in skills.js`)
+  if (!used.has(name)) errors.push(`stack.js "${name}": nothing would light up`)
 }
+for (const name of [...job, ...thesis, ...Object.keys(notes)])
+  if (!known.has(name)) errors.push(`stack.js "${name}": not in skills.js`)
+for (const name of used)
+  if (!known.has(name))
+    warnings.push(`skills.js: "${name}" is missing, it cannot be chosen`)
+for (const [name, note] of Object.entries(notes))
+  if (!ui.es[`skills.note.${note}`])
+    errors.push(`stack.js "${name}": ui.js has no "skills.note.${note}"`)
 
 projects.es.forEach((es, i) => {
   const en = projects.en[i]

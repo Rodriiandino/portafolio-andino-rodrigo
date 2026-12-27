@@ -30,7 +30,8 @@ export default function ProjectsGalleryCard({
     <>
       <article
         class={`projects__gallery-item ${highlight ? 'highlight' : ''}${vertical ? ' vertical' : ''}`}
-        data-reveal='up'
+        data-reveal='rise'
+        data-tilt=''
         hidden={hidden}
       >
         <img

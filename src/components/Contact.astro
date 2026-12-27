@@ -14,12 +14,12 @@ const t = useTranslations(currentLocale)
 ---
 
 <section id='contact'>
-  <div data-reveal='up'>
+  <div>
     <SectionTitle icon='contact'>{t('title.contact')}</SectionTitle>
   </div>
   <article class='contact__container'>
     <div class='contact__container-info'>
-      <div class='container__info' data-reveal='up'>
+      <div class='container__info' data-reveal='stagger'>
         <p class='info__text'>{t('contact.paragraph.1')}</p>
         <p class='info__text'>{t('contact.paragraph.2')}</p>
         <p class='info__text'>{t('contact.paragraph.3')}</p>
@@ -29,7 +29,7 @@ const t = useTranslations(currentLocale)
       <nav
         class='info__contact'
         aria-label={t('aria.contactLinks')}
-        data-reveal='up'
+        data-reveal='stagger'
       >
         <a
           class='contact__link'

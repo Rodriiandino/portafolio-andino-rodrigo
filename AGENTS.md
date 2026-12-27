@@ -82,7 +82,7 @@ src/
     project/Toy.astro, project/toys/*     -> el bloque interactivo propio de cada proyecto (uno por `toy`)
     Bento, Experience, Skills, Contact, Nav, Header, Footer (.astro)
     Projects/ProjectsGallery.jsx, ProjectsGalleryCard.jsx (Preact) + styles/*.css
-    dom/*.js                              -> JS vanilla de cada sección (apariencia, nav, bento) + reveal.js (entradas por scroll)
+    dom/*.js                              -> JS vanilla de cada sección (apariencia, nav, bento) + reveal.js (entradas por scroll), tilt.js (cards que se inclinan) y navigation.js (línea de carga)
     dom/project-stage.js                  -> la portada que se achica con el scroll hasta el visor (desktop)
     dom/project-viewer.js                 -> visor: miniaturas en desktop, tira que se desliza en mobile
     dom/stack-panel.js                    -> la hoguera de Tecnologías: elegir una reliquia enciende dónde la usó
@@ -92,7 +92,7 @@ src/
     projects_es.json / projects_en.json   -> proyectos (mismo orden en ambos)
     experience_es.json / experience_en.json
     skills.js                             -> todas las tecnologías por área (nombre y, si se dibuja, SVG inline)
-    stack.js                              -> las nueve del panel de Tecnologías y de dónde sale cada luz
+    stack.js                              -> las nueve principales del panel de Tecnologías, el trabajo, la tesis y de dónde sale cada luz
   i18n/ui.js, i18n/utils.js               -> strings de UI + useTranslations(lang)
   i18n/toys.js                            -> textos de los bloques interactivos, misma forma en es y en
   assets/                                 -> imágenes optimizadas (bento, contacto, projects/*)
@@ -128,7 +128,7 @@ scripts/lib/chrome.mjs                    -> control de Chrome por CDP, sin depe
 
 **Experiencia** (`src/data/experience_{es,en}.json`): `[ {education[], workExperience[]}, {professionalCourses[]} ]`, ítems `{date, title, complementary, description, link}`. Mismo largo y orden en es y en.
 
-**Tecnologías** (`src/data/skills.js` + `src/data/stack.js`): el panel enciende los proyectos no archivados cuyo `technologies` incluye ese nombre exacto; `job` y `thesis` (en `stack.js`) tienen que estar en lo que dice `experience_*.json`. Sin niveles, porcentajes ni años. Un proyecto nuevo suma su luz solo.
+**Tecnologías** (`src/data/skills.js` + `src/data/stack.js`): se puede elegir cualquier tecnología de `skills.js` que encienda algo: los proyectos no archivados cuyo `technologies` incluye ese nombre exacto (o uno que lo implica: `implies`), el trabajo (`job`, lo que dice `experience_*.json`) y la tesis (`thesis`, lo que usa su repo). Una tecnología de un proyecto que falta en `skills.js` hace avisar a `check:content`. Sin niveles, porcentajes ni años. Un proyecto nuevo suma su luz solo.
 
 **Strings de UI** (`src/i18n/ui.js`): toda key existe en `es` y en `en`. `t(key)` hace fallback silencioso al español, así que una key que falta en en muestra texto en español en el sitio en inglés sin dar ningún error.
 
@@ -157,10 +157,10 @@ Claude Code las carga solo. Si usás otro agente (Codex, Gemini), abrí la que c
 ## Trampas
 
 - **Animaciones ligadas al scroll: longhands, nunca el shorthand.** Vite 8 minifica con lightningcss, que fusiona `animation` + `animation-timeline: scroll()` en `animation: … scroll()`, un valor inválido que el navegador descarta: en dev anda y en producción el header no se esconde ni aparece el nav de abajo. Header y Nav usan `animation-name`/`-timing-function`/`-fill-mode`/`-timeline` por separado.
-- **Entradas por scroll = `data-reveal='up|down|left|right|fade|zoom'`.** El CSS (`Layout.astro`) oculta solo con `html.js` y sin movimiento reducido; `dom/reveal.js` pone `data-revealed` con un IntersectionObserver, escalona por tanda (70 ms, tope 3 pasos, sin escalonado en mobile) y toma solo los nodos que se agreguen después. Estado en atributos, no en clases (Preact las pisa). No marcar el bento (LCP) ni anidar `data-reveal`. Detalle en la skill `diseno-portafolio`.
+- **Entradas por scroll = `data-reveal='up|down|left|right|fade|zoom|rise|title|stagger'`.** `title` escribe el título de izquierda a derecha; `stagger` va en una lista y anima a sus hijos en cascada. El CSS (`Layout.astro`) oculta solo con `html.js` y sin movimiento reducido; `dom/reveal.js` pone `data-revealed` con un IntersectionObserver, escalona por tanda (70 ms, tope 3 pasos, sin escalonado en mobile) y toma solo los nodos que se agreguen después. Estado en atributos, no en clases (Preact las pisa). No marcar el bento (LCP) ni anidar `data-reveal`. Detalle en la skill `diseno-portafolio`.
 - **`<html>` se reescribe en cada navegación.** ClientRouter copia los atributos del documento entrante: el script inline del `<head>` repone `js`, `dark`, `data-theme`, `data-style` y `data-moon` en `astro:before-swap`. Toda marca nueva en `<html>` va ahí.
 - **Las redirecciones van en `vercel.json` con `(/?)` al final.** Los `redirects` de `astro.config.mjs` generan solo la versión sin barra, y la URL indexada la lleva.
-- **`<html>` y `<main>` esconden el desborde horizontal**: lo que se sale del ancho queda cortado sin barra de scroll. Lo mide `check:ui`. La página de proyecto lo devuelve a `visible`: con `overflow` puesto, el `position: sticky` del visor no anda.
+- **`<html>` y `<main>` esconden el desborde horizontal**: lo que se sale del ancho queda cortado sin barra de scroll. En `<main>` es `overflow: clip`, no `hidden`: con `hidden` pasa a ser el contenedor de scroll y las animaciones con `view()` de adentro quedan fijas, sin error. Lo mide `check:ui`. La página de proyecto lo devuelve a `visible`: con `overflow` puesto, el `position: sticky` del visor no anda.
 - **`rangeStart`/`rangeEnd` de una animación con `ScrollTimeline` van como texto (`'0px'`).** Chrome ignora `CSS.px()` ahí sin dar error, y la animación se estira a toda la página. `project-stage.js` lo comprueba y, si el rango no quedó, mueve la animación desde el evento de scroll.
 - **Los proyectos y las tecnologías están siempre todos en el HTML**; los filtros de la galería solo ponen `hidden`. No volver a renderizar "solo los visibles": los buscadores y los asistentes dejan de verlos.
 - **`CONTENT_UPDATED`** (`src/lib/site.js`) es la fecha del último cambio de contenido (sitemap y JSON-LD). Se edita a mano al cambiar un texto, un trabajo o un proyecto.

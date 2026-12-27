@@ -15,7 +15,7 @@ más caro. Corré los que correspondan al cambio, no todos siempre.
 | `npm run build` | segundos | Imports rotos, `getStaticPaths`, APIs de Astro mal usadas |
 | `npm run check:site` | 1 s | En el HTML **compilado**: links, anclas e imágenes rotas, `id` repetidos, canonical, hreflang recíproco, JSON-LD que apunta a la nada, `llms.txt` y sitemap completos, todos los proyectos enlazados desde la home, la 404, animación ligada al scroll que lightningcss rompió, peso de la home |
 | `npm run check:ui` | ~2 min | En Chrome: contenido cortado de 320 a 1920 px en los dos estilos, contraste AA en las cinco apariencias (`LOOKS` en `scripts/lib/chrome.mjs`), zonas táctiles chicas, controles sin nombre, imágenes que no cargan, tipografía que no es la del sitio |
-| `npm run check:reveal` | ~2 min | Entradas por scroll, ClientRouter, movimiento reducido, sin JS, foco, header y nav, "Ver todos", filtros, el panel de Tecnologías, el de apariencia y la luna de sangre |
+| `npm run check:reveal` | ~2 min; en partes a la vez con `-- --part=home`, `pages` o `behavior` | Entradas por scroll en la home, un proyecto y el 404, cards que se inclinan, línea de carga, ClientRouter, movimiento reducido, sin JS, foco, header y nav, "Ver todos", filtros, el panel de Tecnologías, el de apariencia y la luna de sangre |
 | `npm run check:project` | ~2 min | En las 32 páginas de proyecto (las de español en el estilo clásico, las de inglés en el pixel): que la portada encaje en el visor y que responda cada bloque interactivo. Además miniaturas, lightbox, tira y pantalla apaisada en celular, ida y vuelta, movimiento reducido, sin JS |
 | `npm run capture` | ~1 min | Nada por sí solo: saca las capturas para **mirarlas** |
 

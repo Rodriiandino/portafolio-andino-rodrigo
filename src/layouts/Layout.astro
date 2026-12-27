@@ -44,6 +44,11 @@ const styleScript = `(function(){var d=document.documentElement.dataset,s;try{s=
   <head>
     <meta charset='UTF-8' />
     <meta name='viewport' content='width=device-width, initial-scale=1.0' />
+    {/* Phones take dates like "05/2025 - 02/2026" for a number to call */}
+    <meta
+      name='format-detection'
+      content='telephone=no, date=no, address=no, email=no'
+    />
     <script is:inline set:html={styleScript} />
     <script is:inline>
       ;(function () {
@@ -101,9 +106,11 @@ const styleScript = `(function(){var d=document.documentElement.dataset,s;try{s=
       import appearance from '../components/dom/appearance.js'
       import reveal from '../components/dom/reveal.js'
       import coverTransition from '../components/dom/cover-transition.js'
+      import navigation from '../components/dom/navigation.js'
       appearance()
       reveal()
       coverTransition()
+      navigation()
     </script>
     <link
       rel='preload'
@@ -387,7 +394,9 @@ const styleScript = `(function(){var d=document.documentElement.dataset,s;try{s=
         display: flex;
         flex-direction: column;
         gap: 6.25rem;
-        overflow: hidden;
+        /* clip, not hidden: it does not become a scroller of its own, and the
+           animations tied to the scroll inside keep following the window */
+        overflow: clip;
       }
 
       img,
@@ -548,17 +557,89 @@ const styleScript = `(function(){var d=document.documentElement.dataset,s;try{s=
          only when JS runs and motion is welcome: without JS, or with reduced
          motion, it is simply there. */
       @media (prefers-reduced-motion: no-preference) {
-        html.js [data-reveal]:not([data-revealed]) {
+        html.js [data-reveal]:not([data-revealed], [data-reveal='stagger']),
+        html.js [data-reveal='stagger']:not([data-revealed]) > * {
           opacity: 0;
         }
 
-        html.js [data-revealed] {
+        html.js [data-revealed]:not([data-reveal='stagger']),
+        html.js [data-reveal='stagger'][data-revealed] > * {
           animation-duration: 0.6s;
           animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-          animation-delay: var(--reveal-delay, 0ms);
+          animation-delay: calc(
+            var(--reveal-delay, 0ms) + var(--order, 0) * 45ms
+          );
           /* backwards, not both: once finished, the element is back on its
              own styles, so hover transforms keep working */
           animation-fill-mode: backwards;
+        }
+
+        /* The wait stops growing at the eighth: a long list is not a queue */
+        [data-reveal='stagger'] > * {
+          --order: 7;
+        }
+
+        [data-reveal='stagger'] > :nth-child(1) {
+          --order: 0;
+        }
+
+        [data-reveal='stagger'] > :nth-child(2) {
+          --order: 1;
+        }
+
+        [data-reveal='stagger'] > :nth-child(3) {
+          --order: 2;
+        }
+
+        [data-reveal='stagger'] > :nth-child(4) {
+          --order: 3;
+        }
+
+        [data-reveal='stagger'] > :nth-child(5) {
+          --order: 4;
+        }
+
+        [data-reveal='stagger'] > :nth-child(6) {
+          --order: 5;
+        }
+
+        [data-reveal='stagger'] > :nth-child(7) {
+          --order: 6;
+        }
+
+        html.js [data-reveal='stagger'][data-revealed] > * {
+          animation-name: reveal-up;
+        }
+
+        html.js [data-reveal='rise'][data-revealed] {
+          animation-name: reveal-rise;
+          animation-duration: 0.8s;
+        }
+
+        /* Titles are written from the left, with their line, and the icon
+           pops up. In the pixel style, in steps */
+        html.js [data-reveal='title'][data-revealed] {
+          animation-name: reveal-title;
+          animation-duration: 0.8s;
+        }
+
+        html.js
+          [data-reveal='title'][data-revealed]
+          > :is(svg, .pixel-icon, .section-title__icon) {
+          animation: reveal-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1)
+            calc(var(--reveal-delay, 0ms) + 0.12s) backwards;
+        }
+
+        html.js[data-style='pixel'] [data-reveal='title'][data-revealed] {
+          animation-duration: 0.6s;
+          animation-timing-function: steps(8);
+        }
+
+        html.js[data-style='pixel']
+          [data-reveal='title'][data-revealed]
+          > :is(.pixel-icon, .section-title__icon) {
+          animation-name: reveal-drop;
+          animation-timing-function: steps(5);
         }
 
         html.js [data-reveal='up'][data-revealed] {
@@ -588,7 +669,9 @@ const styleScript = `(function(){var d=document.documentElement.dataset,s;try{s=
         /* Revealed by keyboard focus: no motion under the reader's eyes.
            Same specificity as the rules above and declared after them, so
            it wins */
-        html.js [data-reveal][data-revealed='instant'] {
+        html.js [data-reveal][data-revealed='instant'],
+        html.js [data-reveal='title'][data-revealed='instant'] > *,
+        html.js [data-reveal='stagger'][data-revealed='instant'] > * {
           animation-name: none;
         }
       }
@@ -638,8 +721,74 @@ const styleScript = `(function(){var d=document.documentElement.dataset,s;try{s=
         }
       }
 
+      @keyframes reveal-rise {
+        from {
+          opacity: 0;
+          translate: 0 3.5rem;
+          scale: 0.95;
+        }
+      }
+
+      /* Room around for what is drawn outside the box: tall letters, shadow */
+      @keyframes reveal-title {
+        from {
+          opacity: 0;
+          clip-path: inset(-1rem 100% -1rem -1rem);
+        }
+
+        20% {
+          opacity: 1;
+        }
+
+        to {
+          clip-path: inset(-1rem);
+        }
+      }
+
+      @keyframes reveal-pop {
+        from {
+          scale: 0;
+          rotate: -45deg;
+        }
+      }
+
+      @keyframes reveal-drop {
+        from {
+          translate: 0 -1.5rem;
+        }
+      }
+
+      /* The next page takes its time (dom/navigation.js) */
+      html[data-loading]::after {
+        content: '';
+        position: fixed;
+        inset: 0 0 auto;
+        z-index: 100;
+        height: 3px;
+        background: var(--ember);
+        transform-origin: left;
+        scale: 0.9 1;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        html[data-loading]::after {
+          animation: loading 4.5s cubic-bezier(0.1, 0.7, 0.3, 1);
+        }
+
+        html[data-style='pixel'][data-loading]::after {
+          animation-timing-function: steps(24);
+        }
+      }
+
+      @keyframes loading {
+        from {
+          scale: 0 1;
+        }
+      }
+
       @media print {
-        html.js [data-reveal] {
+        html.js [data-reveal],
+        html.js [data-reveal='stagger'] > * {
           opacity: 1 !important;
           animation: none !important;
         }

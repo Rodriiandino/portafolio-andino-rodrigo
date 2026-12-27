@@ -74,7 +74,7 @@ const icons = new Map(
 )
 const technologies = project.technologies.map(name => ({
   name,
-  icon: icons.get(name.replace('Vercel AI SDK', 'AI SDK'))
+  icon: icons.get(name)
 }))
 
 const links = [
@@ -400,10 +400,12 @@ const seoDescription = fitSentences(project.description)
       <div class='panel'>
         <div class='block' data-shot='0'>
           <BlockTitle icon='about'>{t('project.about')}</BlockTitle>
-          <p class='panel__lead'>{lead}</p>
-          {rest.length > 0 && <p>{rest.join(' ')}</p>}
+          <p class='panel__lead' data-reveal='up'>
+            {lead}
+          </p>
+          {rest.length > 0 && <p data-reveal='up'>{rest.join(' ')}</p>}
           {project.highlights && (
-            <ul class='highlights'>
+            <ul class='highlights' data-reveal='stagger'>
               {project.highlights.map(({ value, label }) => (
                 <li>
                   <b>{value}</b> {label}
@@ -411,7 +413,7 @@ const seoDescription = fitSentences(project.description)
               ))}
             </ul>
           )}
-          <dl class='facts'>
+          <dl class='facts' data-reveal='stagger'>
             {facts.map(({ label, value }) => (
               <div>
                 <dt>{label}</dt>
@@ -423,7 +425,7 @@ const seoDescription = fitSentences(project.description)
 
         <div class='block' data-shot='1'>
           <BlockTitle icon='built'>{t('project.builtWith')}</BlockTitle>
-          <ul class='stack'>
+          <ul class='stack' data-reveal='stagger'>
             {technologies.map(({ name, icon }) => (
               <li data-icons>
                 {icon && <Fragment set:html={icon} />}
@@ -449,7 +451,7 @@ const seoDescription = fitSentences(project.description)
 
         <div class='block' data-shot='3'>
           <BlockTitle icon='learned'>{t('project.learn')}</BlockTitle>
-          <ul class='learnings'>
+          <ul class='learnings' data-reveal='stagger'>
             {learnings.map(learning => (
               <li>{learning}</li>
             ))}
@@ -472,7 +474,7 @@ const seoDescription = fitSentences(project.description)
         </div>
 
         {links.length > 0 && (
-          <div class='block panel__links'>
+          <div class='block panel__links' data-reveal='stagger'>
             {links.map(({ href, text, Icon, drawing }) => (
               <a
                 href={href}
@@ -490,7 +492,7 @@ const seoDescription = fitSentences(project.description)
           </div>
         )}
 
-        <div class='block contact-card'>
+        <div class='block contact-card' data-reveal='up'>
           <div>
             <BlockTitle icon='idea'>{t('project.idea')}</BlockTitle>
             <p>
@@ -533,7 +535,7 @@ const seoDescription = fitSentences(project.description)
           />
         </div>
       )}
-      <div class='next__content'>
+      <div class='next__content' data-reveal='stagger'>
         {EMBLEMS[next.toy] && (
           <PixelIcon rows={EMBLEMS[next.toy]} class='next__emblem' />
         )}
@@ -825,6 +827,72 @@ const seoDescription = fitSentences(project.description)
     width: 72px;
     height: 72px;
     margin-bottom: -0.75rem;
+  }
+
+  /* The first screen comes in by itself, without waiting for any script. The
+     name moves but is there from the first frame: it can be the LCP */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__title,
+    .hero__tagline,
+    .hero__actions > *,
+    .hero__content :global(.hero__emblem) {
+      animation: hero-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+
+    .hero__title {
+      animation-name: hero-name;
+    }
+
+    .hero__tagline {
+      animation-delay: 0.12s;
+    }
+
+    .hero__actions > * {
+      animation-delay: 0.22s;
+    }
+
+    .hero__actions > :nth-child(2) {
+      animation-delay: 0.29s;
+    }
+
+    .hero__actions > :nth-child(3) {
+      animation-delay: 0.36s;
+    }
+
+    .hero__content :global(.hero__emblem) {
+      animation: hero-emblem 0.6s steps(6) 0.15s backwards;
+    }
+
+    /* A photo settles. A drawing would lose its pixels on the way */
+    .cover__box img:not(.pixel-only) {
+      animation: settle 1.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  }
+
+  @keyframes hero-in {
+    from {
+      opacity: 0;
+      translate: 0 1.5rem;
+    }
+  }
+
+  @keyframes hero-name {
+    from {
+      translate: 0 2rem;
+    }
+  }
+
+  @keyframes hero-emblem {
+    from {
+      opacity: 0;
+      translate: 0 -2.5rem;
+    }
+  }
+
+  @keyframes settle {
+    from {
+      scale: 1.07;
+    }
   }
 
   .hero__title {
@@ -1119,6 +1187,20 @@ const seoDescription = fitSentences(project.description)
     margin-top: 0.4rem;
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    .more[open] li {
+      animation: hero-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+
+    .more[open] li:nth-child(2) {
+      animation-delay: 60ms;
+    }
+
+    .more[open] li:nth-child(n + 3) {
+      animation-delay: 120ms;
+    }
+  }
+
   .more summary {
     width: max-content;
     min-height: 2.75rem;
@@ -1195,6 +1277,30 @@ const seoDescription = fitSentences(project.description)
     object-fit: cover;
     mask: linear-gradient(transparent 4rem, #000 min(55%, 24rem));
     transition: scale 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  /* It comes closer while the page ends. Longhands only (AGENTS.md) */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .next {
+        view-timeline-name: --next;
+      }
+
+      .next__cover:not(.pixel-art *) {
+        animation-name: approach;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --next;
+        animation-range-start: entry 0%;
+        animation-range-end: entry 100%;
+      }
+    }
+  }
+
+  @keyframes approach {
+    from {
+      transform: translateY(-6%) scale(1.14);
+    }
   }
 
   :global([data-style='pixel']) .next__cover {

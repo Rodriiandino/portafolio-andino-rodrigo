@@ -50,7 +50,25 @@ Para que un bloque aparezca al hacer scroll alcanza con marcarlo:
 ```
 
 Valores: `up`, `down`, `left`, `right` (dirección del **movimiento**: `left`
-entra desde la derecha), `fade` y `zoom`.
+entra desde la derecha), `fade`, `zoom`, `rise` (sube más y crece: cards),
+`title` (se escribe de izquierda a derecha y el ícono salta; ya lo llevan
+`SectionTitle` y `BlockTitle`) y `stagger` (va en el contenedor de una lista
+corta: entran sus **hijos** en cascada, con un solo elemento observado).
+
+Lo demás que se mueve, y dónde está:
+
+| Qué | Dónde |
+| --- | --- |
+| Primera pantalla de un proyecto (nombre, botones, foto que se asienta) | CSS en `Project.astro`, sin JS. El nombre no parte de invisible: puede ser el LCP |
+| Imagen de «Continuará…» que se acerca y línea de Experiencia que crece | `view-timeline` con longhands; sin soporte, quedan quietas en su lugar |
+| Cards que se inclinan hacia el mouse | `data-tilt` + `dom/tilt.js`. En pixel suben en pasos: girar un dibujo le rompe los píxeles |
+| Luces de Tecnologías que prenden de a una | CSS en `Skills.astro`, con `--i` |
+| Línea de carga si la página siguiente tarda más de 150 ms | `html[data-loading]` + `dom/navigation.js` |
+| 404: los números caen y el del medio se balancea | CSS en `404.astro` |
+
+El catálogo sale de los portafolios de Trinidad y RSDesign, escrito en CSS: no hace
+falta ninguna dependencia de animación. En el estilo pixel, lo chico va con
+`steps()`. Nada se repite para siempre: más de 5 s pide un botón de pausa (WCAG 2.2.2).
 
 El contrato tiene dos mitades y no hace falta tocar ninguna para usarlo:
 
@@ -222,12 +240,12 @@ colores de la paleta. **Rodrigo lo pidió sutil**: acompaña al contenido, no co
 - **Lo que se mueve** (llamas, agua) usa `steps()` y se queda quieto con movimiento
   reducido.
 
-En Tecnologías (`Skills.astro`), cada una de las nueve es una reliquia; elegir una
-enciende, con su `accent`, los proyectos donde la usó. Los íconos de «Mi stack», en el
+En Tecnologías (`Skills.astro`), cada una de las nueve principales es una reliquia, y
+las demás son botones en la lista de abajo; elegir cualquiera enciende, con su `accent`, los proyectos donde la usó. Los íconos de «Mi stack», en el
 bento, dicen su nombre al pasar el mouse y abren su reliquia (`data-tech`).
 
 - **Todo sale de los datos** (`stack.js`, `technologies`, `experience_*.json`) en el
-  build. `stack-panel.js` solo mueve `data-on` y aviva el fuego.
+  build. `stack-panel.js` mueve `data-on`, escribe la frase de las que no son reliquia y aviva el fuego.
 - **Nada cambia de alto ni de lugar al elegir.** Las frases comparten una celda, así
   el panel mide siempre lo que la más larga. `check:reveal` lo comprueba.
 

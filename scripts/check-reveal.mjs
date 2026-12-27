@@ -15,11 +15,22 @@
 // CHROME_PATH and CHROME_ARGS: see scripts/lib/chrome.mjs.
 // Exit code 1 when something fails.
 import projects from '../src/data/projects_es.json' with { type: 'json' }
-import { core } from '../src/data/stack.js'
+import { withImplied } from '../src/data/stack.js'
+import { parseArgs } from 'node:util'
+import convertTitleToURL from '../src/components/utils/convert_title_to_url.js'
 import { launchChrome, requireServer, sleep } from './lib/chrome.mjs'
 
+// Parts that need nothing from each other, to run at the same time:
+// `--part=home` (scrolled whole on desktop, in both languages), `--part=pages`
+// (the same on a phone and in the other pages) and `--part=behavior` (the rest)
+const { values, positionals } = parseArgs({
+  options: { part: { type: 'string' } },
+  allowPositionals: true
+})
+const PART = values.part
+
 const BASE = (
-  process.argv[2] ||
+  positionals[0] ||
   process.env.CHECK_BASE ||
   'http://localhost:4321'
 ).replace(/\/$/, '')
@@ -43,7 +54,9 @@ const scrollTo = y =>
   evaluate(`window.scrollTo({ top: ${y}, behavior: 'instant' })`)
 
 // Reveal blocks inside the viewport that are still not fully visible
-const GAPS = `[...document.querySelectorAll('[data-reveal]')]
+const BLOCKS = `[...document.querySelectorAll('[data-reveal], [data-reveal="stagger"] > *')]`
+
+const GAPS = `${BLOCKS}
   .filter(e => {
     const r = e.getBoundingClientRect()
     return r.top < innerHeight - 40 && r.bottom > 40 && r.height > 0
@@ -94,64 +107,147 @@ try {
   // focused
   await send('Emulation.setFocusEmulationEnabled', { enabled: true })
 
-  // 1. Desktop, both languages
-  await viewport(1280, 800)
-  await goto('/')
-  await walk('desktop /')
-  await goto('/en')
-  await walk('desktop /en')
+  if (!PART || PART === 'home') {
+    // 1. Desktop, both languages
+    await viewport(1280, 800)
+    await goto('/')
+    await walk('desktop /')
+    await goto('/en')
+    await walk('desktop /en')
+  }
 
-  // 2. "See all" adds cards after load: they must join the system
-  await goto('/')
-  await evaluate(
-    `document.getElementById('projects').scrollIntoView({ behavior: 'instant' })`
-  )
-  await sleep(1200)
-  const before = await evaluate(
-    `document.querySelectorAll('.projects__gallery-item:not([hidden])').length`
-  )
-  await evaluate(`document.querySelector('.projects__btn')?.click()`)
-  await sleep(300)
-  const after = await evaluate(
-    `document.querySelectorAll('.projects__gallery-item:not([hidden])').length`
-  )
-  check(after > before, `"See all" renders more cards (${before} → ${after})`)
-  await walk('after "See all"')
+  if (!PART || PART === 'pages') {
+    // 4. Mobile: no stagger, no horizontal overflow from the slide-ins
+    await viewport(390, 844, true)
+    await goto('/')
+    await walk('mobile /')
+    const delays = await evaluate(
+      `[...document.querySelectorAll('[data-revealed]')].filter(e => e.style.getPropertyValue('--reveal-delay')).length`
+    )
+    check(delays === 0, 'mobile reveals without stagger')
+    check(
+      !(await evaluate('document.documentElement.scrollWidth > innerWidth')),
+      'mobile has no horizontal overflow'
+    )
 
-  // Skills panel: each relic lights exactly the projects that use it, and
-  // nothing changes size
-  const panel = await evaluate(`(() => {
+    // The other pages: a project, on both sizes, and the 404
+    const [project] = projects.filter(({ highlights }) => highlights)
+    const path = `/projects/${convertTitleToURL(project.title)}/`
+    await goto(path)
+    await walk('mobile project')
+    await viewport(1280, 800)
+    await goto(path)
+    await walk('desktop project')
+    await goto('/404')
+    await walk('404')
+
+    // The picture of the next project comes closer as the page ends
+    await goto(path)
+    const near = await evaluate(`(async () => {
+    const next = document.querySelector('.next')
+    const cover = next.querySelector('img.next__cover')
+    const at = async y => {
+      scrollTo({ top: y, behavior: 'instant' })
+      await new Promise(done => setTimeout(done, 200))
+      const { transform } = getComputedStyle(cover)
+      return transform === 'none' ? 1 : new DOMMatrix(transform).a
+    }
+    const top = next.getBoundingClientRect().top + scrollY
+    return [await at(top - innerHeight * 0.6), await at(top + next.offsetHeight)]
+  })()`)
+    check(
+      near[0] > 1.02 && near[0] < 1.14 && near[1] < 1.001,
+      `the next project comes closer with the scroll (${near.join(' → ')})`
+    )
+
+    // The line of Experience grows with the scroll
+    await goto('/')
+    const line = await evaluate(`(async () => {
+    const list = document.querySelector('.timeline')
+    const top = list.getBoundingClientRect().top + scrollY
+    const at = async y => {
+      scrollTo({ top: y, behavior: 'instant' })
+      await new Promise(done => setTimeout(done, 200))
+      return Number(getComputedStyle(list, '::after').scale.split(' ')[1] ?? 1)
+    }
+    return [
+      await at(top - innerHeight),
+      await at(top + list.offsetHeight / 2 - innerHeight * 0.7),
+      await at(top + list.offsetHeight)
+    ]
+  })()`)
+    check(
+      line[0] === 0 && Math.abs(line[1] - 0.5) < 0.05 && line[2] === 1,
+      `the line of Experience follows the scroll (${line.join(' → ')})`
+    )
+  }
+
+  if (!PART || PART === 'behavior') {
+    // 2. "See all" adds cards after load: they must join the system
+    await goto('/')
+    await evaluate(
+      `document.getElementById('projects').scrollIntoView({ behavior: 'instant' })`
+    )
+    await sleep(1200)
+    const before = await evaluate(
+      `document.querySelectorAll('.projects__gallery-item:not([hidden])').length`
+    )
+    await evaluate(`document.querySelector('.projects__btn')?.click()`)
+    await sleep(300)
+    const after = await evaluate(
+      `document.querySelectorAll('.projects__gallery-item:not([hidden])').length`
+    )
+    check(after > before, `"See all" renders more cards (${before} → ${after})`)
+    await walk('after "See all"')
+
+    // Skills panel: each relic lights exactly the projects that use it, and
+    // nothing changes size
+    const panel = await evaluate(`(() => {
     const root = document.querySelector('[data-stack]')
     const height = root.offsetHeight
     const lit = {}
     let moved = 0
     let pressed = 0
     let silent = 0
-    root.querySelectorAll('[data-key]').forEach(key => {
+    const keys = document.querySelectorAll('#skills [data-key]')
+    keys.forEach(key => {
       key.click()
       lit[key.textContent.trim()] = [
         ...root.querySelectorAll('a[data-on]:not([href="#experience"])')
       ].length
       if (root.offsetHeight !== height) moved++
-      if (root.querySelectorAll('[aria-pressed=true]').length === 1) pressed++
+      if (document.querySelectorAll('#skills [aria-pressed=true]').length === 1)
+        pressed++
       if (!root.querySelector('[data-stack-status]').textContent.trim()) silent++
+      // One sentence in view, and it is the one of the chosen technology
+      const said = root.querySelectorAll('.stack__note[data-on]')
+      if (said.length !== 1 || said[0].querySelector('strong').textContent !==
+        key.dataset.name) silent++
     })
-    return { lit, moved, pressed, silent, notes:
-      root.querySelectorAll('[data-note][data-on]').length }
+    return { lit, moved, pressed, silent, keys: keys.length }
   })()`)
-  const wrong = core.filter(
-    ({ name }) =>
-      panel.lit[name] !==
-      projects.filter(
-        ({ archived, technologies }) => !archived && technologies.includes(name)
-      ).length
-  )
-  check(
-    wrong.length === 0 && panel.pressed === core.length && panel.notes === 1,
-    `skills panel lights the right projects (${JSON.stringify(panel.lit)})`
-  )
-  // The icons of the bento choose their relic
-  const picked = await evaluate(`(() => {
+    const current = projects.filter(project => !project.archived)
+    const wrong = Object.keys(panel.lit).filter(
+      name =>
+        panel.lit[name] !==
+        current.filter(project => withImplied(project.technologies).has(name))
+          .length
+    )
+    const missing = current
+      .flatMap(project => project.technologies)
+      .filter(name => !(name in panel.lit))
+    check(
+      wrong.length === 0 && panel.pressed === panel.keys,
+      `skills panel lights the right projects with ${panel.keys} technologies` +
+        (wrong.length ? `\n    ${wrong.join(', ')}` : '')
+    )
+    check(
+      missing.length === 0,
+      'every technology of every project can be chosen' +
+        (missing.length ? `\n    ${missing.join(', ')}` : '')
+    )
+    // The icons of the bento choose their relic
+    const picked = await evaluate(`(() => {
     const links = [...document.querySelectorAll('[data-tech]')]
     const missed = links.filter(link => {
       link.click()
@@ -161,16 +257,16 @@ try {
     })
     return { links: links.length, missed: missed.length }
   })()`)
-  check(
-    picked.links > 0 && picked.missed === 0,
-    `each icon of the bento opens its technology (${picked.links})`
-  )
-  check(
-    panel.moved === 0 && panel.silent === 0,
-    'skills panel keeps its size and announces every choice'
-  )
-  await sleep(1000)
-  const cards = await evaluate(`(async () => {
+    check(
+      picked.links > 0 && picked.missed === 0,
+      `each icon of the bento opens its technology (${picked.links})`
+    )
+    check(
+      panel.moved === 0 && panel.silent === 0,
+      'skills panel keeps its size and announces every choice'
+    )
+    await sleep(1000)
+    const cards = await evaluate(`(async () => {
     const shown = () =>
       document.querySelectorAll('.projects__gallery-item:not([hidden])').length
     const wait = () => new Promise(done => setTimeout(done, 200))
@@ -182,44 +278,89 @@ try {
     await wait()
     return { before, practice, filtered: shown() }
   })()`)
-  check(
-    cards.practice > cards.before && cards.filtered < cards.practice,
-    `project filters work (${cards.before} → ${cards.practice} → ${cards.filtered})`
-  )
+    check(
+      cards.practice > cards.before && cards.filtered < cards.practice,
+      `project filters work (${cards.before} → ${cards.practice} → ${cards.filtered})`
+    )
 
-  // 3. ClientRouter round trip: `js` and the theme survive both swaps
-  await evaluate(`localStorage.setItem('darkMode-portafolio-andino', 'true')`)
-  await goto('/')
-  await evaluate(`document.querySelector('.item__title a').click()`)
-  await sleep(2500)
-  const onProject = await evaluate(ROOT_STATE)
-  await evaluate('history.back()')
-  await sleep(2500)
-  const back = await evaluate(ROOT_STATE)
-  check(
-    onProject.js && onProject.dark && onProject.theme === 'dark',
-    'navigating to a project keeps html.js and the dark theme'
-  )
-  check(
-    back.js && back.dark && back.theme === 'dark',
-    'navigating back keeps html.js and the dark theme'
-  )
-  await walk('after a ClientRouter round trip')
+    // 3. ClientRouter round trip: `js` and the theme survive both swaps
+    await evaluate(`localStorage.setItem('darkMode-portafolio-andino', 'true')`)
+    await goto('/')
+    await evaluate(`document.querySelector('.item__title a').click()`)
+    await sleep(2500)
+    const onProject = await evaluate(ROOT_STATE)
+    await evaluate('history.back()')
+    await sleep(2500)
+    const back = await evaluate(ROOT_STATE)
+    check(
+      onProject.js && onProject.dark && onProject.theme === 'dark',
+      'navigating to a project keeps html.js and the dark theme'
+    )
+    check(
+      back.js && back.dark && back.theme === 'dark',
+      'navigating back keeps html.js and the dark theme'
+    )
+    await walk('after a ClientRouter round trip')
 
-  // The red moon: ?luna=roja turns it on, a swap keeps it and it only paints
-  // the dark theme. The moon of the bento answers when pressed
-  const MOON = `({
+    // A card leans towards the mouse and goes back when it leaves
+    await goto('/')
+    const spot = await evaluate(`(async () => {
+      const card = document.querySelector('[data-tilt]')
+      card.scrollIntoView({ block: 'center', behavior: 'instant' })
+      await new Promise(done => setTimeout(done, 1200))
+      const { left, top, width, height } = card.getBoundingClientRect()
+      return { x: left + width * 0.8, y: top + height * 0.3 }
+    })()`)
+    const LEAN = `getComputedStyle(document.querySelector('[data-tilt]')).transform`
+    const move = async (x, y) => {
+      await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y })
+      await sleep(700)
+      return evaluate(LEAN)
+    }
+    const lean = [await move(spot.x, spot.y), await move(2, 2)]
+    check(
+      lean[0].startsWith('matrix3d') && lean[1] === 'none',
+      'a card leans towards the mouse and goes back'
+    )
+
+    // On a slow connection a page change says it is working, and stops
+    await send('Network.enable')
+    await send('Network.emulateNetworkConditions', {
+      offline: false,
+      latency: 800,
+      downloadThroughput: -1,
+      uploadThroughput: -1
+    })
+    const LOADING = `document.documentElement.hasAttribute('data-loading')`
+    await evaluate(`document.querySelector('.item__title a').click()`)
+    await sleep(500)
+    const waiting = await evaluate(LOADING)
+    await sleep(3500)
+    const arrived = await evaluate(
+      `!${LOADING} && Boolean(document.querySelector('[data-project]'))`
+    )
+    await send('Network.emulateNetworkConditions', {
+      offline: false,
+      latency: 0,
+      downloadThroughput: -1,
+      uploadThroughput: -1
+    })
+    check(waiting && arrived, 'a slow page change shows the loading line')
+
+    // The red moon: ?luna=roja turns it on, a swap keeps it and it only paints
+    // the dark theme. The moon of the bento answers when pressed
+    const MOON = `({
     moon: document.documentElement.dataset.moon ?? '',
     ground: getComputedStyle(document.documentElement)
       .getPropertyValue('--dark-background').trim()
   })`
-  await goto('/?luna=roja')
-  const classic = await evaluate(MOON)
-  await goto('/?estilo=pixel&luna=normal')
-  const calm = await evaluate(MOON)
-  await goto('/?luna=roja')
-  const red = await evaluate(MOON)
-  const quote = await evaluate(`(() => {
+    await goto('/?luna=roja')
+    const classic = await evaluate(MOON)
+    await goto('/?estilo=pixel&luna=normal')
+    const calm = await evaluate(MOON)
+    await goto('/?luna=roja')
+    const red = await evaluate(MOON)
+    const quote = await evaluate(`(() => {
     const orbit = document.querySelector('[data-orbit]')
     const said = () => orbit.nextElementSibling.textContent.trim()
     orbit.click()
@@ -227,35 +368,38 @@ try {
     orbit.click()
     return { on, off: said() }
   })()`)
-  await evaluate(`document.querySelector('.item__title a').click()`)
-  await sleep(2500)
-  const redProject = await evaluate(MOON)
-  await evaluate(`document.documentElement.dataset.theme = 'light'`)
-  const dawn = await evaluate(MOON)
-  check(
-    classic.moon === '' &&
-      calm.moon === '' &&
-      red.moon === 'blood' &&
-      red.ground !== calm.ground &&
-      redProject.moon === 'blood' &&
-      redProject.ground === red.ground,
-    'the red moon paints the dark pixel style and survives a navigation'
-  )
-  check(dawn.ground !== red.ground, 'the red moon leaves the light theme alone')
-  check(quote.on && !quote.off, 'the moon of the bento answers and goes back')
-  await evaluate(`sessionStorage.removeItem('luna')`)
-  await evaluate(`localStorage.removeItem('estilo-portafolio-andino')`)
+    await evaluate(`document.querySelector('.item__title a').click()`)
+    await sleep(2500)
+    const redProject = await evaluate(MOON)
+    await evaluate(`document.documentElement.dataset.theme = 'light'`)
+    const dawn = await evaluate(MOON)
+    check(
+      classic.moon === '' &&
+        calm.moon === '' &&
+        red.moon === 'blood' &&
+        red.ground !== calm.ground &&
+        redProject.moon === 'blood' &&
+        redProject.ground === red.ground,
+      'the red moon paints the dark pixel style and survives a navigation'
+    )
+    check(
+      dawn.ground !== red.ground,
+      'the red moon leaves the light theme alone'
+    )
+    check(quote.on && !quote.off, 'the moon of the bento answers and goes back')
+    await evaluate(`sessionStorage.removeItem('luna')`)
+    await evaluate(`localStorage.removeItem('estilo-portafolio-andino')`)
 
-  // The appearance panel: opens from the button, inside the window, and what is
-  // chosen is painted, remembered and kept by a navigation
-  const LOOK = `({
+    // The appearance panel: opens from the button, inside the window, and what is
+    // chosen is painted, remembered and kept by a navigation
+    const LOOK = `({
     style: document.documentElement.dataset.style ?? 'classic',
     theme: document.documentElement.dataset.theme,
     ground: getComputedStyle(document.body).backgroundColor,
     photo: document.querySelector('.bento__2-img.classic-only')?.checkVisibility()
   })`
-  const choose = value =>
-    evaluate(`(async () => {
+    const choose = value =>
+      evaluate(`(async () => {
       const button = [...document.querySelectorAll('[data-appearance]')]
         .find(b => b.checkVisibility())
       const panel = document.getElementById('appearance')
@@ -270,111 +414,99 @@ try {
       return free && box.width > 200 && box.left >= 0 && box.top >= 0 &&
         box.right <= innerWidth && box.bottom <= innerHeight
     })()`)
-  for (const width of [1440, 390]) {
-    await viewport(width, 844, width < 768)
+    for (const width of [1440, 390]) {
+      await viewport(width, 844, width < 768)
+      await goto('/')
+      const start = await evaluate(LOOK)
+      const inside = await choose('pixel')
+      const pixel = await evaluate(LOOK)
+      await choose(start.theme === 'dark' ? 'light' : 'dark')
+      const other = await evaluate(LOOK)
+      // Again, now with the pixel style on
+      await goto('/')
+      const insidePixel = await choose('pixel')
+      await evaluate(`document.querySelector('.item__title a').click()`)
+      await sleep(2500)
+      const project = await evaluate(LOOK)
+      const insideProject = await choose('classic')
+      await goto('/')
+      const end = await evaluate(LOOK)
+      check(
+        inside && insidePixel && insideProject,
+        `the appearance button is free and its panel opens inside the window (${width} px)`
+      )
+      check(
+        start.style === 'classic' &&
+          start.photo &&
+          pixel.style === 'pixel' &&
+          !pixel.photo &&
+          pixel.ground !== start.ground,
+        `the classic style is the first one and the pixel one can be chosen (${width} px)`
+      )
+      check(
+        other.theme !== start.theme &&
+          other.ground !== pixel.ground &&
+          project.style === 'pixel' &&
+          project.theme === other.theme,
+        `light and dark change too, and a navigation keeps both (${width} px)`
+      )
+      check(
+        end.style === 'classic' && end.theme === other.theme,
+        `the choice is there after loading again (${width} px)`
+      )
+      await evaluate(`localStorage.clear()`)
+    }
+    await viewport(1440, 900)
+    await evaluate(`localStorage.removeItem('darkMode-portafolio-andino')`)
+
+    // 5. Reduced motion and no JS never hide content
+    await viewport(1280, 800)
+    await send('Emulation.setEmulatedMedia', {
+      features: [{ name: 'prefers-reduced-motion', value: 'reduce' }]
+    })
     await goto('/')
-    const start = await evaluate(LOOK)
-    const inside = await choose('pixel')
-    const pixel = await evaluate(LOOK)
-    await choose(start.theme === 'dark' ? 'light' : 'dark')
-    const other = await evaluate(LOOK)
-    // Again, now with the pixel style on
+    const hiddenReduced = await evaluate(
+      `${BLOCKS}.filter(e => getComputedStyle(e).opacity !== '1').length`
+    )
+    check(hiddenReduced === 0, 'reduced motion: nothing hidden')
+    await send('Emulation.setEmulatedMedia', { features: [] })
+
+    await send('Emulation.setScriptExecutionDisabled', { value: true })
     await goto('/')
-    const insidePixel = await choose('pixel')
-    await evaluate(`document.querySelector('.item__title a').click()`)
-    await sleep(2500)
-    const project = await evaluate(LOOK)
-    const insideProject = await choose('classic')
-    await goto('/')
-    const end = await evaluate(LOOK)
-    check(
-      inside && insidePixel && insideProject,
-      `the appearance button is free and its panel opens inside the window (${width} px)`
+    const hiddenNoJs = await evaluate(
+      `${BLOCKS}.filter(e => getComputedStyle(e).opacity !== '1').length`
     )
-    check(
-      start.style === 'classic' &&
-        start.photo &&
-        pixel.style === 'pixel' &&
-        !pixel.photo &&
-        pixel.ground !== start.ground,
-      `the classic style is the first one and the pixel one can be chosen (${width} px)`
-    )
-    check(
-      other.theme !== start.theme &&
-        other.ground !== pixel.ground &&
-        project.style === 'pixel' &&
-        project.theme === other.theme,
-      `light and dark change too, and a navigation keeps both (${width} px)`
-    )
-    check(
-      end.style === 'classic' && end.theme === other.theme,
-      `the choice is there after loading again (${width} px)`
-    )
-    await evaluate(`localStorage.clear()`)
-  }
-  await viewport(1440, 900)
-  await evaluate(`localStorage.removeItem('darkMode-portafolio-andino')`)
+    check(hiddenNoJs === 0, 'without JS: nothing hidden')
+    await send('Emulation.setScriptExecutionDisabled', { value: false })
 
-  // 4. Mobile: no stagger, no horizontal overflow from the slide-ins
-  await viewport(390, 844, true)
-  await goto('/')
-  await walk('mobile /')
-  const delays = await evaluate(
-    `[...document.querySelectorAll('[data-revealed]')].filter(e => e.style.getPropertyValue('--reveal-delay')).length`
-  )
-  check(delays === 0, 'mobile reveals without stagger')
-  check(
-    !(await evaluate('document.documentElement.scrollWidth > innerWidth')),
-    'mobile has no horizontal overflow'
-  )
-
-  // 5. Reduced motion and no JS never hide content
-  await viewport(1280, 800)
-  await send('Emulation.setEmulatedMedia', {
-    features: [{ name: 'prefers-reduced-motion', value: 'reduce' }]
-  })
-  await goto('/')
-  const hiddenReduced = await evaluate(
-    `[...document.querySelectorAll('[data-reveal]')].filter(e => getComputedStyle(e).opacity !== '1').length`
-  )
-  check(hiddenReduced === 0, 'reduced motion: nothing hidden')
-  await send('Emulation.setEmulatedMedia', { features: [] })
-
-  await send('Emulation.setScriptExecutionDisabled', { value: true })
-  await goto('/')
-  const hiddenNoJs = await evaluate(
-    `[...document.querySelectorAll('[data-reveal]')].filter(e => getComputedStyle(e).opacity !== '1').length`
-  )
-  check(hiddenNoJs === 0, 'without JS: nothing hidden')
-  await send('Emulation.setScriptExecutionDisabled', { value: false })
-
-  // 6. Keyboard focus on a block that is still hidden. A URL not loaded
-  // before: reloading the same one restores its scroll, already revealed
-  await goto('/?focus-check')
-  const focus = await evaluate(`(() => {
+    // 6. Keyboard focus on a block that is still hidden. A URL not loaded
+    // before: reloading the same one restores its scroll, already revealed
+    await goto('/?focus-check')
+    const focus = await evaluate(`(() => {
     const link = document.querySelector('.contact__link-btn')
     const box = link.closest('[data-reveal]')
     const wasHidden = !box.hasAttribute('data-revealed')
     link.focus({ preventScroll: true })
-    const style = getComputedStyle(box)
+    const style = getComputedStyle(link)
     return { wasHidden, opacity: style.opacity, animation: style.animationName }
   })()`)
-  check(
-    focus.wasHidden && focus.opacity === '1' && focus.animation === 'none',
-    'focus on a hidden block shows it at once, without animation'
-  )
+    check(
+      focus.wasHidden && focus.opacity === '1' && focus.animation === 'none',
+      'focus on a hidden block shows it at once, without animation'
+    )
 
-  // 7. Scroll-driven header and bottom nav
-  await scrollTo(900)
-  await sleep(600)
-  const scrolled = await evaluate(`({
+    // 7. Scroll-driven header and bottom nav
+    await scrollTo(900)
+    await sleep(600)
+    const scrolled = await evaluate(`({
     header: getComputedStyle(document.getElementById('header')).opacity,
     nav: new DOMMatrix(getComputedStyle(document.getElementById('nav')).transform).m42
   })`)
-  check(
-    scrolled.header === '0' && scrolled.nav === 0,
-    'scrolled: header hidden, bottom nav in place'
-  )
+    check(
+      scrolled.header === '0' && scrolled.nav === 0,
+      'scrolled: header hidden, bottom nav in place'
+    )
+  }
 
   check(
     pageErrors.length === 0,

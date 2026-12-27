@@ -1,5 +1,7 @@
-// Scroll reveal: an element marked with data-reveal='up|down|left|right|fade|zoom'
-// starts hidden and animates in once, when it approaches the viewport.
+// Scroll reveal: an element marked with
+// data-reveal='up|down|left|right|fade|zoom|rise|title|stagger' starts hidden and
+// animates in once, when it approaches the viewport. With `stagger` it is its
+// children who do, one after the other: a single element to observe per list.
 //
 // The contract has two halves:
 // - CSS (Layout.astro) hides `[data-reveal]:not([data-revealed])` only under
@@ -101,6 +103,10 @@ export default function reveal() {
     show(element, 0, true)
   }
 
+  // On the first load `astro:page-load` waits for every image: on a slow
+  // connection the text would stay hidden all that time. Modules run with the
+  // document already parsed, so what is there can be observed right now
+  init()
   document.addEventListener('astro:page-load', init)
   document.addEventListener('astro:before-swap', disconnect)
   document.addEventListener('focusin', handleFocus)

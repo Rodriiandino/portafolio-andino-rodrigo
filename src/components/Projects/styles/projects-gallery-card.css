@@ -3,9 +3,26 @@
   border-radius: var(--border-radius);
   box-shadow: var(--shadow-elevation-medium);
   overflow: hidden;
-  transition: transform 0.3s ease;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
   grid-row: auto / span var(--rows, 1);
   min-height: 250px;
+}
+
+/* dom/tilt.js */
+.projects__gallery-item[data-tilting] {
+  transform: perspective(1000px) rotateX(var(--tilt-x, 0deg))
+    rotateY(var(--tilt-y, 0deg));
+  transition-duration: 0.12s;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  [data-style='pixel'] .projects__gallery-item {
+    transition: transform 0.2s steps(3);
+  }
+
+  [data-style='pixel'] .projects__gallery-item:hover {
+    transform: translateY(-9px);
+  }
 }
 
 .projects__gallery-item.vertical {

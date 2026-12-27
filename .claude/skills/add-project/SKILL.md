@@ -54,7 +54,7 @@ Reglas:
 - `features` dice qué es en pocas palabras y arma el `<title>` para Google (`Nombre: features | Rodrigo Andino`, 65 caracteres como máximo). Dos proyectos con el mismo nombre necesitan `features` distintos.
 - La primera oración de `description` es la que se ve en Google: que se entienda sola y no pase de ~155 caracteres.
 - `accent` (obligatorio, igual en es y en): el color de su página, sacado de la portada y **claro**, porque lleva texto oscuro encima. El tema claro lo oscurece solo.
-- `technologies`: sacalas de las dependencias reales del repo (`package.json`, `pom.xml`), no de memoria: encienden su luz en la sección Tecnologías. Next.js implica también `React`.
+- `technologies`: sacalas de las dependencias reales del repo (`package.json`, `pom.xml`), no de memoria: encienden su luz en la sección Tecnologías. Next.js implica también `React`. Si una no está en `skills.js`, sumala ahí (`check:content` avisa).
 - `highlights` (opcional): uno a tres números que ya estén en sus textos o que haya confirmado Rodrigo. Sin números, no pongas el campo.
 - `toy` (opcional): su bloque interactivo. Se puede reusar uno que ya exista; para crear otro, skill `diseno-portafolio` ("Sumar un bloque interactivo"). Sin `toy`, la página se ve completa igual. Un `toy` nuevo lleva también su emblema de 16×16 en `EMBLEMS` (`scripts/pixel/logos.mjs`), que va sobre el título; una tecnología sin logo en `LOGOS` sale con una runa.
 - `github` solo si el repo es público: un repo privado le da 404 a quien toca "Código". Probá el link sin sesión.

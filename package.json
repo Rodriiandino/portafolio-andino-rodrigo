@@ -15,7 +15,7 @@
     "check:ui": "node scripts/check-ui.mjs",
     "check:reveal": "node scripts/check-reveal.mjs",
     "check:project": "node scripts/check-project.mjs",
-    "check:browser": "node scripts/with-preview.mjs \"npm run -s check:ui\" \"npm run -s check:reveal\" \"npm run -s check:project\"",
+    "check:browser": "node scripts/with-preview.mjs \"npm run -s check:ui\" \"npm run -s check:reveal -- --part=home\" \"npm run -s check:reveal -- --part=pages\" \"npm run -s check:reveal -- --part=behavior\" \"npm run -s check:project\"",
     "with:preview": "node scripts/with-preview.mjs",
     "capture": "node scripts/capture.mjs",
     "og": "node scripts/og-image.mjs",

@@ -15,13 +15,14 @@ export const skillsData = {
       icon: `<svg aria-hidden="true" class="responsive-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="m7 12 5 5-1.5 1.5a3.54 3.54 0 1 1-5-5zm10 0-5-5 1.5-1.5a3.54 3.54 0 1 1 5 5zM3 21l2.5-2.5m13-13L21 3m-11 8-2 2m5 1-2 2" stroke="CurrentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`
     },
     {
-      name: 'AI SDK',
+      name: 'Vercel AI SDK',
       icon: `<svg aria-hidden="true" class="responsive-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M16 18a2 2 0 0 1 2 2 2 2 0 0 1 2-2 2 2 0 0 1-2-2 2 2 0 0 1-2 2m0-12a2 2 0 0 1 2 2 2 2 0 0 1 2-2 2 2 0 0 1-2-2 2 2 0 0 1-2 2M9 18a6 6 0 0 1 6-6 6 6 0 0 1-6-6 6 6 0 0 1-6 6 6 6 0 0 1 6 6" stroke="CurrentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`
     },
     {
       name: 'Vector Search',
       icon: `<svg aria-hidden="true" class="responsive-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 19a2 2 0 1 0 4 0 2 2 0 1 0-4 0M17 5a2 2 0 1 0 4 0 2 2 0 1 0-4 0m-7 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0m-3.5 5.5 4-4m3-3 4-4M3 5h4M5 3v4m12 12h4" stroke="CurrentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`
-    }
+    },
+    { name: 'Spring AI' }
   ],
   frontEnd: [
     {
@@ -54,7 +55,9 @@ export const skillsData = {
     },
     { name: 'Tailwind CSS' },
     { name: 'TanStack Query' },
-    { name: 'Zustand' }
+    { name: 'Zustand' },
+    { name: 'Three.js' },
+    { name: 'TanStack Router' }
   ],
   backEnd: [
     {
@@ -78,7 +81,12 @@ export const skillsData = {
     { name: 'Payload CMS' },
     { name: 'Cloudflare' },
     { name: 'Rust' },
-    { name: 'Tauri' }
+    { name: 'Tauri' },
+    { name: 'Flyway' },
+    { name: 'Cloudflare R2' },
+    { name: 'Swagger' },
+    { name: 'Caffeine Cache' },
+    { name: 'Sharp' }
   ],
   databases: [
     {
@@ -101,7 +109,8 @@ export const skillsData = {
       name: 'MotherDuck',
       icon: `<svg aria-hidden="true" class="responsive-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 6c0 1.66 3.58 3 8 3s8-1.34 8-3-3.58-3-8-3-8 1.34-8 3m0 0v12c0 1.66 3.58 3 8 3m8-15v5m-5 10v-3m3 3v-6m3 6v-4" stroke="CurrentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`
     },
-    { name: 'SQLite' }
+    { name: 'SQLite' },
+    { name: 'Redis' }
   ],
   else: [
     {

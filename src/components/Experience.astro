@@ -33,7 +33,7 @@ const groups = [
 ---
 
 <section class='experience' id='experience'>
-  <div data-reveal='up'>
+  <div>
     <SectionTitle icon='experience'>{t('title.experience')}</SectionTitle>
   </div>
   <p class='experience__description' data-reveal='up'>
@@ -99,7 +99,9 @@ const groups = [
     position: relative;
   }
 
-  .timeline::before {
+  /* The way, and over it how far the reader has got */
+  .timeline::before,
+  .timeline::after {
     content: '';
     position: absolute;
     top: 0;
@@ -107,6 +109,40 @@ const groups = [
     width: 2px;
     height: 100%;
     background-color: var(--sky-blue);
+  }
+
+  .timeline::before {
+    background-color: color-mix(in srgb, var(--grey) 35%, transparent);
+  }
+
+  .timeline::after {
+    transform-origin: top;
+  }
+
+  /* Longhands only (AGENTS.md). The line grows with the scroll, and its end
+     stays at 70% of the window */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .timeline {
+        view-timeline-name: --way;
+        view-timeline-inset: 0% 30%;
+      }
+
+      .timeline::after {
+        animation-name: way;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --way;
+        animation-range-start: entry-crossing 0%;
+        animation-range-end: entry-crossing 100%;
+      }
+    }
+  }
+
+  @keyframes way {
+    from {
+      scale: 1 0;
+    }
   }
 
   .timeline__item {

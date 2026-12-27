@@ -15,7 +15,11 @@ const t = useTranslations(currentLocale)
 
 <div class='walls pixel-only' aria-hidden='true'></div>
 <footer class='footer'>
-  <nav class='footer__nav' aria-label={t('aria.socialNav')}>
+  <nav
+    class='footer__nav'
+    aria-label={t('aria.socialNav')}
+    data-reveal='stagger'
+  >
     <a
       class='footer__item'
       data-icons
@@ -61,7 +65,7 @@ const t = useTranslations(currentLocale)
       <PixelIcon rows={GLYPHS.instagram} />
     </a>
   </nav>
-  <p class='footer__text'>
+  <p class='footer__text' data-reveal='up'>
     © {new Date().getFullYear()} Rodrigo Agustín Andino
   </p>
 </footer>
@@ -136,7 +140,9 @@ const t = useTranslations(currentLocale)
     display: flex;
     justify-content: center;
     align-items: center;
-    transition: all 0.3s ease-in-out;
+    transition:
+      color 0.3s ease-in-out,
+      transform 0.3s ease-in-out;
   }
 
   .footer__item :global(.pixel-icon) {

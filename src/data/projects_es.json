@@ -28,7 +28,8 @@
       "Zustand",
       "Cloudflare",
       "Cloudflare R2",
-      "Sharp"
+      "Sharp",
+      "Docker"
     ],
     "status": "Completo",
     "deploy": {
@@ -305,7 +306,8 @@
       "TanStack Query",
       "Cloudflare",
       "Cloudflare R2",
-      "Swagger"
+      "Swagger",
+      "Docker"
     ],
     "status": "Completo",
     "deploy": {
@@ -465,7 +467,9 @@
       "TypeScript",
       "PostgreSQL",
       "Flyway",
-      "Docker"
+      "Docker",
+      "Zustand",
+      "Swagger"
     ],
     "status": "Completo",
     "deploy": {
@@ -563,7 +567,8 @@
       "Spring Security",
       "JWT",
       "MySQL",
-      "Flyway"
+      "Flyway",
+      "Swagger"
     ],
     "status": "Completo",
     "deploy": {

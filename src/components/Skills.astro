@@ -2,7 +2,7 @@
 import { useTranslations } from '../i18n/utils'
 import SectionTitle from './SectionTitle.astro'
 import { skillsData } from '../data/skills.js'
-import { core } from '../data/stack.js'
+import { core, job, notes, thesis, withImplied } from '../data/stack.js'
 import projectsEs from '../data/projects_es.json'
 import projectsEn from '../data/projects_en.json'
 import convertTitleToURL from './utils/convert_title_to_url'
@@ -16,62 +16,66 @@ const projects = (currentLocale === 'es' ? projectsEs : projectsEn).filter(
   project => !project.archived
 )
 
-// Ids of the core technologies that pass the test, for `data-uses`
-const usedIn = test =>
-  core.flatMap((tech, id) => (test(tech) ? [id] : [])).join(' ')
-
 // Everything that can light up: the current job, each project and the thesis
-const lights = [
-  {
-    name: t('skills.light.job'),
-    href: '#experience',
-    uses: usedIn(tech => tech.job)
-  },
+const places = [
+  { name: t('skills.light.job'), href: '#experience', uses: withImplied(job) },
   ...projects.map(({ title, accent, technologies }) => ({
     name: title.split(' | ')[0],
     href: `${home}projects/${convertTitleToURL(title)}/`,
-    uses: usedIn(tech => technologies.includes(tech.name)),
+    uses: withImplied(technologies),
     accent
   })),
   {
     name: t('skills.light.thesis'),
     href: '#experience',
-    uses: usedIn(tech => tech.thesis)
+    uses: withImplied(thesis)
   }
 ]
 
 const list = new Intl.ListFormat(currentLocale)
 const allSkills = Object.values(skillsData).flat()
 
-const INITIAL = 0
-const isOn = uses => uses.split(' ').includes(String(INITIAL))
+// What can be chosen: the main ones and any other that lights something up
+const isCore = name => core.includes(name)
+const names = [
+  ...core,
+  ...allSkills.map(({ name }) => name).filter(name => !isCore(name))
+].filter(name => places.some(place => place.uses.has(name)))
 
-const technologies = core.map((tech, id) => {
-  const count = projects.filter(project =>
-    project.technologies.includes(tech.name)
-  ).length
+const technologies = names.map((name, id) => {
+  const where = places.filter(place => place.uses.has(name))
+  const count = where.filter(place => place.href !== '#experience').length
+  const at = [
+    count === 1 && t('skills.where.project'),
+    count > 1 && t('skills.where.projects').replace('{count}', String(count)),
+    where.includes(places[0]) && t('skills.where.job'),
+    where.includes(places.at(-1)) && t('skills.where.thesis')
+  ].filter(Boolean)
   return {
     id,
-    name: tech.name,
-    icon: allSkills.find(skill => skill.name === tech.name).icon,
+    name,
+    icon: allSkills.find(skill => skill.name === name).icon,
     note: [
-      `${t('skills.where')} ${list.format(
-        [
-          count && t('skills.where.projects').replace('{count}', String(count)),
-          tech.job && t('skills.where.job'),
-          tech.thesis && t('skills.where.thesis')
-        ].filter(Boolean)
-      )}.`,
-      tech.note && t(`skills.note.${tech.note}`)
+      `${t('skills.where')} ${list.format(at)}.`,
+      notes[name] && t(`skills.note.${notes[name]}`)
     ]
       .filter(Boolean)
       .join(' '),
-    where: lights
-      .filter(light => light.uses.split(' ').includes(String(id)))
-      .map(light => light.name)
-      .join(', ')
+    where: where.map(place => place.name).join(', ')
   }
 })
+const main = technologies.slice(0, core.length)
+
+const INITIAL = 0
+// Ids of what lights each place up, for `data-uses`
+const lights = places.map(({ uses, ...place }) => ({
+  ...place,
+  uses: technologies
+    .filter(({ name }) => uses.has(name))
+    .map(({ id }) => id)
+    .join(' '),
+  on: uses.has(names[INITIAL])
+}))
 
 const labels = {
   aiAgents: t('skills.ai'),
@@ -80,18 +84,24 @@ const labels = {
   databases: t('skills.database'),
   else: t('skills.other')
 }
-const isCore = name => core.some(tech => tech.name === name)
 const others = Object.entries(skillsData).map(([key, skills]) => ({
   label: labels[key],
-  names: skills.map(skill => skill.name).filter(name => !isCore(name))
+  skills: skills
+    .filter(({ name }) => !isCore(name))
+    .map(({ name }) => ({
+      name,
+      key: technologies.find(technology => technology.name === name)
+    }))
 }))
 ---
 
 <section class='skills' id='skills'>
   <div class='skills__top'>
-    <div class='skills__head' data-reveal='up'>
+    <div class='skills__head'>
       <SectionTitle icon='skills'>{t('title.skills')}</SectionTitle>
-      <p class='skills__intro'>{t('skills.intro')}</p>
+      <p class='skills__intro' data-reveal='up'>
+        {t('skills.intro')}
+      </p>
     </div>
     <div class='camp pixel-only' aria-hidden='true'>
       <span class='camp__fire' data-fire></span>
@@ -103,9 +113,9 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
       class='stack__keys'
       role='group'
       aria-label={t('skills.coreLabel')}
-      data-reveal='up'
+      data-reveal='stagger'
     >
-      {technologies.map(({ id, name, icon }) => (
+      {main.map(({ id, name, icon }) => (
         <button
           type='button'
           class='stack__key'
@@ -126,7 +136,7 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
 
     <div class='stack__panel' data-stack-panel data-reveal='up'>
       <div class='stack__notes'>
-        {technologies.map(({ id, name, note, where }) => (
+        {main.map(({ id, name, note, where }) => (
           <p
             class='stack__note'
             data-note
@@ -144,19 +154,25 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
             </span>
           </p>
         ))}
+        {/* For the ones of the list below: the script writes it */}
+        <p class='stack__note' data-other>
+          <span>
+            <strong></strong> <span></span>
+          </span>
+        </p>
       </div>
       <ul
         class='stack__lights'
         role='list'
         aria-label={t('skills.lightsLabel')}
       >
-        {lights.map(({ name, href, uses, accent }) => (
-          <li>
+        {lights.map(({ name, href, uses, on, accent }, i) => (
+          <li style={`--i:${i}`}>
             <a
               class='stack__light'
               href={href}
               data-uses={uses}
-              data-on={isOn(uses) ? '' : undefined}
+              data-on={on ? '' : undefined}
               style={accent && `--light:${accent}`}
             >
               {name}
@@ -169,14 +185,29 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
     </div>
   </div>
 
-  <div class='skills__more' data-reveal='up'>
-    <h3>{t('skills.more')}</h3>
-    <dl>
-      {others.map(({ label, names }) => (
+  <div class='skills__more'>
+    <h3 data-reveal='up'>{t('skills.more')}</h3>
+    <dl data-reveal='stagger'>
+      {others.map(({ label, skills }) => (
         <div>
           <dt>{label}</dt>
-          {names.map(name => (
-            <dd>{name}</dd>
+          {skills.map(({ name, key }) => (
+            <dd>
+              {key ? (
+                <button
+                  type='button'
+                  class='skills__other'
+                  data-key={key.id}
+                  data-name={name}
+                  data-text={key.note}
+                  aria-pressed='false'
+                >
+                  {name}
+                </button>
+              ) : (
+                name
+              )}
+            </dd>
           ))}
         </div>
       ))}
@@ -371,6 +402,15 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
       text-decoration: underline;
       text-underline-offset: 0.2em;
     }
+
+    .skills__other:hover {
+      border-color: var(--light-blue);
+      translate: 0 -2px;
+    }
+
+    .skills__other[aria-pressed='true']:hover {
+      border-color: var(--ember);
+    }
   }
 
   .stack__key:active {
@@ -462,6 +502,35 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
     font-weight: 700;
   }
 
+  /* They light up one after the other, and what was chosen comes in */
+  @media (prefers-reduced-motion: no-preference) {
+    .stack__light[data-on]::before {
+      animation: lamp 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)
+        calc(var(--i) * 28ms) backwards;
+    }
+
+    .stack__note[data-on] > span {
+      animation: note 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    :global([data-style='pixel']) .stack__note[data-on] > .relic {
+      animation: note 0.3s steps(4);
+    }
+  }
+
+  @keyframes lamp {
+    from {
+      background-color: transparent;
+      scale: 0.2;
+    }
+  }
+
+  @keyframes note {
+    from {
+      translate: 0 0.6rem;
+    }
+  }
+
   .stack__light[data-on]::before {
     border-color: var(--light);
     background-color: var(--light);
@@ -511,9 +580,10 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
   .skills__more dl > div {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem 1.4rem;
+    align-items: center;
+    gap: 0.5rem;
     position: relative;
-    padding: 0.9rem 0 0.9rem 11.4rem;
+    padding: 0.7rem 0 0.7rem 11.4rem;
     border-bottom: 1px solid
       color-mix(in srgb, var(--light-blue) 20%, transparent);
     font-size: var(--step--1);
@@ -521,6 +591,34 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
 
   .skills__more dl > div:last-child {
     border-bottom: 0;
+  }
+
+  /* The ones that light nothing up are only text */
+  .skills__more dd:not(:has(button)) {
+    padding: 0 0.5rem;
+  }
+
+  .skills__other {
+    min-height: 2.25rem;
+    padding: 0.2rem 0.85rem;
+    border: 1px solid color-mix(in srgb, var(--light-blue) 35%, transparent);
+    border-radius: var(--radius-control);
+    background: none;
+    color: var(--white);
+    font-size: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition:
+      border-color 0.16s ease-out,
+      background-color 0.16s ease-out,
+      translate 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .skills__other[aria-pressed='true'] {
+    border-color: var(--ember);
+    background: color-mix(in srgb, var(--ember) 18%, transparent);
+    box-shadow: inset 0 0 0 1px var(--ember);
   }
 
   .skills__more dt {
@@ -629,6 +727,7 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .skills__other,
     .stack *,
     .stack *::before,
     .stack *::after {
@@ -637,7 +736,7 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
   }
 
   @media (forced-colors: active) {
-    .stack__key[aria-pressed='true'] {
+    :is(.stack__key, .skills__other)[aria-pressed='true'] {
       border-color: Highlight;
     }
 
@@ -654,8 +753,14 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
   }
 
   :global(html:not(.js)) .stack__keys,
-  :global(html:not(.js)) .stack__used {
+  :global(html:not(.js)) .stack__used,
+  :global(html:not(.js)) .stack__note[data-other] {
     display: none;
+  }
+
+  :global(html:not(.js)) .skills__other {
+    border-color: transparent;
+    pointer-events: none;
   }
 
   :global(html:not(.js)) .stack__notes {

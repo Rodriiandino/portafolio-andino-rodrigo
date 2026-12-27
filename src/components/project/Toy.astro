@@ -53,15 +53,23 @@ const copy = toys[currentLocale][name]
 
 <div class='toy' data-toy={name}>
   <BlockTitle icon='toy'>{copy.title}</BlockTitle>
-  <Component copy={copy} images={images} />
+  <div class='toy__stage' data-reveal='fade'>
+    <Component copy={copy} images={images} />
+  </div>
 </div>
 
 <style is:global>
-  .toy {
+  .toy,
+  .toy__stage {
     display: grid;
     justify-items: center;
     gap: 1.25rem;
     text-align: center;
+  }
+
+  .toy__stage {
+    justify-self: stretch;
+    min-width: 0;
   }
 
   .toy ul {
