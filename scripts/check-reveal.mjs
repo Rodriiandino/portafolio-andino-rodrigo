@@ -526,39 +526,63 @@ try {
       `each part of the way leads to its item (${ways})` +
         (lost.length ? `\n    ${lost.join(', ')}` : '')
     )
-    // Where its world does not fit, it goes by with the scroll of the page, all
-    // of it, and stays where someone leaves it by hand
-    await goto('/')
-    const pan = await evaluate(`(async () => {
-      const frame = () => new Promise(done => setTimeout(done, 120))
-      const world = document.querySelector('[data-way]')
-      const top = world.getBoundingClientRect().top + scrollY
-      const go = async y => {
-        scrollTo({ top: y, behavior: 'instant' })
-        await frame()
-        await frame()
-        return Math.round(world.scrollLeft)
+    // It is whole in sight at any width, in one shape or the other, with every
+    // name inside the window and none over another. So are the rooms of the studies
+    const crowded = []
+    for (const path of ['/', '/en/']) {
+      await goto(path)
+      for (const width of [320, 360, 390, 480, 640, 720, 768, 1024, 1440]) {
+        await viewport(width, 844, width < 800)
+        const found = await evaluate(`(async () => {
+        await new Promise(done => setTimeout(done, 120))
+        const world = document.querySelector('.way__world')
+        const found = []
+        const boxes = [...world.querySelectorAll('strong, strong + span')].map(e => {
+          const range = document.createRange()
+          range.selectNodeContents(e)
+          return [e.textContent, range.getBoundingClientRect()]
+        })
+        for (const [name, box] of [
+          ['the world', world.getBoundingClientRect()],
+          ...boxes,
+          ...[...document.querySelectorAll('.study')].map(e => ['a room', e.getBoundingClientRect()])
+        ])
+          if (box.left < 0 || box.right > innerWidth + 0.5 || !box.width)
+            found.push(name + ' is cut')
+        boxes.forEach(([name, a], i) => boxes.slice(i + 1).forEach(([other, b]) => {
+          if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 3 && b.top < a.bottom - 3)
+            found.push(name + ' over ' + other)
+        }))
+        return found
+      })()`)
+        crowded.push(...found.map(problem => `${path} ${width} px: ${problem}`))
       }
-      const room = world.scrollWidth - world.clientWidth
-      const seen = [
-        await go(top - innerHeight + 100),
-        await go(top - 220),
-        await go(top)
-      ]
-      world.scrollLeft = 90
-      await frame()
-      const left = await go(top - 300)
-      return { room, seen, left }
+    }
+    check(
+      crowded.length === 0,
+      'the way and the rooms are whole in sight, 320 to 1440 px' +
+        (crowded.length ? `\n    ${crowded.join('\n    ')}` : '')
+    )
+    // On a phone, someone climbs its ladder at the height one is reading
+    await viewport(390, 844, true)
+    await goto('/?estilo=pixel')
+    const climb = await evaluate(`(async () => {
+      const walker = document.querySelector('.way__walker')
+      const ladder = walker.getBoundingClientRect().height
+      const steps = new Set()
+      for (let y = -300; y < 400; y += 9) {
+        scrollTo({ top: scrollY + walker.getBoundingClientRect().top + y, behavior: 'instant' })
+        await new Promise(requestAnimationFrame)
+        await new Promise(requestAnimationFrame)
+        steps.add(Math.round(parseFloat(getComputedStyle(walker, '::before').backgroundPositionX)))
+      }
+      return { ladder: Math.round(ladder), steps: steps.size, position: getComputedStyle(walker, '::before').position }
     })()`)
     check(
-      pan.room > 300 &&
-        pan.seen[0] === 0 &&
-        pan.seen[1] > 40 &&
-        pan.seen[1] < pan.room - 40 &&
-        Math.abs(pan.seen[2] - pan.room) <= 1 &&
-        pan.left === 90,
-      `on a phone the way goes by with the scroll (${JSON.stringify(pan)})`
+      climb.ladder > 300 && climb.steps === 2 && climb.position === 'sticky',
+      `on a phone the traveler climbs with the scroll (${JSON.stringify(climb)})`
     )
+    await evaluate(`localStorage.clear()`)
     await viewport(1440, 900)
     await evaluate(`localStorage.removeItem('darkMode-portafolio-andino')`)
 

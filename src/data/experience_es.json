@@ -4,6 +4,7 @@
       {
         "id": "carrera",
         "date": "2022 - 2026",
+        "scene": "thesis",
         "title": "Licenciatura en Informática",
         "complementary": "Universidad Siglo 21",
         "description": "Licenciado en Informática. Trabajo Final de Grado aprobado con calificación 10: un sistema de gestión del conocimiento basado en Generación Aumentada por Recuperación (RAG), hecho con Java, Spring Boot, Spring AI, PostgreSQL, Redis, Docker, Next.js, React y TypeScript. Su chat trabaja con agentes de IA que usan herramientas para buscar, organizar y crear material, y suma un servidor MCP. Ciclo superior con foco en concurrencia, paralelismo, arquitectura de software empresarial, ingeniería de software y gestión de proyectos IT, con competencias en liderazgo tecnológico y gestión organizacional.",
@@ -11,6 +12,7 @@
       },
       {
         "date": "2022 - 2025",
+        "scene": "systems",
         "title": "Analista en Sistemas",
         "complementary": "Universidad Siglo 21",
         "description": "Título intermedio de la Licenciatura en Informática. Especializado en desarrollo de software, análisis de sistemas y diseño de soluciones tecnológicas. Formación sólida en algoritmos, estructuras de datos, programación orientada a objetos con Java, bases de datos SQL, arquitectura de software y metodologías ágiles. Competencias en análisis de requerimientos, diseño de sistemas, gestión de proyectos IT y optimización de procesos. Habilidades destacadas en resolución de problemas, trabajo en equipo y comunicación efectiva.",
@@ -19,6 +21,7 @@
       {
         "id": "electricista",
         "date": "2014 - 2021",
+        "scene": "electrical",
         "title": "Técnico Electricista",
         "complementary": "Instituto Mariano Fragueiro",
         "description": "Durante mi formación en el 'Instituto Mariano Fragueiro', adquirí habilidades en el diseño, instalación y mantenimiento de sistemas eléctricos, además de destrezas en AutoCAD y SketchUp para diseño en 2D y 3D, y lectura de planos. Participé activamente en proyectos prácticos que reforzaron mi comprensión técnica.",
@@ -70,6 +73,7 @@
     "professionalCourses": [
       {
         "date": "04/2023 al 01/2024",
+        "scene": "backend",
         "title": "Programa Oracle Next Education F2 T5 Back-end",
         "complementary": "ONE - Oracle Next Education - Alura",
         "description": "Formación intensiva en back-end de más de 330 horas. Consolidé mis conocimientos en Java, SQL (MySQL), Spring y Oracle Cloud, además de metodologías ágiles y buenas prácticas de programación.",
@@ -77,6 +81,7 @@
       },
       {
         "date": "11/2023 al 01/2024",
+        "scene": "data",
         "title": "Python, Data Science en OCI y Oracle Analytics",
         "complementary": "ONE - Oracle Next Education - Alura",
         "description": "Curso sobre el uso de Python junto con pandas, numpy, matplotlib, seaborn, scikit-learn, Oracle Accelerated Data Science Library (ADSL) y Oracle Analytics Cloud (OAC).",

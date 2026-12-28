@@ -2,6 +2,7 @@
 import SectionTitle from './SectionTitle.astro'
 
 import { useTranslations } from '../i18n/utils'
+import Study from './Study.astro'
 import Way from './Way.astro'
 import ExperienceTimeLineItem from './ExperienceTimeLineItem.astro'
 import { getExperience } from '../lib/site.js'
@@ -54,11 +55,14 @@ const groups = [
               id={item.id && `exp-${item.id}`}
               data-reveal='up'
             >
-              <ExperienceTimeLineItem
-                {...item}
-                linkText={linkText}
-                open={openFirst && index === 0}
-              />
+              <div class='timeline__text'>
+                <ExperienceTimeLineItem
+                  {...item}
+                  linkText={linkText}
+                  open={openFirst && index === 0}
+                />
+              </div>
+              {item.scene && <Study scene={item.scene} />}
             </li>
           ))}
         </ol>
@@ -158,6 +162,35 @@ const groups = [
 
   .timeline__item:last-child {
     margin-bottom: 0;
+  }
+
+  /* With the room where it was learned (Study.astro): first the drawing, then the
+     text */
+  .timeline__item:has(> .study) {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 1000px) {
+    .experience__timeline > div:has(.study) {
+      max-width: none;
+    }
+
+    /* The rooms touch each other: the space between items goes in the text */
+    .timeline__item:has(> .study) {
+      display: grid;
+      grid-template-columns: minmax(0, 75ch) auto;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 3rem;
+      margin-bottom: 0;
+    }
+
+    .timeline__item:not(:last-child):has(> .study) > .timeline__text {
+      padding-bottom: 2.5rem;
+    }
   }
 
   /* Opened from the way (Way.astro) */

@@ -72,7 +72,8 @@ src/
     markdown.js                           -> generadores de llms.txt, llms-full.txt y las versiones .md
   components/
     Phrase.astro                          -> la frase del bento: cada verbo abre un panel (textos en i18n/phrase.js)
-    Way.astro                             -> el camino, sobre la lista de Experiencia: qué pasó a la par de qué
+    Way.astro                             -> el camino, sobre la lista de Experiencia: qué pasó a la par de qué. Ancho, o a lo alto en el celular
+    Study.astro                           -> la sala de cada estudio y curso: qué se aprendió ahí. En desktop se apilan como un edificio
     Horizon.astro                         -> (pixel) el cielo detrás del bento y el paisaje donde termina la primera pantalla
     Appearance.astro                      -> el panel del botón de sol/luna: claro/oscuro y clásico/pixel fantasy
     PixelIcon.astro                       -> un dibujo de scripts/pixel/logos.mjs como SVG en el HTML (solo se ve en el estilo pixel)
@@ -85,7 +86,7 @@ src/
     Bento, Experience, Skills, Contact, Nav, Header, Footer (.astro)
     Projects/ProjectsGallery.jsx, ProjectsGalleryCard.jsx (Preact) + styles/*.css
     dom/*.js                              -> JS vanilla de cada sección (apariencia, nav, bento) + reveal.js (entradas por scroll), tilt.js (cards que se inclinan) y navigation.js (línea de carga)
-    dom/phrase.js, way.js                 -> ubicar los paneles de la frase; el camino: abre el detalle al que lleva y, donde no entra, lo recorre con el scroll
+    dom/phrase.js, way.js                 -> ubicar los paneles de la frase; el camino: abre el detalle al que lleva
     dom/project-stage.js                  -> la portada que se achica con el scroll hasta el visor (desktop)
     dom/project-viewer.js                 -> visor: miniaturas en desktop, tira que se desliza en mobile
     dom/stack-panel.js                    -> la hoguera de Tecnologías: elegir una reliquia enciende dónde la usó
@@ -96,7 +97,8 @@ src/
     experience_es.json / experience_en.json
     skills.js                             -> todas las tecnologías por área (nombre y, si se dibuja, SVG inline)
     stack.js                              -> las nueve principales del panel de Tecnologías, el trabajo, la tesis y de dónde sale cada luz
-    way.js                                -> el camino: lugares, años y lo que pasó mientras tanto
+    way.js                                -> el camino: lugares, años, lo que pasó mientras tanto y sus dos formas
+    study.js                              -> las salas de los estudios y cursos, en el orden del dibujo
   i18n/ui.js, i18n/utils.js               -> strings de UI + useTranslations(lang)
   i18n/phrase.js                          -> los paneles de la frase del bento, misma forma en es y en
   i18n/toys.js                            -> textos de los bloques interactivos, misma forma en es y en
@@ -110,6 +112,7 @@ scripts/capture.mjs                       -> capturas por sección, tema, idioma
 scripts/with-preview.mjs                  -> sirve el build, corre comandos contra él y lo cierra
 scripts/og-image.mjs                      -> imágenes 1200x630 para compartir: una por idioma y una por proyecto
 scripts/pixel/covers/*.mjs                -> la portada pixel de cada proyecto (se dibuja con paint.mjs)
+scripts/pixel/props.mjs, flat.mjs         -> plantas, libros, pantallas y demás piezas de los mundos de Experiencia: en pixel y, planas, para el clásico
 scripts/pixel-art.mjs, pixel/*.mjs        -> dibuja el pixel art por código: paletas, sprites, escenas, logos y los dos retratos (desde las fotos)
 scripts/add-images.mjs                    -> capturas a WebP, nombradas y ubicadas
 scripts/lib/chrome.mjs                    -> control de Chrome por CDP, sin dependencias
@@ -131,9 +134,9 @@ scripts/lib/chrome.mjs                    -> control de Chrome por CDP, sin depe
 - `archived: true` (opcional, igual en es y en) oculta un proyecto viejo o de práctica: solo aparece al activar "Incluir prácticas" en la galería, con la etiqueta "Práctica". Su página de detalle sigue existiendo. Hoy: Hotel Alura, Inmobiliaria, Pokedex, Conversor y Encriptador.
 - Nombres de tecnologías: el filtro agrupa por string exacto, así que reutilizá los existentes (`Tailwind CSS`, `Next.js`…).
 
-**Experiencia** (`src/data/experience_{es,en}.json`): `[ {education[], workExperience[]}, {professionalCourses[]} ]`, ítems `{date, title, complementary, description, link}`. Mismo largo y orden en es y en. `id` (opcional, igual en los dos) es el ancla `#exp-<id>` a la que llevan el camino y la frase del bento.
+**Experiencia** (`src/data/experience_{es,en}.json`): `[ {education[], workExperience[]}, {professionalCourses[]} ]`, ítems `{date, title, complementary, description, link}`. Mismo largo y orden en es y en. `id` (opcional, igual en los dos) es el ancla `#exp-<id>` a la que llevan el camino y la frase del bento. `scene` (opcional, igual en los dos) es la sala que se dibuja a su lado (`src/data/study.js`): cosas que su texto ya dice, no inventadas.
 
-**El camino** (`src/data/way.js` + `way.*` en `ui.js`): los años van a escala desde 2021. Rodrigo no quiere que se lea como una carrera en línea recta: el vivero **no es una etapa**, corre a la par de todo hasta que entró a NotChatbot (2025), igual que la carrera. Lo que pasó en simultáneo va en `meanwhile`, nunca como un lugar más. Es un mundo de tres pisos: los lugares sobre la ruta, el vivero en el suelo y la carrera debajo, con un cable que sube hasta la torre de hoy. Los dibujos (`scripts/pixel/way.mjs` y, el clásico, `way-classic.mjs`) usan esas fechas: al cambiar una, `npm run pixel`.
+**El camino** (`src/data/way.js` + `way.*` en `ui.js`): los años van a escala desde 2021. Rodrigo no quiere que se lea como una carrera en línea recta: el vivero **no es una etapa**, corre a la par de todo hasta que entró a NotChatbot (2025), igual que la carrera. Lo que pasó en simultáneo va en `meanwhile`, nunca como un lugar más. Tiene dos formas y **siempre se ve entero, sin scroll de costado** (Rodrigo lo descartó: «muy pobre»). Ancho: tres pisos, los lugares sobre la ruta, el vivero en el suelo y la carrera debajo, con un cable que sube hasta la torre de hoy. A lo alto, por debajo de 640 px: los años suben, cada piso es un año y lo que pasó a la par queda en el mismo piso; la escuela técnica es la base. Los dibujos (`scripts/pixel/way*.mjs`, dos por estilo) usan esas fechas: al cambiar una, `npm run pixel`.
 
 **La frase del bento** (`src/i18n/phrase.js`): cada verbo entre corchetes abre su panel. `favorites` es para lo que Rodrigo elija contar (un libro, un disco, un juego): vacío no se ve, y no se inventa.
 

@@ -8,6 +8,7 @@ import { phrase } from '../src/i18n/phrase.js'
 import { toys } from '../src/i18n/toys.js'
 import { skillsData } from '../src/data/skills.js'
 import { core, job, notes, thesis, withImplied } from '../src/data/stack.js'
+import { ROOMS } from '../src/data/study.js'
 import { meanwhile, places } from '../src/data/way.js'
 import { isBloodMoon } from '../src/lib/blood-moon.js'
 import convertTitleToURL from '../src/components/utils/convert_title_to_url.js'
@@ -233,6 +234,17 @@ for (const [name, index] of sections) {
       `experience.${name}: es has ${es.length} items, en has ${en.length}`
     )
 }
+
+// The room drawn next to each study and course
+const scenesOf = lang =>
+  sections.flatMap(([name, index]) =>
+    (experience[lang][index]?.[name] ?? []).map(({ scene }) => scene ?? '')
+  )
+if (String(scenesOf('es')) !== String(scenesOf('en')))
+  errors.push('experience: "scene" differs between es and en')
+for (const scene of scenesOf('es').filter(Boolean))
+  if (!ROOMS.includes(scene))
+    errors.push(`experience: the scene "${scene}" is not in study.js`)
 
 // The way opens items of the list by their `id`
 const idsOf = lang =>

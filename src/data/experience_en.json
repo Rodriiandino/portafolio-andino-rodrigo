@@ -4,6 +4,7 @@
       {
         "id": "carrera",
         "date": "2022 - 2026",
+        "scene": "thesis",
         "title": "Bachelor's Degree in Computer Science",
         "complementary": "Universidad Siglo 21",
         "description": "Graduated with a Bachelor's Degree in Computer Science (Licenciatura en Informática). Final thesis graded 10/10: a knowledge management system built on Retrieval-Augmented Generation (RAG), made with Java, Spring Boot, Spring AI, PostgreSQL, Redis, Docker, Next.js, React and TypeScript. Its chat works with AI agents that use tools to search, organize and create material, and it includes an MCP server. Advanced cycle focused on concurrency, parallelism, enterprise software architecture, software engineering and IT project management, building competencies in technology leadership and organizational management.",
@@ -11,6 +12,7 @@
       },
       {
         "date": "2022 - 2025",
+        "scene": "systems",
         "title": "Systems Analyst",
         "complementary": "Universidad Siglo 21",
         "description": "Intermediate degree in Computer Science. Specialized in software development, systems analysis, and technological solutions design. Strong foundation in algorithms, data structures, object-oriented programming with Java, SQL databases, software architecture, and agile methodologies. Proficient in requirements analysis, systems design, IT project management, and process optimization. Outstanding skills in problem-solving, teamwork, and effective communication.",
@@ -19,6 +21,7 @@
       {
         "id": "electricista",
         "date": "2014 - 2021",
+        "scene": "electrical",
         "title": "Electrical Technician",
         "complementary": "Instituto Mariano Fragueiro",
         "description": "During my studies at 'Instituto Mariano Fragueiro', I acquired skills in the design, installation, and maintenance of electrical systems, along with proficiency in AutoCAD and SketchUp for 2D and 3D design and blueprint reading. I actively participated in practical projects that reinforced my technical understanding.",
@@ -70,6 +73,7 @@
     "professionalCourses": [
       {
         "date": "04/2023 to 01/2024",
+        "scene": "backend",
         "title": "Oracle Next Education F2 T5 Back-end Program",
         "complementary": "ONE - Oracle Next Education - Alura",
         "description": "Intensive back-end training of over 330 hours. I consolidated my knowledge of Java, SQL (MySQL), Spring and Oracle Cloud, as well as agile methodologies and programming best practices.",
@@ -77,6 +81,7 @@
       },
       {
         "date": "11/2023 to 01/2024",
+        "scene": "data",
         "title": "Python, Data Science on OCI and Oracle Analytics",
         "complementary": "ONE - Oracle Next Education - Alura",
         "description": "This course covered the use of Python along with pandas, numpy, matplotlib, seaborn, scikit-learn, Oracle Accelerated Data Science Library (ADSL), and Oracle Analytics Cloud (OAC).",

@@ -26,7 +26,11 @@ import {
 } from './pixel/scenes.mjs'
 import { ICONS, K, RELICS } from './pixel/sprites.mjs'
 import { walker, way } from './pixel/way.mjs'
+import { study } from './pixel/study.mjs'
+import { studyClassic } from './pixel/study-classic.mjs'
 import { wayClassic } from './pixel/way-classic.mjs'
+import { wayTall } from './pixel/way-tall.mjs'
+import { wayTallClassic } from './pixel/way-tall-classic.mjs'
 
 const OUT = fileURLToPath(new URL('../src/assets/pixel/', import.meta.url))
 const COVERS = new URL('./pixel/covers/', import.meta.url)
@@ -173,6 +177,8 @@ for (const [name, palette] of Object.entries(palettes)) {
   })
   images[`backdrop-${name}`] = backdrop(palette, { width: 104, height: 114 })
   images[`way-${name}`] = way(palette, name)
+  images[`way-${name}-tall`] = wayTall(palette, name)
+  images[`study-${name}`] = study(palette, name)
   images[`walker-${name}`] = walker(palette, name)
   images[`walls-${name}`] = walls(palette, { width: 640, height: 66 })
   images[`orbit-${name}`] = orbit(palette, { width: 160, height: 72 })
@@ -199,14 +205,18 @@ for (const name of ['arrow', 'code'])
   writeFileSync(`${OUT}glyph-${name}.svg`, glyph(GLYPHS[name]))
 for (const [name, image] of Object.entries(images))
   await write(name, image, ENLARGED[name])
-// What the classic style has instead: the same world, as a flat drawing, and
+// What the classic style has instead: the same worlds, as flat drawings, and
 // the print dots that join a cover to the page, as `dissolve` does with pixels
 const asset = (name, svg) =>
   writeFileSync(
     fileURLToPath(new URL(`../src/assets/${name}.svg`, import.meta.url)),
     svg
   )
-for (const theme of ['light', 'dark']) asset(`way-${theme}`, wayClassic(theme))
+for (const theme of ['light', 'dark']) {
+  asset(`way-${theme}`, wayClassic(theme))
+  asset(`way-${theme}-tall`, wayTallClassic(theme))
+  asset(`study-${theme}`, studyClassic(theme))
+}
 for (const side of ['left', 'right', 'bottom'])
   asset(`halftone-${side}`, halftone(side))
 await covers(readdirSync(COVERS).map(file => file.replace('.mjs', '')))

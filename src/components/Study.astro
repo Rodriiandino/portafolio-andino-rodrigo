@@ -1,0 +1,114 @@
+---
+// The room of a study or a course: what was learned there. With room to spare it
+// stands next to its text, and one over the other they are a building, with the
+// first study at the bottom; on small screens it opens its item. Decorative: the
+// text already says it. Drawn in scripts/pixel/study.mjs and study-classic.mjs.
+import { ROOM, ROOMS } from '../data/study.js'
+
+interface Props {
+  scene: string
+}
+
+const { scene } = Astro.props
+---
+
+<div
+  class='study'
+  style={`--below: ${ROOMS.length - 1 - ROOMS.indexOf(scene)}`}
+  aria-hidden='true'
+>
+  <div
+    class='study__room'
+    style={`--w: ${ROOM.width}; --h: ${ROOM.height}; --wall: ${ROOM.wall}; --rooms: ${ROOMS.length}`}
+  ></div>
+</div>
+
+<style>
+  .study {
+    --scene: url('../assets/study-light.svg');
+    --roof: 0.75rem;
+    display: flex;
+    align-items: flex-end;
+    width: fit-content;
+    max-width: 100%;
+    overflow: hidden;
+    border-radius: var(--roof);
+    background: #dcebf3;
+  }
+
+  :global([data-theme='dark']) .study {
+    --scene: url('../assets/study-dark.svg');
+    background: #18212d;
+  }
+
+  :global([data-style='pixel']) .study {
+    --scene: url('../assets/pixel/study-night.webp');
+    --roof: 0;
+    image-rendering: pixelated;
+  }
+
+  :global([data-style='pixel'][data-moon='blood']) .study {
+    --scene: url('../assets/pixel/study-blood.webp');
+  }
+
+  :global([data-style='pixel'][data-theme='light']) .study {
+    --scene: url('../assets/pixel/study-dawn.webp');
+  }
+
+  /* `--px`: real pixels for each drawn one. All the rooms come in one image: this
+     one shows from its floor up, less a pixel, so the next one never shows */
+  .study__room {
+    --px: min(3px, (100vw - 5rem) / var(--w));
+    width: calc(var(--w) * var(--px));
+    height: calc(var(--h) * var(--px));
+    background: var(--scene) left 0 bottom
+      calc(var(--below) * var(--wall) * var(--px) * -1 - 1px) / 100%
+      calc(var(--rooms) * var(--wall) * var(--px)) no-repeat;
+  }
+
+  @media (min-width: 1000px) {
+    /* A floor of the building, as tall as its text */
+    .study {
+      height: 100%;
+      border-radius: 0;
+    }
+
+    :global(li:first-child) > .study {
+      border-radius: var(--roof) var(--roof) 0 0;
+    }
+
+    :global(li:last-child) > .study {
+      border-radius: 0 0 var(--roof) var(--roof);
+    }
+
+    .study__room {
+      --px: clamp(2.25px, 0.25vw, 3px);
+      height: 100%;
+      min-height: calc(var(--h) * var(--px));
+      max-height: calc(var(--wall) * var(--px));
+    }
+  }
+
+  /* The light goes on as one arrives */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js [data-revealed]:not([data-revealed='instant']))
+      .study__room {
+      animation: light-on 0.9s ease-out calc(var(--reveal-delay, 0ms) + 0.35s)
+        backwards;
+    }
+
+    :global(
+        html.js[data-style='pixel']
+          [data-revealed]:not([data-revealed='instant'])
+      )
+      .study__room {
+      animation-timing-function: steps(4);
+    }
+  }
+
+  @keyframes light-on {
+    from {
+      filter: brightness(0.45) saturate(0.6);
+    }
+  }
+</style>

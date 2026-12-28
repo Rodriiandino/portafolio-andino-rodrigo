@@ -5,78 +5,36 @@
 // src/data/way.js. The classic one is in way-classic.mjs.
 import { WORLD, at, meanwhile, places } from '../../src/data/way.js'
 import { Canvas, bayer, hash, noise } from './canvas.mjs'
-import { curve, ellipse, glow, line, poly, rect, tint } from './paint.mjs'
-
-const LIGHT = '#ffcf6b'
-const LOOK = {
-  night: {
-    wall: ['#1a2456', '#28367c', '#3c52a6', '#6f8ad8'],
-    pale: ['#46579a', '#7588c4', '#a9bae2', '#e2ebfa'],
-    roof: ['#3d1626', '#61213a', '#8c2f42', '#b8484a'],
-    line: '#0a1030',
-    wood: ['#54301c', '#94602f'],
-    wire: '#4a5fae',
-    hills: ['#101a52', '#0e1646'],
-    lake: ['#16308c', '#2f57c4', '#a6d1e6'],
-    road: ['#26326e', '#34438c'],
-    field: ['#0c2536', '#123646', '#1a4a50'],
-    soil: ['#0d1238', '#121847', '#1a2258'],
-    name: '#111742',
-    room: ['#0a0e2c', '#101844', '#18245e'],
-    screen: '#7ff0c0',
-    cable: '#48d4aa'
-  },
-  dawn: {
-    wall: ['#a87458', '#c9966e', '#e0b685', '#f3d8a6'],
-    pale: ['#b99c86', '#d6bd9f', '#eedcbd', '#fff8e6'],
-    roof: ['#6b2430', '#8c2f38', '#b5452a', '#dc6a38'],
-    line: '#3a1c33',
-    wood: ['#54301c', '#94602f'],
-    wire: '#8d6257',
-    hills: ['#efd9a4', '#e5c78f'],
-    lake: ['#8fbfb0', '#b2d6c0', '#f7f3e4'],
-    road: ['#e9cf9c', '#d9b880'],
-    field: ['#8f9a55', '#a9b066', '#c3c47c'],
-    soil: ['#b98a5e', '#cda274', '#dcb888'],
-    name: '#eed6a6',
-    room: ['#4a2a3c', '#5d3746', '#74484f'],
-    screen: '#9ff5c9',
-    cable: '#ffd27a'
-  },
-  blood: {
-    wall: ['#341020', '#51182b', '#762438', '#a8424a'],
-    pale: ['#6b3a48', '#96606a', '#c4918e', '#f3d3c4'],
-    roof: ['#250b19', '#4d1222', '#8c1f2b', '#cf3d34'],
-    line: '#0d0409',
-    wood: ['#3d1c18', '#7a4530'],
-    wire: '#7d3a44',
-    hills: ['#3d1424', '#341020'],
-    lake: ['#641b2c', '#8c2a35', '#ff9460'],
-    road: ['#421a28', '#5a2533'],
-    field: ['#1d1a1c', '#2a2a22', '#3a3a28'],
-    soil: ['#1a0912', '#260e1a', '#371624'],
-    name: '#240d18',
-    room: ['#0f050b', '#1c0a14', '#2c101d'],
-    screen: '#ffb585',
-    cable: '#ff8e66'
-  }
-}
+import { curve, glow, line, poly, rect } from './paint.mjs'
+import {
+  GREEN,
+  LIGHT,
+  LOOK,
+  PETALS,
+  block,
+  board,
+  books,
+  bush,
+  capOf,
+  database,
+  desk,
+  diploma,
+  flower,
+  greenhouse,
+  keys,
+  lamp,
+  leafy,
+  merlons,
+  pane,
+  pot,
+  rack,
+  screen,
+  tree
+} from './props.mjs'
 
 const { width: W, height: H, road: ROAD } = WORLD
 const [, plantAt, towerAt] = places.map(({ from }) => from && at(from))
 const [nursery, degree] = meanwhile.map(({ from, to }) => [at(from), at(to)])
-
-const block = (p, colors, x, y, w, h, light = 0.45) =>
-  rect(p, x, y, w, h, (a, b) =>
-    p.shade(
-      a,
-      b,
-      colors,
-      light + ((a - x) / w - 0.5) * 0.7 + (hash(a, b) - 0.5) * 0.08
-    )
-  )
-
-const pane = (p, x, y, w = 3, h = 4) => rect(p, x, y, w, h, LIGHT)
 
 /* Over the road */
 
@@ -272,18 +230,15 @@ function plant(p, c) {
 function tower(p, c) {
   const y = ROAD
   const x = towerAt
-  const merlons = (a, b, w, color) => {
-    for (let i = 0; i < w; i += 4) rect(p, a + i, b, 2, 2, color)
-  }
   block(p, c.wall, x, y - 17, 42, 17, 0.35)
-  merlons(x, y - 19, 42, c.wall[1])
+  merlons(p, x, y - 19, 42, c.wall[1])
   block(p, c.wall, x - 1, y - 24, 9, 24, 0.5)
-  merlons(x - 1, y - 26, 9, c.wall[3])
+  merlons(p, x - 1, y - 26, 9, c.wall[3])
   block(p, c.wall, x + 34, y - 22, 9, 22, 0.4)
-  merlons(x + 34, y - 24, 9, c.wall[2])
+  merlons(p, x + 34, y - 24, 9, c.wall[2])
   block(p, c.wall, x + 11, y - 30, 20, 30, 0.55)
   rect(p, x + 10, y - 31, 22, 2, c.wall[3])
-  merlons(x + 10, y - 33, 22, c.wall[3])
+  merlons(p, x + 10, y - 33, 22, c.wall[3])
   rect(p, x + 17, y - 11, 8, 11, c.wood[0])
   rect(p, x + 18, y - 10, 6, 10, LIGHT)
   rect(p, x + 20, y - 10, 1, 10, c.wood[1])
@@ -363,70 +318,11 @@ function ground(p, c, green) {
     rect(p, 5 - half, WORLD.viveroName + 9 + i * 2, half * 2 + 1, 1, '#d98a4a')
 }
 
-const GREEN = {
-  night: ['#1b5e46', '#2f9a5a', '#6fd67f'],
-  dawn: ['#1f6b43', '#2f9a5a', '#74cf74'],
-  blood: ['#24563c', '#3c8a55', '#8cc873']
-}
-const PETALS = ['#ff76a4', '#ff8f3c', '#f7f3e4', '#ffd84a', '#b78bff']
-
 // The nursery: greenhouses, trees and rows of plants, all along its years
 function garden(p, c, green) {
   const [from, to] = nursery
-  const [dark, mid, bright] = green
+  const [dark, mid] = green
   const floor = WORLD.viveroName
-  const leafy = (x, y, tall) => {
-    rect(p, x, y - tall, 1, tall, dark)
-    for (let j = 1; j < tall - 1; j += 2) {
-      const reach = Math.max(1, Math.round((tall - j) * 0.42))
-      rect(p, x - reach, y - j - 2, reach, 1, mid)
-      rect(p, x + 1, y - j - 2, reach, 1, bright)
-    }
-  }
-  const flower = (x, y, tall, color) => {
-    rect(p, x, y - tall, 1, tall, mid)
-    p.set(x - 1, y - 2, bright)
-    p.set(x + 1, y - 3, bright)
-    rect(p, x - 1, y - tall - 1, 3, 1, color)
-    rect(p, x, y - tall - 2, 1, 3, color)
-    p.set(x, y - tall - 1, '#f5c651')
-  }
-  const crown = (x, y, rx, ry, seed, fruit) =>
-    ellipse(p, x, y, rx, ry, (u, v, a, b) => {
-      if (fruit && hash(a + seed, b) > 0.93) return fruit
-      p.shade(a, b, green, 0.5 + u * 0.3 - v * 0.42 + (hash(a, b) - 0.5) * 0.35)
-    })
-  const bush = (x, y, r, fruit) => crown(x, y - r + 1, r + 1, r, x, fruit)
-  const tree = (x, y, tall, fruit) => {
-    rect(p, x, y - tall * 0.5, 2, tall * 0.5, c.wood[1])
-    rect(p, x, y - tall * 0.5, 1, tall * 0.5, c.wood[0])
-    crown(x + 0.5, y - tall * 0.66, tall * 0.42, tall * 0.36, x, fruit)
-  }
-  const pot = (x, y, w = 5) => {
-    rect(p, x, y - 4, w, 1, '#e08a4c')
-    rect(p, x + 1, y - 3, w - 2, 3, '#b5602f')
-  }
-  // A tunnel with its rows of seedlings inside
-  const greenhouse = (x, y, w, h) => {
-    glow(p, x + w / 2, y - h / 2, w * 0.7, h, LIGHT, 0.35)
-    for (let a = 0; a <= w; a++) {
-      const u = (a / w) * 2 - 1
-      const top = Math.round(h * Math.sqrt(1 - Math.abs(u) ** 3.2))
-      for (let b = 0; b < top; b++) {
-        const rib = a % 7 === 0 || b === top - 1
-        const color = rib ? c.pale[3] : (a + b) % 9 < 2 ? c.pale[2] : null
-        if (color) p.set(x + a, y - 1 - b, color)
-        else tint(p, x + a, y - 1 - b, c.pale[2], 0.35)
-      }
-      if (a > 1 && a < w - 1 && a % 7)
-        for (const b of [1, 5])
-          rect(p, x + a, y - b - (a % 2), 1, 1 + (a % 2), a % 2 ? bright : mid)
-    }
-    const door = x + Math.round(w / 2) - 2
-    rect(p, door, y - 8, 5, 8, c.wood[0])
-    rect(p, door + 1, y - 7, 3, 7, LIGHT)
-  }
-
   // Grass, with the marks of the rows
   for (let y = WORLD.vivero; y < floor; y++)
     for (let x = from; x < to; x++) {
@@ -446,25 +342,27 @@ function garden(p, c, green) {
   for (let x = from + 5, i = 0; x < to - 5; i++) {
     if (free(x, 6)) {
       const kind = hash(i, 91)
-      if (kind > 0.62) tree(x, back, 10, hash(i, 92) > 0.5 ? '#ff8f3c' : null)
-      else if (kind > 0.3) leafy(x, back, 9)
-      else bush(x, back, 3, PETALS[i % 5])
+      if (kind > 0.62)
+        tree(p, c, green, x, back, 10, hash(i, 92) > 0.5 ? '#ff8f3c' : null)
+      else if (kind > 0.3) leafy(p, green, x, back, 9)
+      else bush(p, green, x, back, 3, PETALS[i % 5])
     }
     x += 6 + Math.floor(hash(i, 93) * 4)
   }
-  for (const [x, w] of houses) greenhouse(x, back + 2, w, 12)
+  for (const [x, w] of houses) greenhouse(p, c, green, x, back + 2, w, 12)
 
   // In front, larger and closer together
   for (let x = from + 3, i = 0; x < to - 3; i++) {
     const kind = hash(i, 81)
     const y = floor - (i % 2)
     if (kind > 0.84) {
-      leafy(x + 2, y - 3, 10)
-      pot(x, y)
+      leafy(p, green, x + 2, y - 3, 10)
+      pot(p, x, y)
       x += 3
-    } else if (kind > 0.62) leafy(x, y, 7 + Math.floor(hash(i, 82) * 6))
-    else if (kind > 0.36) bush(x + 1, y, 4, PETALS[(i * 3) % 5])
-    else flower(x, y, 5 + Math.floor(hash(i, 83) * 4), PETALS[i % 5])
+    } else if (kind > 0.62)
+      leafy(p, green, x, y, 7 + Math.floor(hash(i, 82) * 6))
+    else if (kind > 0.36) bush(p, green, x + 1, y, 4, PETALS[(i * 3) % 5])
+    else flower(p, green, x, y, 5 + Math.floor(hash(i, 83) * 4), PETALS[i % 5])
     x += 5 + Math.floor(hash(i, 84) * 3)
   }
   // Grass over the edge
@@ -502,121 +400,38 @@ function room(p, c, { cap }) {
     rect(p, x, y, w, h, c.cable)
   }
   for (let x = from + 26; x < to - 20; x += 38) {
-    rect(p, x, top + 2, 1, 2, c.line)
-    rect(p, x - 1, top + 4, 3, 1, '#fff1c2')
-    glow(p, x, top + 8, 17, 15, LIGHT, 0.34)
+    lamp(p, c, x, top + 2)
   }
 
   const y = floor - 1
-  const books = (x, w, h) => {
-    rect(p, x, y - h, w, h, c.wood[0])
-    for (let b = y - h + 1; b < y - 2; b += 6) {
-      rect(p, x + 1, b, w - 2, 5, c.line)
-      for (let a = 1; a < w - 1; a++) {
-        const tall = 3 + Math.floor(hash(x + a, b) * 3)
-        const colors = [c.roof[3], '#6fb4ff', LIGHT, '#5fd39a', c.pale[2]]
-        if (hash(a + x, b + 9) > 0.12)
-          rect(
-            p,
-            x + a,
-            b + 5 - tall,
-            1,
-            tall,
-            colors[Math.floor(hash(a, b + x) * 5)]
-          )
-      }
-      rect(p, x, b + 5, w, 1, c.wood[1])
-    }
-  }
-  const screen = (x, b, w, h, code) => {
-    rect(p, x, b, w, h, c.pale[1])
-    rect(p, x + 1, b + 1, w - 2, h - 2, '#07140f')
-    code.forEach(([a, row, long, color = c.screen]) =>
-      rect(p, x + 2 + a, b + 2 + row * 2, long, 1, color)
-    )
-    rect(p, x + w / 2 - 2, b + h, 4, 1, c.pale[0])
-    glow(p, x + w / 2, b + h / 2, w, h, c.screen, 0.22)
-  }
-  const desk = (x, w) => {
-    rect(p, x, y - 7, w, 1, c.wood[1])
-    rect(p, x, y - 6, w, 1, c.wood[0])
-    for (const a of [1, w - 2]) rect(p, x + a, y - 5, 1, 5, c.wood[0])
-  }
-  const keys = x => rect(p, x, y - 8, 6, 1, c.pale[3])
-  const rack = (x, seed) => {
-    rect(p, x, y - 20, 12, 20, c.pale[0])
-    rect(p, x + 1, y - 19, 10, 18, c.line)
-    for (let b = 0; b < 5; b++) {
-      rect(p, x + 2, y - 18 + b * 3.5, 8, 2, c.wall[1])
-      for (const a of [3, 5, 8])
-        p.set(
-          x + a,
-          y - 18 + b * 3.5,
-          hash(seed + a, b) > 0.45
-            ? c.screen
-            : hash(a, seed) > 0.5
-              ? '#ff8f3c'
-              : c.line
-        )
-    }
-  }
-  const database = (x, w, floors) => {
-    for (let b = 0; b < floors; b++) {
-      const base = y - 1 - b * 5
-      rect(p, x, base - 4, w, 4, (a, q) =>
-        p.shade(a, q, c.pale, 0.2 + ((a - x) / w) * 0.6)
-      )
-      rect(p, x + 1, base, w - 2, 1, c.pale[0])
-      rect(p, x + 1, base - 5, w - 2, 1, c.pale[3])
-      p.set(x + w - 3, base - 2, c.screen)
-    }
-  }
-  const board = (x, w) => {
-    rect(p, x, top + 4, w, 13, c.wood[1])
-    rect(p, x + 1, top + 5, w - 2, 11, '#f7f3e4')
-    // Boxes and arrows
-    const ink = c.line
-    for (const [a, b, color] of [
-      [3, 2, '#6fb4ff'],
-      [12, 2, '#ff8f3c'],
-      [12, 7, '#5fd39a']
-    ])
-      rect(p, x + a, top + 5 + b, 5, 3, color)
-    rect(p, x + 8, top + 8, 4, 1, ink)
-    rect(p, x + 14, top + 10, 1, 2, ink)
-    rect(p, x + 3, top + 13, 6, 1, ink)
-    rect(p, x + 19, top + 8, 3, 1, ink)
-    rect(p, x + 19, top + 13, 3, 1, ink)
-  }
-
   // In its order: study, code, data, systems
-  books(from + 5, 15, 19)
-  desk(from + 26, 24)
-  screen(from + 32, y - 17, 14, 9, [
+  books(p, c, from + 5, y, 15, 19)
+  desk(p, c, from + 26, y, 24)
+  screen(p, c, from + 32, y - 17, 14, 9, [
     [0, 0, 2],
     [3, 0, 4],
     [0, 1, 1],
     [2, 1, 6, LIGHT]
   ])
-  keys(from + 28)
-  board(from + 57, 24)
-  database(from + 89, 11, 3)
-  desk(from + 108, 38)
-  screen(from + 111, y - 18, 15, 10, [
+  keys(p, c, from + 28, y)
+  board(p, c, from + 57, top + 4, 24)
+  database(p, c, from + 89, y, 11, 3)
+  desk(p, c, from + 108, y, 38)
+  screen(p, c, from + 111, y - 18, 15, 10, [
     [0, 0, 5],
     [2, 1, 7, '#6fb4ff'],
     [2, 2, 4, LIGHT]
   ])
-  screen(from + 128, y - 18, 15, 10, [
+  screen(p, c, from + 128, y - 18, 15, 10, [
     [0, 0, 8, '#6fb4ff'],
     [0, 1, 3],
     [4, 1, 5],
     [0, 2, 6, '#ff8f3c']
   ])
-  keys(from + 118)
-  books(from + 152, 9, 13)
+  keys(p, c, from + 118, y)
+  books(p, c, from + 152, y, 9, 13)
   const racks = [shaft - 20, shaft - 7, shaft + 6]
-  racks.forEach((x, i) => rack(x, i * 7 + 2))
+  racks.forEach((x, i) => rack(p, c, x, y, i * 7 + 2))
 
   // Up through the ground, to the door of the tower
   rect(p, shaft - 3, WORLD.vivero, 6, top - WORLD.vivero + 1, c.line)
@@ -628,23 +443,7 @@ function room(p, c, { cap }) {
   for (const x of [from + 39, from + 94, from + 118, from + 135])
     cable(x, top + 1, 1, x === from + 94 ? 7 : 5)
 
-  // The diploma, with its cap on
-  const end = to - 15
-  rect(p, end, y - 4, 11, 4, c.wall[2])
-  rect(p, end - 1, y - 5, 13, 1, c.wall[3])
-  glow(p, end + 5, y - 11, 13, 12, LIGHT, 0.4)
-  rect(p, end + 1, y - 8, 9, 3, '#f7f3e4')
-  rect(p, end + 4, y - 8, 2, 3, '#dd453e')
-  for (const [a, b, w] of [
-    [4, 15, 3],
-    [2, 14, 7],
-    [0, 13, 11],
-    [2, 12, 7],
-    [3, 11, 5],
-    [3, 10, 5]
-  ])
-    rect(p, end + a, y - b, w, 1, b > 12 ? cap[1] : cap[0])
-  rect(p, end + 10, y - 13, 1, 4, LIGHT)
+  diploma(p, c, to - 15, y, cap)
 }
 
 /** The whole world, for one palette. */
@@ -658,7 +457,7 @@ export function way(palette, name) {
   tower(p, c)
   ground(p, c, GREEN[name])
   room(p, c, {
-    cap: name === 'dawn' ? ['#2c1529', '#5b3557'] : ['#2a3a86', '#5f7ce0']
+    cap: capOf(name)
   })
   // Where the names go: one color, so they can be read
   for (const [top, [from, to]] of [
@@ -670,11 +469,11 @@ export function way(palette, name) {
   return p
 }
 
-/** The traveler, in the two steps of its walk. */
+/** The traveler: two steps of its walk and two of its climb. */
 export const WALKER = { width: 18, height: 24 }
 export function walker(palette, name) {
   const { width, height } = WALKER
-  const p = new Canvas(width * 2, height)
+  const p = new Canvas(width * 4, height)
   const { blade } = palette
   // Lighter than in the landscapes: here there is no sky behind
   const cloak =
@@ -701,6 +500,31 @@ export function walker(palette, name) {
       rect(p, a, y - 10 - i, 2, 1, blade)
       if (palette.stars) rect(p, a, y - 10 - i, 1, 1, '#ffffff')
     }
+  }
+  // From behind, an arm and a leg higher than the others
+  for (const step of [0, 1]) {
+    const x = (step + 2) * width + 4
+    const y = height - 19
+    for (const side of [0, 1]) {
+      const up = side === step
+      rect(p, x + side * 8, y + (up ? 1 : 5), 2, up ? 7 : 4, cloak)
+      p.set(x + side * 8 + side, y + (up ? 1 : 5), '#e0b48f')
+      rect(p, x + 2 + side * 4, y + 15, 2, up ? 2 : 4, cloak)
+    }
+    rect(p, x + 3, y, 4, 1, cloak)
+    rect(p, x + 2, y + 1, 6, 5, cloak)
+    rect(p, x + 1, y + 6, 8, 10, cloak)
+    rect(p, x + 1, y + 6, 1, 10, rim)
+    rect(p, x + 2, y + 1, 1, 5, rim)
+    for (let i = 0; i < 11; i++)
+      rect(
+        p,
+        x + 7 - Math.round(i * 0.5),
+        y + 4 + i,
+        1,
+        1,
+        i < 3 ? '#b9c3d6' : blade
+      )
   }
   return p
 }
