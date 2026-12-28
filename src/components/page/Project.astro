@@ -48,6 +48,9 @@ const splitTitle = ({ title, features }) => {
   return { name, tagline }
 }
 const { name, tagline } = splitTitle(project)
+// The size of a title comes from it. A very short one does not grow without end
+const longestWord = (title: string) =>
+  Math.max(7, ...title.split(/\s+/).map(word => word.length))
 
 // The first sentence says what it is; the rest is for whoever wants more
 const [lead, ...rest] = project.description.split(/(?<=\.)\s+/)
@@ -152,7 +155,7 @@ const [art, nextArt] = [project, next].map(pixelCover)
 const ratio = cover.width / cover.height
 // On a phone the picture is cropped and has a gradient on top: the width of
 // the window is sharp enough, and it is the LCP
-const COVER_SIZES = `(max-width: 1100px) 100vw, max(100vw, ${Math.round(ratio * 100)}vh)`
+const COVER_SIZES = `(max-width: 1100px) 100vw, max(62vw, ${Math.round(ratio * 108)}vh)`
 const SHOT_SIZES = '(max-width: 1100px) 84vw, 50vw'
 
 // Meta description: the first whole sentences of the project's own summary
@@ -258,7 +261,7 @@ const seoDescription = fitSentences(project.description)
         {EMBLEMS[project.toy] && (
           <PixelIcon rows={EMBLEMS[project.toy]} class='hero__emblem' />
         )}
-        <h1 class='hero__title'>
+        <h1 class='hero__title' style={`--longest: ${longestWord(name)}`}>
           {name}
           <span class='sr-only'>:</span>{' '}
           <span class='hero__tagline'>{tagline}</span>
@@ -514,7 +517,7 @@ const seoDescription = fitSentences(project.description)
       <img
         src={nextCover.src}
         srcset={nextCover.srcset}
-        sizes='100vw'
+        sizes='(max-width: 1100px) 100vw, 62vw'
         width={nextCover.width}
         height={nextCover.height}
         alt=''
@@ -541,7 +544,12 @@ const seoDescription = fitSentences(project.description)
         )}
         <p class='next__intro'>{t('project.next')}</p>
         <a href={projectPath(currentLocale, nextIndex)} class='next__link'>
-          <span class='next__name'>{splitTitle(next).name}</span>{' '}
+          <span
+            class='next__name'
+            style={`--longest: ${longestWord(splitTitle(next).name)}`}
+          >
+            {splitTitle(next).name}
+          </span>{' '}
           <span class='next__tagline'>{splitTitle(next).tagline}</span>
           <span class='button next__go' aria-hidden='true' data-icons>
             {t('project.open')}
@@ -585,6 +593,26 @@ const seoDescription = fitSentences(project.description)
     --land-small: url('../../assets/pixel/land-night-s.webp');
     --land: var(--land-wide);
     --land-size: 2560px auto;
+    /* The page behind a title: its paper, with the color of the project coming
+       from the corners (classic style). The dark one takes less: the tagline is
+       of that same color and has to be read on it */
+    --tint: 34%;
+    --paper:
+      radial-gradient(
+        46rem 34rem at 0 100%,
+        color-mix(in oklab, var(--accent-solid) var(--tint), transparent),
+        transparent
+      ),
+      radial-gradient(
+        38rem 26rem at 30rem -4rem,
+        color-mix(
+          in oklab,
+          var(--accent-solid) calc(var(--tint) / 2),
+          transparent
+        ),
+        transparent
+      ),
+      url('/noise/perlin.webp') 0 0 / 180px, var(--dark-background);
     position: relative;
     isolation: isolate;
     gap: 0;
@@ -604,6 +632,10 @@ const seoDescription = fitSentences(project.description)
   :global([data-theme='dark'][data-moon='blood']) .project {
     --land-wide: url('../../assets/pixel/land-blood.webp');
     --land-small: url('../../assets/pixel/land-blood-s.webp');
+  }
+
+  :global([data-theme='dark']) .project {
+    --tint: 28%;
   }
 
   /* Same lightness for all of them, so all of them can be read */
@@ -752,7 +784,13 @@ const seoDescription = fitSentences(project.description)
       color-mix(in srgb, var(--dark-background) 80%, transparent) 30%,
       transparent 75%
     );
-    background: var(--shade);
+    /* A breath of the color of the project before the dots */
+    background: linear-gradient(
+      to top,
+      color-mix(in oklab, var(--accent-solid) 45%, var(--dark-background)),
+      transparent 70%
+    );
+    opacity: 0.75;
   }
 
   :global([data-style='pixel']) .cover__scrim {
@@ -760,10 +798,11 @@ const seoDescription = fitSentences(project.description)
       var(--land) bottom center / var(--land-size) repeat-x,
       var(--shade);
     image-rendering: pixelated;
+    opacity: 1;
   }
 
-  /* The ground comes up behind the text, as tall as the text needs, and fades
-     into the picture. In the pixel style it breaks into pixels instead */
+  /* The ground comes up behind the text, as tall as the text needs, and breaks
+     into the picture: in dots of print or, in the pixel style, in pixels */
   .hero__content,
   .next__content {
     position: relative;
@@ -776,8 +815,10 @@ const seoDescription = fitSentences(project.description)
     position: absolute;
     inset: -9rem calc(var(--gutter) * -1) calc(var(--below) * -1);
     z-index: -1;
-    background: color-mix(in srgb, var(--dark-background) 90%, transparent);
-    mask: linear-gradient(transparent, #000 10rem);
+    background: var(--paper);
+    mask:
+      linear-gradient(#000 0 0) bottom / 100% calc(100% - 159px) no-repeat,
+      url('../../assets/halftone-bottom.svg') top left / auto 160px repeat-x;
     pointer-events: none;
   }
 
@@ -1408,6 +1449,10 @@ const seoDescription = fitSentences(project.description)
       --land-size: 1920px auto;
     }
 
+    :global([data-theme='dark']) .project {
+      --tint: 15%;
+    }
+
     /* The sheet covers it */
     .land {
       display: none;
@@ -1492,18 +1537,29 @@ const seoDescription = fitSentences(project.description)
       font-size: var(--step-1);
     }
 
-    /* Pixel style: the drawing is a place, and is seen whole. The title goes on
-       its left, on the color of the page */
-    :global([data-style='pixel']) .project[data-art] {
+    /* The picture has its own side, where it is seen whole, and the title goes
+       on the left, on the color of the page */
+    .project {
       --side: 39vw;
     }
 
-    :global([data-style='pixel']) .project[data-art] .cover__box {
+    .cover__box {
       --width: max(62vw, 108svh * var(--ratio));
       left: calc(70vw - var(--width) / 2);
     }
 
-    :global([data-style='pixel']) .project[data-art] .cover__scrim {
+    .cover__scrim {
+      background: var(--paper);
+      opacity: 1;
+      mask:
+        linear-gradient(#000 0 0) left / calc(var(--side) + 1px) 100% no-repeat,
+        url('../../assets/halftone-left.svg') var(--side) 0 / 240px 16px
+          repeat-y,
+        linear-gradient(to right, #000c, #0006 45%, transparent) var(--side) 0 /
+          24rem 100% no-repeat;
+    }
+
+    :global([data-style='pixel']) .cover__scrim {
       background: var(--land) bottom center / var(--land-size) repeat-x
         var(--dark-background);
       mask:
@@ -1512,25 +1568,45 @@ const seoDescription = fitSentences(project.description)
           repeat-y;
     }
 
-    :global([data-style='pixel']) .project[data-art] .hero {
+    .hero {
       align-items: center;
       padding-bottom: 6rem;
     }
 
-    :global([data-style='pixel'])
-      .project[data-art]
-      :is(.hero__content, .next__content) {
+    :is(.hero__content, .next__content) {
       max-width: calc(var(--side) + 0.5rem - var(--gutter));
     }
 
-    :global([data-style='pixel']) .project[data-art] .hero__title {
+    :is(.hero__content, .next__content)::before {
+      display: none;
+    }
+
+    .hero__title {
+      /* As large as its longest word allows */
+      font-size: min(
+        5.75rem,
+        12svh,
+        (var(--side) - var(--gutter)) / var(--longest) * 1.34
+      );
+    }
+
+    .next__name {
+      font-size: min(
+        4.5rem,
+        (var(--side) - var(--gutter)) / var(--longest) * 1.2
+      );
+    }
+
+    :global([data-style='pixel']) .hero__title {
       font-size: clamp(3.4rem, 1.4rem + 4.7vw, 6.4rem);
     }
 
-    :global([data-style='pixel'])
-      .project[data-art]
-      :is(.hero__content, .next__content)::before {
-      display: none;
+    .next__cover:not(.pixel-art *) {
+      left: var(--side);
+      width: calc(100% - var(--side));
+      mask:
+        linear-gradient(#000 0 0) right / calc(100% - 239px) 100% no-repeat,
+        url('../../assets/halftone-right.svg') 0 0 / 240px 16px repeat-y;
     }
 
     .next__art {

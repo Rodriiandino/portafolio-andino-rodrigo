@@ -25,7 +25,8 @@ import {
   walls
 } from './pixel/scenes.mjs'
 import { ICONS, K, RELICS } from './pixel/sprites.mjs'
-import { plants, way, wayLand } from './pixel/way.mjs'
+import { walker, way } from './pixel/way.mjs'
+import { wayClassic } from './pixel/way-classic.mjs'
 
 const OUT = fileURLToPath(new URL('../src/assets/pixel/', import.meta.url))
 const COVERS = new URL('./pixel/covers/', import.meta.url)
@@ -102,6 +103,23 @@ const vivid = ([L, a, b]) => {
   return [light, a * color, b * color - 0.02 * (1 - clamp(light / 0.4))]
 }
 
+// A strip of dots to use as a mask, to repeat along the edge. Solid on `side`,
+// each dot is smaller than the one before
+function halftone(side) {
+  const [length, step] = [240, 8]
+  const dots = []
+  for (let i = 0; i < length / step; i++) {
+    const r = (8.4 * (1 - i / (length / step)) ** 0.8).toFixed(1)
+    for (const across of i % 2 ? [step] : [0, step * 2]) {
+      const along = side === 'left' ? i * step : length - i * step
+      const [x, y] = side === 'bottom' ? [across, along] : [along, across]
+      dots.push(`<circle cx="${x}" cy="${y}" r="${r}"/>`)
+    }
+  }
+  const [w, h] = side === 'bottom' ? [step * 2, length] : [length, step * 2]
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${dots.join('')}</svg>\n`
+}
+
 const images = {
   portrait: await portrait(photo('bento-img'), {
     width: 104,
@@ -132,8 +150,7 @@ const images = {
   verbs: sheet(
     ['forge', 'book', 'meat', 'moon', 'sword'].map(name => GLYPHS[name])
   ),
-  flames: flames({ width: 15, height: 22, frames: 10 }),
-  plants: plants({ width: 76, height: 13 })
+  flames: flames({ width: 15, height: 22, frames: 10 })
 }
 for (const [name, palette] of Object.entries(palettes)) {
   images[`horizon-${name}`] = horizon(palette, { width: 640, height: 300 })
@@ -156,7 +173,7 @@ for (const [name, palette] of Object.entries(palettes)) {
   })
   images[`backdrop-${name}`] = backdrop(palette, { width: 104, height: 114 })
   images[`way-${name}`] = way(palette, name)
-  images[`way-land-${name}`] = wayLand(palette, { width: 180, height: 22 })
+  images[`walker-${name}`] = walker(palette, name)
   images[`walls-${name}`] = walls(palette, { width: 640, height: 66 })
   images[`orbit-${name}`] = orbit(palette, { width: 160, height: 72 })
   images[`orbit-${name}-secret`] = orbit(palette, {
@@ -182,4 +199,14 @@ for (const name of ['arrow', 'code'])
   writeFileSync(`${OUT}glyph-${name}.svg`, glyph(GLYPHS[name]))
 for (const [name, image] of Object.entries(images))
   await write(name, image, ENLARGED[name])
+// What the classic style has instead: the same world, as a flat drawing, and
+// the print dots that join a cover to the page, as `dissolve` does with pixels
+const asset = (name, svg) =>
+  writeFileSync(
+    fileURLToPath(new URL(`../src/assets/${name}.svg`, import.meta.url)),
+    svg
+  )
+for (const theme of ['light', 'dark']) asset(`way-${theme}`, wayClassic(theme))
+for (const side of ['left', 'right', 'bottom'])
+  asset(`halftone-${side}`, halftone(side))
 await covers(readdirSync(COVERS).map(file => file.replace('.mjs', '')))

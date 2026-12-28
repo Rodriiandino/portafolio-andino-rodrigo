@@ -64,7 +64,8 @@ Lo demás que se mueve, y dónde está:
 | Cards que se inclinan hacia el mouse | `data-tilt` + `dom/tilt.js`. En pixel suben en pasos: girar un dibujo le rompe los píxeles |
 | Luces de Tecnologías que prenden de a una | CSS en `Skills.astro`, con `--i` |
 | Línea de carga si la página siguiente tarda más de 150 ms | `html[data-loading]` + `dom/navigation.js` |
-| El camino de Experiencia: se dibuja la línea, salen los lugares y crece el vivero, una vez | CSS en `Way.astro`, con `data-revealed` |
+| El camino de Experiencia: el mundo aparece mientras alguien lo camina, una vez | CSS en `Way.astro`, con `data-revealed`, desde 1330 px |
+| El camino donde no entra (celular): pasa de costado con el scroll de la página, hasta que alguien lo mueve con el dedo | `dom/way.js`; con movimiento reducido, solo a mano |
 | Los verbos de la frase se encienden de a uno al entrar, una vez | CSS en `Phrase.astro` |
 | 404: los números caen y el del medio se balancea | CSS en `404.astro` |
 
@@ -228,10 +229,12 @@ colores de la paleta. **Rodrigo lo pidió sutil**: acompaña al contenido, no co
   captura ya se probó y Rodrigo lo rechazó. Cómo se hace una:
   `.claude/skills/add-project/portada-pixel.md`. Las demás imágenes del proyecto son
   las capturas reales, y la portada abre la suya al tocarla.
-- **En la página de proyecto**, en desktop el dibujo va entero a la derecha y el título
-  a su izquierda (`--side`); la unión se deshace en píxeles (`dissolve-left.webp`). En
-  el celular el dibujo es el cielo y el suelo (`land-*`) sube detrás del título
-  (`dissolve.webp`). `project-stage.js` se vuelve a armar al cambiar de estilo, porque
+- **En la página de proyecto**, en los dos estilos, en desktop la portada va a la derecha y
+  el título a su izquierda (`--side`), tan grande como deja su palabra más larga
+  (`--longest`). La unión se deshace: en puntos de imprenta en el clásico
+  (`halftone-*.svg`) y en píxeles en el otro (`dissolve-*.webp`). En el celular la portada
+  es el cielo y el suelo sube detrás del título: `--paper`, con el color del proyecto, o
+  `land-*`. `--tint` dice cuánto color; más que eso y el subtítulo no se lee en el oscuro. `project-stage.js` se vuelve a armar al cambiar de estilo, porque
   la portada tiene otro lugar en cada uno.
 - **La portada va dos veces en el HTML**, `classic-only` y `pixel-only`, con
   `loading='lazy'`: la escondida no se descarga. Para buscar «la imagen» desde JS, la

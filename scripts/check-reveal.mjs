@@ -526,6 +526,39 @@ try {
       `each part of the way leads to its item (${ways})` +
         (lost.length ? `\n    ${lost.join(', ')}` : '')
     )
+    // Where its world does not fit, it goes by with the scroll of the page, all
+    // of it, and stays where someone leaves it by hand
+    await goto('/')
+    const pan = await evaluate(`(async () => {
+      const frame = () => new Promise(done => setTimeout(done, 120))
+      const world = document.querySelector('[data-way]')
+      const top = world.getBoundingClientRect().top + scrollY
+      const go = async y => {
+        scrollTo({ top: y, behavior: 'instant' })
+        await frame()
+        await frame()
+        return Math.round(world.scrollLeft)
+      }
+      const room = world.scrollWidth - world.clientWidth
+      const seen = [
+        await go(top - innerHeight + 100),
+        await go(top - 220),
+        await go(top)
+      ]
+      world.scrollLeft = 90
+      await frame()
+      const left = await go(top - 300)
+      return { room, seen, left }
+    })()`)
+    check(
+      pan.room > 300 &&
+        pan.seen[0] === 0 &&
+        pan.seen[1] > 40 &&
+        pan.seen[1] < pan.room - 40 &&
+        Math.abs(pan.seen[2] - pan.room) <= 1 &&
+        pan.left === 90,
+      `on a phone the way goes by with the scroll (${JSON.stringify(pan)})`
+    )
     await viewport(1440, 900)
     await evaluate(`localStorage.removeItem('darkMode-portafolio-andino')`)
 

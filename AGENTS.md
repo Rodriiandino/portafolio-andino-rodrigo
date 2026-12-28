@@ -85,7 +85,7 @@ src/
     Bento, Experience, Skills, Contact, Nav, Header, Footer (.astro)
     Projects/ProjectsGallery.jsx, ProjectsGalleryCard.jsx (Preact) + styles/*.css
     dom/*.js                              -> JS vanilla de cada sección (apariencia, nav, bento) + reveal.js (entradas por scroll), tilt.js (cards que se inclinan) y navigation.js (línea de carga)
-    dom/phrase.js, way.js                 -> ubicar los paneles de la frase; abrir el detalle al que lleva el camino
+    dom/phrase.js, way.js                 -> ubicar los paneles de la frase; el camino: abre el detalle al que lleva y, donde no entra, lo recorre con el scroll
     dom/project-stage.js                  -> la portada que se achica con el scroll hasta el visor (desktop)
     dom/project-viewer.js                 -> visor: miniaturas en desktop, tira que se desliza en mobile
     dom/stack-panel.js                    -> la hoguera de Tecnologías: elegir una reliquia enciende dónde la usó
@@ -133,7 +133,7 @@ scripts/lib/chrome.mjs                    -> control de Chrome por CDP, sin depe
 
 **Experiencia** (`src/data/experience_{es,en}.json`): `[ {education[], workExperience[]}, {professionalCourses[]} ]`, ítems `{date, title, complementary, description, link}`. Mismo largo y orden en es y en. `id` (opcional, igual en los dos) es el ancla `#exp-<id>` a la que llevan el camino y la frase del bento.
 
-**El camino** (`src/data/way.js` + `way.*` en `ui.js`): los años van a escala desde 2021. Rodrigo no quiere que se lea como una carrera en línea recta: el vivero **no es una etapa**, corre a la par de todo hasta que entró a NotChatbot (2025), igual que la carrera. Lo que pasó en simultáneo va en `meanwhile`, nunca como un lugar más.
+**El camino** (`src/data/way.js` + `way.*` en `ui.js`): los años van a escala desde 2021. Rodrigo no quiere que se lea como una carrera en línea recta: el vivero **no es una etapa**, corre a la par de todo hasta que entró a NotChatbot (2025), igual que la carrera. Lo que pasó en simultáneo va en `meanwhile`, nunca como un lugar más. Es un mundo de tres pisos: los lugares sobre la ruta, el vivero en el suelo y la carrera debajo, con un cable que sube hasta la torre de hoy. Los dibujos (`scripts/pixel/way.mjs` y, el clásico, `way-classic.mjs`) usan esas fechas: al cambiar una, `npm run pixel`.
 
 **La frase del bento** (`src/i18n/phrase.js`): cada verbo entre corchetes abre su panel. `favorites` es para lo que Rodrigo elija contar (un libro, un disco, un juego): vacío no se ve, y no se inventa.
 
