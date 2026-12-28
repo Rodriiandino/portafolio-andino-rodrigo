@@ -92,6 +92,7 @@ const href = ({ to, project }) =>
 
 <style>
   .phrase__verb {
+    position: relative;
     padding: 0 0.05em;
     border: 0;
     border-bottom: 2px dotted
@@ -113,26 +114,31 @@ const href = ({ to, project }) =>
     color: var(--ember);
   }
 
-  /* Once, after the bento settles: the verbs light up one after the other */
+  /* Once, after the bento settles: the verbs light up one after the other. Only
+     the light changes: animating their color repainted the page for seconds */
+  .phrase__verb::after {
+    content: '';
+    position: absolute;
+    inset: 0 -0.1em -2px;
+    border-bottom: 2px solid var(--ember);
+    background: color-mix(in srgb, var(--ember) 26%, transparent);
+    opacity: 0;
+    pointer-events: none;
+  }
+
   @media (prefers-reduced-motion: no-preference) {
-    .phrase__verb {
-      animation: verb-hint 0.9s ease-out calc(1.5s + var(--n) * 0.16s) backwards;
+    .phrase__verb::after {
+      animation: verb-hint 0.9s ease-out calc(1.5s + var(--n) * 0.16s);
     }
 
-    :global([data-style='pixel']) .phrase__verb {
+    :global([data-style='pixel']) .phrase__verb::after {
       animation-timing-function: steps(4);
     }
   }
 
   @keyframes verb-hint {
-    from {
-      border-color: transparent;
-      color: var(--white);
-    }
-
     45% {
-      border-color: var(--ember);
-      color: var(--ember);
+      opacity: 1;
     }
   }
 

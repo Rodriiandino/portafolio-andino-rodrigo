@@ -112,14 +112,15 @@ const otherLang = currentLocale === 'en' ? 'es' : 'en'
      inside it has focus so the focused element is never obscured (2.4.11) */
   .header:focus-within {
     opacity: 1 !important;
-    top: 0 !important;
+    transform: none !important;
   }
 
+  /* Only what the compositor moves by itself: with `top` here, every frame of
+     scroll recalculated and repainted the page */
   @keyframes fadeOut {
     to {
       opacity: 0;
-      top: -100px;
-      backdrop-filter: blur(5px);
+      transform: translateY(-100px);
     }
   }
 

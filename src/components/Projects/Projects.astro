@@ -21,6 +21,10 @@ const covers = import.meta.glob<{ default: ImageMetadata }>(
 )
 
 const COVER_WIDTHS = [480, 720, 960, 1440]
+// On a sharp screen the highlighted one asks for more: without its own width it
+// took the original, and decoding it stalled the scroll
+const HIGHLIGHT_COVER_WIDTHS = [...COVER_WIDTHS, 1760]
+const MAX_WIDTH = 1920
 const COVER_SIZES = '(max-width: 768px) calc(100vw - 4rem), 480px'
 const HIGHLIGHT_COVER_SIZES = '(max-width: 768px) calc(100vw - 4rem), 860px'
 
@@ -30,8 +34,9 @@ async function getCover(src, highlight) {
 
   const sizes = highlight ? HIGHLIGHT_COVER_SIZES : COVER_SIZES
   const image = await getResponsiveImage(meta, {
-    widths: COVER_WIDTHS,
-    width: 720
+    widths: highlight ? HIGHLIGHT_COVER_WIDTHS : COVER_WIDTHS,
+    width: 720,
+    max: MAX_WIDTH
   })
 
   return {

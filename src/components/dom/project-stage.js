@@ -14,6 +14,8 @@ const REDUCED = '(prefers-reduced-motion: reduce)'
 const FRAME_RADIUS = 24
 // The last stretch of the trip is only the page settling around the cover
 const LANDED = 0.92
+// By then the text of the first screen has faded out
+const GONE = 0.26
 const FALLBACK_DURATION = 1000
 
 export default function projectStage() {
@@ -44,27 +46,15 @@ export default function projectStage() {
     const fits = intro.parentElement.offsetHeight <= window.innerHeight + 1
     const tracks = []
     if (fits)
-      tracks.push(
+      tracks.push([
+        intro,
         [
-          intro,
-          [
-            { opacity: 1, offset: 0 },
-            { opacity: 1, offset: 0.04 },
-            { opacity: 0, offset: 0.26 },
-            { opacity: 0, offset: 1 }
-          ]
-        ],
-        // What cannot be seen must not take the click meant for what is behind
-        [
-          intro,
-          [
-            { pointerEvents: 'auto', offset: 0 },
-            { pointerEvents: 'auto', offset: 0.26 },
-            { pointerEvents: 'none', offset: 0.27 },
-            { pointerEvents: 'none', offset: 1 }
-          ]
+          { opacity: 1, offset: 0 },
+          { opacity: 1, offset: 0.04 },
+          { opacity: 0, offset: GONE },
+          { opacity: 0, offset: 1 }
         ]
-      )
+      ])
 
     if (window.matchMedia(DESKTOP).matches) {
       main.dataset.morph = ''
@@ -155,6 +145,10 @@ export default function projectStage() {
       // browser that leaves the last frame half done would show it to the end
       if ('morph' in main.dataset)
         main.toggleAttribute('data-landed', window.scrollY >= range)
+      // What cannot be seen must not take the click meant for what is behind.
+      // Here and not in its animation: it would leave the compositor
+      if (fits)
+        intro.style.pointerEvents = window.scrollY > range * GONE ? 'none' : ''
       if (manual.length) frameRequest ||= requestAnimationFrame(seek)
     }
     onScroll()
@@ -182,6 +176,7 @@ export default function projectStage() {
       window.removeEventListener('blur', onLeave)
       window.removeEventListener('scroll', onScroll)
       cancelAnimationFrame(frameRequest)
+      intro.style.pointerEvents = ''
       for (const { animation } of animations) animation.cancel()
     }
   }

@@ -455,12 +455,10 @@ const styleScript = `(function(){var d=document.documentElement.dataset,s;try{s=
       }
       ::-webkit-scrollbar-track {
         background: transparent;
-        backdrop-filter: blur(10px);
         border-radius: 5px;
       }
       ::-webkit-scrollbar-thumb {
         background: var(--sky-blue-transparent);
-        backdrop-filter: blur(10px);
         border-radius: 5px;
         border: 1px solid var(--dark-blue);
       }
@@ -619,7 +617,9 @@ const styleScript = `(function(){var d=document.documentElement.dataset,s;try{s=
         /* Titles are written from the left, with their line, and the icon
            pops up. In the pixel style, in steps */
         html.js [data-reveal='title'][data-revealed] {
-          animation-name: reveal-title;
+          /* The fade gives it a layer of its own while it lasts: `clip-path`
+             repaints, and without it the whole page would */
+          animation-name: reveal-title, reveal-fade;
           animation-duration: 0.8s;
         }
 
@@ -732,12 +732,7 @@ const styleScript = `(function(){var d=document.documentElement.dataset,s;try{s=
       /* Room around for what is drawn outside the box: tall letters, shadow */
       @keyframes reveal-title {
         from {
-          opacity: 0;
           clip-path: inset(-1rem 100% -1rem -1rem);
-        }
-
-        20% {
-          opacity: 1;
         }
 
         to {
@@ -745,16 +740,17 @@ const styleScript = `(function(){var d=document.documentElement.dataset,s;try{s=
         }
       }
 
+      /* `transform` in these two: they move an SVG, where the compositor does
+         not take `translate`, `scale` or `rotate` */
       @keyframes reveal-pop {
         from {
-          scale: 0;
-          rotate: -45deg;
+          transform: rotate(-45deg) scale(0);
         }
       }
 
       @keyframes reveal-drop {
         from {
-          translate: 0 -1.5rem;
+          transform: translateY(-1.5rem);
         }
       }
 

@@ -243,14 +243,17 @@ const box = ([x, y, w, h]) => `--x: ${x}; --y: ${y}; --w: ${w}; --h: ${h}`
     top: calc(var(--head) + (var(--road) - 24) * var(--px));
     left: calc(296 * var(--px));
     width: var(--one);
+    /* Not `hidden`: on a phone, what is inside is sticky */
+    overflow: clip;
     pointer-events: none;
   }
 
   .way__walker::before {
     content: '';
     display: block;
+    width: 400%;
     height: calc(24 * var(--px));
-    background: var(--walker) 0 0 / 400% 100% no-repeat;
+    background: var(--walker) 0 0 / 100% 100% no-repeat;
   }
 
   /* Once, on arrival: the world appears as someone goes through it */
@@ -259,7 +262,9 @@ const box = ([x, y, w, h]) => `--x: ${x}; --y: ${y}; --w: ${w}; --h: ${h}`
       :global(html.js [data-revealed]:not([data-revealed='instant'])) {
         & .way__scene,
         & .way__years {
-          animation: way-appear var(--time) linear backwards;
+          animation:
+            way-appear var(--time) linear backwards,
+            way-layer var(--time);
         }
 
         & .way__walker {
@@ -291,15 +296,23 @@ const box = ([x, y, w, h]) => `--x: ${x}; --y: ${y}; --w: ${w}; --h: ${h}`
     }
   }
 
+  /* A layer of its own while it appears: `clip-path` repaints, and without this
+     the whole page would */
+  @keyframes way-layer {
+    from {
+      opacity: 0.99;
+    }
+  }
+
   @keyframes way-walk {
     from {
-      left: calc(57 * var(--px));
+      transform: translateX(calc((57 - 296) * var(--px)));
     }
   }
 
   @keyframes way-step {
     to {
-      background-position-x: calc(var(--one) * -2);
+      transform: translateX(-50%);
     }
   }
 
@@ -391,7 +404,7 @@ const box = ([x, y, w, h]) => `--x: ${x}; --y: ${y}; --w: ${w}; --h: ${h}`
     }
 
     .way__walker::before {
-      background-position-x: calc(var(--one) * -2);
+      transform: translateX(-50%);
     }
 
     @media (prefers-reduced-motion: no-preference) {
@@ -409,11 +422,11 @@ const box = ([x, y, w, h]) => `--x: ${x}; --y: ${y}; --w: ${w}; --h: ${h}`
 
   @keyframes way-climb {
     from {
-      background-position-x: calc(var(--one) * -2);
+      transform: translateX(-50%);
     }
 
     to {
-      background-position-x: calc(var(--one) * -4);
+      transform: translateX(-100%);
     }
   }
 </style>

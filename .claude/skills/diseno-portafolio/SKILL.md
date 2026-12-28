@@ -138,6 +138,27 @@ npm run build
 grep -rhoE 'animation[^;}]*scroll\(\)[^;}]*' .vercel/output/static | sort -u
 ```
 
+### Que no se sienta lag
+
+La regla está en "Trampas" de `AGENTS.md`: solo propiedades que mueve el
+compositor. Cómo se resolvió acá cada caso, para copiarlo:
+
+- **Texto que se ilumina** (`verb-hint`): la luz es un `::after` que cambia de
+  `opacity`; el color del texto no se anima.
+- **Cuadros de un sprite** (`burn`, `way-step`): la tira entera va en un
+  `::before` ancho que se corre con `transform` dentro de una caja con
+  `overflow: clip`; no se mueve `background-position`.
+- **Un SVG**: `transform`, no `scale`/`translate`/`rotate` sueltos (el
+  compositor no los toma en SVG).
+- **`pointer-events` junto a un scroll** (`project-stage.js`): desde el evento de
+  scroll. Un solo keyframe no compuesto deja toda la animación en el hilo
+  principal.
+- **Portadas**: ninguna pantalla baja el original si pasa de 1920 px
+  (`Projects.astro`); decodificarlo trababa el scroll.
+
+Para medirlo, una traza de Chrome mientras se baja: en reposo no tiene que haber
+eventos `Paint`, y ningún evento `Animation` con `compositeFailed`.
+
 ## 4. Todo script del cliente escucha `astro:page-load`
 
 El sitio usa `<ClientRouter />`: al navegar no se recarga el documento y

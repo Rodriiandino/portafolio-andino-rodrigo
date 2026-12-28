@@ -574,7 +574,7 @@ try {
         scrollTo({ top: scrollY + walker.getBoundingClientRect().top + y, behavior: 'instant' })
         await new Promise(requestAnimationFrame)
         await new Promise(requestAnimationFrame)
-        steps.add(Math.round(parseFloat(getComputedStyle(walker, '::before').backgroundPositionX)))
+        steps.add(Math.round(new DOMMatrix(getComputedStyle(walker, '::before').transform).e))
       }
       return { ladder: Math.round(ladder), steps: steps.size, position: getComputedStyle(walker, '::before').position }
     })()`)

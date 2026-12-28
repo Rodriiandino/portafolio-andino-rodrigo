@@ -357,6 +357,34 @@ for (const [file, css] of styles)
   ))
     error(file, `scroll animation merged into an invalid shorthand: ${rule}`)
 
+// What the compositor moves without the main thread. Anything else (`top`,
+// `color`, `background-position`…) lays out or repaints the page on every
+// frame, and that is felt as lag. The exceptions are short, run once and have a
+// layer of their own
+const CHEAP = /^(?:opacity|transform|translate|scale|rotate|filter)$/
+const CLIPPED = ['appearance-open', 'reveal-title', 'way-appear']
+for (const [file, css] of styles) {
+  // Each rule inside of a @keyframes is one level deep
+  for (const [, name, body] of css.matchAll(
+    /@keyframes\s+([\w-]+)\s*\{((?:[^{}]*\{[^{}]*\})*)\s*\}/g
+  )) {
+    const costly = new Set(
+      [...body.matchAll(/[{;]\s*([\w-]+)\s*:/g)]
+        .map(([, property]) => property)
+        .filter(
+          property =>
+            !CHEAP.test(property) &&
+            !/^(?:--|animation-timing-function$)/.test(property) &&
+            !(property === 'clip-path' && CLIPPED.includes(name))
+        )
+    )
+    if (costly.size)
+      error(file, `@keyframes ${name} repaints: ${[...costly].join(', ')}`)
+  }
+  if (/backdrop-filter:\s*blur/.test(css))
+    error(file, 'backdrop-filter: blur() is redone on every frame of scroll')
+}
+
 // ---------- Crawlers and AI assistants ----------
 
 const ownLinks = text =>

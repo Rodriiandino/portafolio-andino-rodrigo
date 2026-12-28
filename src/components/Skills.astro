@@ -286,20 +286,31 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
     bottom: calc(7 * var(--px));
     width: calc(15 * var(--px));
     height: calc(22 * var(--px));
+    overflow: hidden;
+  }
+
+  /* The ten flames, in a row that moves behind the box: moving its background
+     would repaint the page */
+  .camp__fire::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 1000%;
     background: url('../assets/pixel/flames.webp') 0 0 / auto 100% no-repeat;
+    image-rendering: pixelated;
   }
 
   /* It burns for a while on arrival and with every choice, then rests: endless
      motion would need a pause button (WCAG 2.2.2) */
   @media (prefers-reduced-motion: no-preference) {
-    .camp__fire[data-burn] {
+    .camp__fire[data-burn]::before {
       animation: burn 1s steps(10) 4;
     }
   }
 
   @keyframes burn {
     to {
-      background-position-x: calc(-150 * var(--px));
+      transform: translateX(-100%);
     }
   }
 
@@ -520,7 +531,7 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
 
   @keyframes lamp {
     from {
-      background-color: transparent;
+      opacity: 0;
       scale: 0.2;
     }
   }

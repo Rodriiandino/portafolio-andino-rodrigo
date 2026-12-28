@@ -180,10 +180,9 @@ const t = useTranslations(currentLocale)
       align-items: center;
       gap: 1rem;
       padding: 0 1.5rem;
-      /* Dark or light enough to read the icons over any picture */
+      /* Solid: the icons are read over any picture, and nothing shows behind */
       border: 1px solid var(--sky-blue-transparent);
-      background-color: color-mix(in srgb, var(--black) 82%, transparent);
-      backdrop-filter: blur(5px);
+      background-color: var(--black);
       border-radius: var(--border-radius);
     }
 
@@ -349,7 +348,6 @@ const t = useTranslations(currentLocale)
         box-shadow:
           0 0 0 2px color-mix(in srgb, var(--light-blue) 45%, transparent),
           var(--shadow-elevation-medium);
-        backdrop-filter: none;
       }
 
       .nav__list,
