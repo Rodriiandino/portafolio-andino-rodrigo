@@ -21,7 +21,13 @@
   }
 
   [data-style='pixel'] .projects__gallery-item:hover {
-    transform: translateY(-9px);
+    transform: perspective(1000px) translateY(-9px) rotateX(var(--tilt-x, 0deg))
+      rotateY(var(--tilt-y, 0deg));
+  }
+
+  [data-style='pixel'] .projects__gallery-item[data-tilting] {
+    transition-duration: 0.12s;
+    transition-timing-function: steps(2);
   }
 }
 

@@ -304,26 +304,29 @@ try {
     )
     await walk('after a ClientRouter round trip')
 
-    // A card leans towards the mouse and goes back when it leaves
-    await goto('/')
-    const spot = await evaluate(`(async () => {
+    // A card leans towards the mouse and goes back when it leaves, in
+    // both styles (the classic one last: what follows goes on in it)
+    for (const style of ['pixel', 'clasico']) {
+      await goto(`/?estilo=${style}`)
+      const spot = await evaluate(`(async () => {
       const card = document.querySelector('[data-tilt]')
       card.scrollIntoView({ block: 'center', behavior: 'instant' })
       await new Promise(done => setTimeout(done, 1200))
       const { left, top, width, height } = card.getBoundingClientRect()
       return { x: left + width * 0.8, y: top + height * 0.3 }
     })()`)
-    const LEAN = `getComputedStyle(document.querySelector('[data-tilt]')).transform`
-    const move = async (x, y) => {
-      await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y })
-      await sleep(700)
-      return evaluate(LEAN)
+      const LEAN = `getComputedStyle(document.querySelector('[data-tilt]')).transform`
+      const move = async (x, y) => {
+        await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y })
+        await sleep(700)
+        return evaluate(LEAN)
+      }
+      const lean = [await move(spot.x, spot.y), await move(2, 2)]
+      check(
+        lean[0].startsWith('matrix3d') && lean[1] === 'none',
+        `a card leans towards the mouse and goes back (${style})`
+      )
     }
-    const lean = [await move(spot.x, spot.y), await move(2, 2)]
-    check(
-      lean[0].startsWith('matrix3d') && lean[1] === 'none',
-      'a card leans towards the mouse and goes back'
-    )
 
     // On a slow connection a page change says it is working, and stops
     await send('Network.enable')

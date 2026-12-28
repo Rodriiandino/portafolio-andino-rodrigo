@@ -1,7 +1,7 @@
 // Cards that lean towards the mouse: `data-tilt` on the element, and the script
 // writes --tilt-x and --tilt-y, that its CSS uses. One listener for the whole
-// page, only with a mouse, never with reduced motion nor in the pixel style,
-// where a turned drawing loses its pixels.
+// page, only with a mouse and never with reduced motion. In the pixel style it
+// jumps from degree to degree, like the frames of a sprite.
 
 const MAX_DEGREES = 3
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -20,10 +20,7 @@ export default function tilt() {
   document.addEventListener(
     'pointermove',
     ({ target, pointerType, clientX, clientY }) => {
-      const still =
-        pointerType !== 'mouse' ||
-        reduced.matches ||
-        document.documentElement.dataset.style === 'pixel'
+      const still = pointerType !== 'mouse' || reduced.matches
       const over = still ? null : target.closest?.('[data-tilt]')
       if (over !== card) {
         release()
@@ -36,14 +33,10 @@ export default function tilt() {
       if (!card) return
       const x = (clientX - box.left) / box.width - 0.5
       const y = (clientY - box.top) / box.height - 0.5
-      card.style.setProperty(
-        '--tilt-y',
-        `${(x * 2 * MAX_DEGREES).toFixed(2)}deg`
-      )
-      card.style.setProperty(
-        '--tilt-x',
-        `${(-y * 2 * MAX_DEGREES).toFixed(2)}deg`
-      )
+      const digits = document.documentElement.dataset.style === 'pixel' ? 0 : 2
+      const degrees = value => `${(value * 2 * MAX_DEGREES).toFixed(digits)}deg`
+      card.style.setProperty('--tilt-y', degrees(x))
+      card.style.setProperty('--tilt-x', degrees(-y))
     },
     { passive: true }
   )
