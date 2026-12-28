@@ -61,7 +61,7 @@ Lo demás que se mueve, y dónde está:
 | --- | --- |
 | Primera pantalla de un proyecto (nombre, botones, foto que se asienta) | CSS en `Project.astro`, sin JS. El nombre no parte de invisible: puede ser el LCP |
 | Imagen de «Continuará…» que se acerca y línea de Experiencia que crece | `view-timeline` con longhands; sin soporte, quedan quietas en su lugar |
-| Cards que se inclinan hacia el mouse | `data-tilt` + `dom/tilt.js`. En pixel además suben, y se inclinan a saltos de un grado |
+| Cards que se inclinan hacia el mouse | `data-tilt` + `dom/tilt.js`. Un solo bucle por cuadro, sin transición de CSS: con cada movimiento volvía a empezar y se sentía trabado. A saltos en pixel también se probó: Rodrigo lo sintió como lag |
 | Luces de Tecnologías que prenden de a una | CSS en `Skills.astro`, con `--i` |
 | Línea de carga si la página siguiente tarda más de 150 ms | `html[data-loading]` + `dom/navigation.js` |
 | El camino de Experiencia: el mundo aparece mientras alguien lo camina, una vez | CSS en `Way.astro`, con `data-revealed`, en la forma ancha |
