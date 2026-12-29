@@ -41,9 +41,10 @@ El perfil está repartido en varios archivos y cada texto existe en dos idiomas.
    **Varias de su trabajo de una vez** (Rodrigo pasa una lista): por cada una, con su nombre oficial,
    1. un renglón en su área de `skills.js`. Área nueva (pagos, logística…) = lista nueva ahí y su nombre en `areas` de `src/i18n/stack.js`;
    2. su nombre en `job` (`stack.js`): con eso ya enciende la luz de NotChatbot y se puede tocar;
-   3. si contó su parte, una frase en `notes` de `src/i18n/stack.js`, es y en: «Lidero…», «Creé…», «Participé…», según lo que él confirmó. Sin dato, sin frase;
-   4. solo si es un canal o una tienda del CRM, su lugar en `trip`, con `icon`;
-   5. su dibujo en `LOGOS` y `npm run pixel` (sin dibujo sale la runa).
+   3. sin el detalle de qué hizo en cada una: Rodrigo no lo quiere, porque cualquier lista se queda corta. Los canales y las tiendas toman solos la frase de su área (`areaNotes` de `src/i18n/stack.js`); en `notes`, solo para qué está. Lo que **creó** y quiere mostrar es un logro y va aparte, como el revisor de código (`feat` ahí mismo y su frase en `experience_*.json`);
+   4. afuera lo muy básico, lo que viene con otra (Vercel AI Gateway con el AI SDK) y lo que solo se planificó;
+   5. solo si es un canal o una tienda del CRM, su lugar en `trip`, con `icon`;
+   6. su dibujo en `LOGOS` y `npm run pixel` (sin dibujo sale la runa).
 
    `check:content` avisa de lo que falte. Antes de escribir: el repo es público. Nada de clientes, números internos, seguridad ni lo que no se haya anunciado, y lo que venga «a confirmar» se le pregunta.
 6. **Resumen para asistentes de IA**: `profile.facts` en `ui.js` (es y en) abre `llms.txt` y los `.md`. Si cambia el cargo, el trabajo o el título, actualizalo.

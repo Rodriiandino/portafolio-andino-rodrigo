@@ -13,7 +13,7 @@ import convertTitleToURL from './utils/convert_title_to_url'
 const { currentLocale = 'es' } = Astro
 
 const t = useTranslations(currentLocale)
-const { areas, notes, trip: tripTexts } = stack[currentLocale]
+const { areas, areaNotes, notes, feat, trip: tripTexts } = stack[currentLocale]
 
 const home = currentLocale === 'es' ? '/' : `/${currentLocale}/`
 const projects = (currentLocale === 'es' ? projectsEs : projectsEn).filter(
@@ -38,6 +38,12 @@ const places = [
 
 const list = new Intl.ListFormat(currentLocale)
 const allSkills = Object.values(skillsData).flat()
+const areaNote = name =>
+  areaNotes[
+    Object.keys(areaNotes).find(area =>
+      skillsData[area].some(skill => skill.name === name)
+    )
+  ]
 
 // What can be chosen: the main ones and any other that lights something up
 const isCore = name => core.includes(name)
@@ -60,7 +66,10 @@ const technologies = names.map((name, id) => {
     name,
     icon: allSkills.find(skill => skill.name === name).icon,
     relic: relicIndex(name),
-    note: [`${t('skills.where')} ${list.format(at)}.`, notes[name]]
+    note: [
+      `${t('skills.where')} ${list.format(at)}.`,
+      notes[name] ?? areaNote(name)
+    ]
       .filter(Boolean)
       .join(' '),
     where: where.map(place => place.name).join(', ')
@@ -100,6 +109,9 @@ const others = Object.entries({ channels, stores, ...rest }).map(
   })
 )
 
+// Code and the lens over it, for the classic style
+const review =
+  '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5M9 9l-2.5 3L9 15m4-6 1.5 1.8M20.5 20.5l-2-2M19.3 16.2a3.1 3.1 0 1 1-6.2 0 3.1 3.1 0 0 1 6.2 0"/></svg>'
 // A place with a door, for the classic style
 const building =
   '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V8l8-5 8 5v13zM9 21v-6h6v6M9 10.5h.01M15 10.5h.01"/></svg>'
@@ -245,6 +257,22 @@ const building =
         </ol>
       </div>
       <p class='sr-only' aria-live='polite' data-stack-status></p>
+    </div>
+
+    <div class='feat' data-reveal='up'>
+      <span class='feat__icon classic-only' set:html={review} />
+      <PixelIcon rows={GLYPHS.owl} class='feat__icon pixel-only' />
+      <p>
+        <strong>{feat.title}</strong>
+        {feat.text}
+      </p>
+      {/* A change with its review, line by line */}
+      <span class='feat__code' aria-hidden='true'>
+        <i></i>
+        <i></i>
+        <i></i>
+        <i></i>
+      </span>
     </div>
   </div>
 
@@ -417,7 +445,8 @@ const building =
 
   /* Same surface as the cards of the bento */
   .stack__key,
-  .stack__panel {
+  .stack__panel,
+  .feat {
     border: 5px solid var(--dark-background);
     border-radius: var(--border-radius);
     background: linear-gradient(
@@ -536,6 +565,88 @@ const building =
   .stack__panel {
     display: grid;
     padding: 1.5rem;
+  }
+
+  /* The code reviewer he built: across both columns, always in view */
+  .feat {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1rem 1.5rem;
+    font-size: var(--step--1);
+    line-height: 1.4;
+  }
+
+  .feat strong {
+    display: block;
+    color: var(--light-blue);
+    font-size: var(--step-1);
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  /* Global, for the owl: its SVG belongs to another component */
+  .feat :global(.feat__icon) {
+    flex: none;
+    width: 54px;
+    height: 54px;
+    color: var(--ember);
+  }
+
+  .feat__icon :global(svg) {
+    width: 100%;
+    height: 100%;
+  }
+
+  .feat__code {
+    position: relative;
+    flex: none;
+    display: grid;
+    gap: 7px;
+    width: 13rem;
+    margin-inline-start: auto;
+  }
+
+  .feat__code i {
+    width: var(--w);
+    height: 7px;
+    border-radius: var(--radius-control);
+    background: color-mix(in srgb, var(--light-blue) 35%, transparent);
+  }
+
+  .feat__code i:nth-child(1) {
+    --w: 62%;
+  }
+
+  /* The line that goes, the one that comes and what the review says of it */
+  .feat__code i:nth-child(2) {
+    --w: 78%;
+    background: #dd453e;
+  }
+
+  .feat__code i:nth-child(3) {
+    --w: 70%;
+    background: #2b8a52;
+  }
+
+  .feat__code i:nth-child(4) {
+    --w: 48%;
+  }
+
+  .feat__code::after {
+    content: '✓';
+    position: absolute;
+    right: 0;
+    bottom: -4px;
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: var(--radius-control);
+    background: var(--ember);
+    color: var(--dark-background);
+    font-weight: 700;
   }
 
   .stack__where,
@@ -948,7 +1059,8 @@ const building =
     }
 
     .stack__key,
-    .stack__panel {
+    .stack__panel,
+    .feat {
       border-width: 3px;
       border-radius: 1.25rem;
     }
@@ -968,8 +1080,17 @@ const building =
       font-size: 1rem;
     }
 
-    .stack__panel {
+    .stack__panel,
+    .feat {
       padding: 1rem;
+    }
+
+    .feat {
+      gap: 0.9rem;
+    }
+
+    .feat__code {
+      display: none;
     }
 
     .stack__where {

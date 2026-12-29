@@ -34,7 +34,7 @@
         "date": "02/2026 - Present",
         "title": "Tech Lead",
         "complementary": "NotChatbot",
-        "description": "I lead the development of an AI-powered CRM for e-commerce, integrated with social networks and e-commerce platforms. I am responsible for code quality, production stability, planning and the team's engineering practices. Under my leadership, the team adopted MCP and AI agents in its workflows. I take part in security hardening, pentest readiness, self-hosted AI model inference and analytics on OLAP databases, and I teach internal sessions on tools, security and best practices. Technologies: Next.js, React, TypeScript, Convex, Vercel, AI SDK, RAG, MCP, Meta APIs and Clerk.",
+        "description": "I lead the development of an AI-powered CRM for e-commerce, integrated with social networks and e-commerce platforms. I am responsible for code quality, production stability, planning and the team's engineering practices. Under my leadership, the team adopted MCP and AI agents in its workflows. I built an AI code reviewer, in the style of Greptile. I take part in security hardening, pentest readiness, self-hosted AI model inference and analytics on OLAP databases, and I teach internal sessions on tools, security and best practices. Technologies: Next.js, React, TypeScript, Convex, Vercel, AI SDK, RAG, MCP, Meta APIs and Clerk.",
         "link": "https://www.notchatbot.com/"
       },
       {

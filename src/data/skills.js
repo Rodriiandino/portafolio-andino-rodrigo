@@ -23,7 +23,11 @@ export const skillsData = {
       name: 'Vector Search',
       icon: `<svg aria-hidden="true" class="responsive-svg" viewBox="0 0 24 24" fill="none"><path d="M3 19a2 2 0 1 0 4 0 2 2 0 1 0-4 0M17 5a2 2 0 1 0 4 0 2 2 0 1 0-4 0m-7 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0m-3.5 5.5 4-4m3-3 4-4M3 5h4M5 3v4m12 12h4" stroke="CurrentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`
     },
-    { name: 'Spring AI' }
+    { name: 'Spring AI' },
+    { name: 'OpenAI' },
+    { name: 'Gemini' },
+    { name: 'Gemma' },
+    { name: 'Claude Code' }
   ],
   frontEnd: [
     {
@@ -70,21 +74,15 @@ export const skillsData = {
       icon: `<svg aria-hidden="true" class="responsive-svg" viewBox="0 0 20 20" fill="none"><path d="M19.74 8.92 15.8 2.1a2.4 2.4 0 0 0-1.86-1.08H6.06A2.4 2.4 0 0 0 4.2 2.1L.25 8.92c-.34.6-.34 1.56 0 2.15L4.2 17.9a2.4 2.4 0 0 0 1.87 1.08h7.88a2.4 2.4 0 0 0 1.86-1.08l3.94-6.83c.34-.59.34-1.56 0-2.15M9.14 4.8a.81.81 0 0 1 1.63 0v4.85a.81.81 0 0 1-1.62 0zm.82 10.35a5.51 5.51 0 0 1-3.29-9.92.72.72 0 1 1 .87 1.16 4.06 4.06 0 0 0 4.84 6.52 4.06 4.06 0 0 0-.01-6.53.73.73 0 0 1 .85-1.17 5.53 5.53 0 0 1 .63 8.33 5.5 5.5 0 0 1-3.9 1.61" fill="CurrentColor"/></svg>`
     },
     {
-      name: 'Docker',
-      icon: `<svg aria-hidden="true" class="responsive-svg" viewBox="0 0 24 24" fill="none"><path d="M22.8 9.96c-.07-.04-.62-.47-1.81-.47q-.46 0-.93.09a3.5 3.5 0 0 0-1.57-2.36l-.32-.18-.2.3q-.4.6-.56 1.3c-.22.88-.09 1.72.36 2.43-.53.31-1.41.39-1.6.39H1.68c-.37 0-.68.3-.68.7 0 1.26.2 2.52.64 3.7a5.6 5.6 0 0 0 2.2 2.88c1.08.66 2.85 1.03 4.86 1.03q1.31 0 2.66-.24 1.86-.33 3.51-1.27 1.36-.79 2.39-1.97a13 13 0 0 0 2.33-4.02h.2c1.26 0 2.04-.5 2.47-.93q.43-.4.65-.96l.09-.26zm-19.76 1.1h1.93c.09 0 .18-.09.18-.19V9.15a.2.2 0 0 0-.18-.18H3.04q-.17.02-.18.18v1.73q.02.16.18.18m2.67 0h1.93q.17-.02.18-.19V9.15a.2.2 0 0 0-.18-.18H5.71q-.16.02-.18.18v1.73q.02.16.18.18m2.72 0h1.92q.18-.02.19-.19V9.15q0-.16-.19-.18H8.43q-.16.02-.17.18v1.73q.01.16.17.18m2.68 0h1.95q.14-.02.16-.19V9.15q-.01-.16-.16-.18H11.1q-.15.02-.17.18v1.73q.02.16.17.18M5.7 8.58h1.93c.1 0 .18-.1.18-.2V6.66q-.02-.16-.18-.17H5.71q-.16 0-.18.17V8.4c.01.1.08.2.18.2m2.72 0h1.92c.11 0 .19-.1.19-.2V6.66q0-.16-.19-.17H8.43q-.16 0-.17.17V8.4c0 .1.07.2.17.2m2.68 0h1.95c.08 0 .16-.1.16-.2V6.66q-.02-.16-.16-.17H11.1q-.15 0-.17.17V8.4c0 .1.08.2.17.2m0-2.51h1.95q.14-.02.16-.18V4.2Q13.2 4 13.06 4H11.1q-.15 0-.17.19V5.9q.02.17.17.18m2.7 4.97h1.94q.17-.02.18-.18V9.15a.2.2 0 0 0-.18-.18h-1.94c-.08 0-.16.08-.16.18v1.73q.02.16.16.18" fill="CurrentColor"/></svg>`
-    },
-    {
       name: 'WebSockets',
       icon: `<svg aria-hidden="true" class="responsive-svg" viewBox="0 0 24 24" fill="none"><path d="M7 10h14l-4-4m0 8H3l4 4" stroke="CurrentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`
     },
     { name: 'Spring Security' },
     { name: 'JWT' },
     { name: 'Payload CMS' },
-    { name: 'Cloudflare' },
     { name: 'Rust' },
     { name: 'Tauri' },
     { name: 'Flyway' },
-    { name: 'Cloudflare R2' },
     { name: 'Swagger' },
     { name: 'Caffeine Cache' },
     { name: 'Sharp' },
@@ -93,7 +91,8 @@ export const skillsData = {
       icon: `<svg aria-hidden="true" class="responsive-svg" viewBox="0 0 24 24" fill="none"><path d="M12 6v11m-5-4c0 5.5 10 5.5 10 0M12 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4" stroke="CurrentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`
     },
     { name: 'REST API' },
-    { name: 'Clerk' }
+    { name: 'Clerk' },
+    { name: 'Ably' }
   ],
   databases: [
     {
@@ -117,7 +116,21 @@ export const skillsData = {
       icon: `<svg aria-hidden="true" class="responsive-svg" viewBox="0 0 24 24" fill="none"><path d="M4 6c0 1.66 3.58 3 8 3s8-1.34 8-3-3.58-3-8-3-8 1.34-8 3m0 0v12c0 1.66 3.58 3 8 3m8-15v5m-5 10v-3m3 3v-6m3 6v-4" stroke="CurrentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`
     },
     { name: 'SQLite' },
-    { name: 'Redis' }
+    { name: 'Redis' },
+    { name: 'Typesense' }
+  ],
+  infrastructure: [
+    {
+      name: 'Docker',
+      icon: `<svg aria-hidden="true" class="responsive-svg" viewBox="0 0 24 24" fill="none"><path d="M22.8 9.96c-.07-.04-.62-.47-1.81-.47q-.46 0-.93.09a3.5 3.5 0 0 0-1.57-2.36l-.32-.18-.2.3q-.4.6-.56 1.3c-.22.88-.09 1.72.36 2.43-.53.31-1.41.39-1.6.39H1.68c-.37 0-.68.3-.68.7 0 1.26.2 2.52.64 3.7a5.6 5.6 0 0 0 2.2 2.88c1.08.66 2.85 1.03 4.86 1.03q1.31 0 2.66-.24 1.86-.33 3.51-1.27 1.36-.79 2.39-1.97a13 13 0 0 0 2.33-4.02h.2c1.26 0 2.04-.5 2.47-.93q.43-.4.65-.96l.09-.26zm-19.76 1.1h1.93c.09 0 .18-.09.18-.19V9.15a.2.2 0 0 0-.18-.18H3.04q-.17.02-.18.18v1.73q.02.16.18.18m2.67 0h1.93q.17-.02.18-.19V9.15a.2.2 0 0 0-.18-.18H5.71q-.16.02-.18.18v1.73q.02.16.18.18m2.72 0h1.92q.18-.02.19-.19V9.15q0-.16-.19-.18H8.43q-.16.02-.17.18v1.73q.01.16.17.18m2.68 0h1.95q.14-.02.16-.19V9.15q-.01-.16-.16-.18H11.1q-.15.02-.17.18v1.73q.02.16.17.18M5.7 8.58h1.93c.1 0 .18-.1.18-.2V6.66q-.02-.16-.18-.17H5.71q-.16 0-.18.17V8.4c.01.1.08.2.18.2m2.72 0h1.92c.11 0 .19-.1.19-.2V6.66q0-.16-.19-.17H8.43q-.16 0-.17.17V8.4c0 .1.07.2.17.2m2.68 0h1.95c.08 0 .16-.1.16-.2V6.66q-.02-.16-.16-.17H11.1q-.15 0-.17.17V8.4c0 .1.08.2.17.2m0-2.51h1.95q.14-.02.16-.18V4.2Q13.2 4 13.06 4H11.1q-.15 0-.17.19V5.9q.02.17.17.18m2.7 4.97h1.94q.17-.02.18-.18V9.15a.2.2 0 0 0-.18-.18h-1.94c-.08 0-.16.08-.16.18v1.73q.02.16.16.18" fill="CurrentColor"/></svg>`
+    },
+    { name: 'Vercel' },
+    { name: 'Cloudflare' },
+    { name: 'Cloudflare R2' },
+    { name: 'Runpod' },
+    { name: 'Vast.ai' },
+    { name: 'Prometheus' },
+    { name: 'Grafana' }
   ],
   // What the CRM of NotChatbot connects
   channels: [
@@ -128,6 +141,14 @@ export const skillsData = {
     {
       name: 'Instagram',
       icon: `<svg aria-hidden="true" class="responsive-svg" viewBox="0 0 24 24" fill="none"><path d="M7.5 3h9A4.5 4.5 0 0 1 21 7.5v9a4.5 4.5 0 0 1-4.5 4.5h-9A4.5 4.5 0 0 1 3 16.5v-9A4.5 4.5 0 0 1 7.5 3zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8m5-1.2v.01" stroke="CurrentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+    },
+    {
+      name: 'Messenger',
+      icon: `<svg aria-hidden="true" class="responsive-svg" viewBox="0 0 24 24" fill="none"><path d="M12 3c5 0 9 3.6 9 8.2s-4 8.2-9 8.2q-1.4 0-2.7-.4L6 21v-3.4c-1.9-1.5-3-3.8-3-6.4C3 6.6 7 3 12 3zM7.5 13l3-3 3 2.5 3-3" stroke="CurrentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+    },
+    {
+      name: 'TikTok',
+      icon: `<svg aria-hidden="true" class="responsive-svg" viewBox="0 0 24 24" fill="none"><path d="M21 7.92v4.03A9.95 9.95 0 0 1 16 10v4.5a6.5 6.5 0 1 1-8-6.33v4.33a2.5 2.5 0 1 0 4 2V3h4.08A6 6 0 0 0 21 7.92z" stroke="CurrentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`
     },
     { name: 'Meta API' }
   ],
@@ -147,6 +168,14 @@ export const skillsData = {
     {
       name: 'VTEX',
       icon: `<svg aria-hidden="true" class="responsive-svg" viewBox="0 0 24 24" fill="none"><path d="M4 4.5h16.5L13 19.5h-2L7.5 13m-5-8.5L7.5 13m0 0 1.5 2.5 4-7H7" stroke="CurrentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+    },
+    {
+      name: 'Mercado Libre',
+      icon: `<svg aria-hidden="true" class="responsive-svg" viewBox="0 0 24 24" fill="none"><path d="M2.5 12c0-4 4.2-7 9.5-7s9.5 3 9.5 7-4.2 7-9.5 7-9.5-3-9.5-7zm.8-2.5c2.7 1 4.2.3 5.7-.5 1-.5 2-.5 3-.1m8.7.6c-2.7 1-4.7-.6-6.7-.7-1.5 0-3 2-4 3.2 1.2 1 2.5.3 3.5-.7l4.5 4" stroke="CurrentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+    },
+    {
+      name: 'Magento',
+      icon: `<svg aria-hidden="true" class="responsive-svg" viewBox="0 0 24 24" fill="none"><path d="m12 2.5 8.5 5v9.5l-3 1.7V9.2L12 6 6.5 9.2v9.5l-3-1.7V7.5zM10 10v10l2 1.2 2-1.2V10" stroke="CurrentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`
     }
   ],
   else: [
@@ -174,7 +203,9 @@ export const skillsData = {
       name: 'Figma',
       icon: `<svg aria-hidden="true" class="responsive-svg" viewBox="0 0 20 20" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.22 7.85a2.15 2.15 0 1 0 0 4.3h2.16v-4.3zM9.38 6.6H7.22a2.15 2.15 0 0 1 0-4.3h2.16zm1.24-4.3v4.3h2.16a2.15 2.15 0 0 0 0-4.3zm2.16 5.55a2.15 2.15 0 0 0-2.15 2.11v.07a2.15 2.15 0 1 0 2.15-2.18M7.22 13.4a2.15 2.15 0 1 0 2.16 2.16V13.4z" fill="CurrentColor"/></svg>`
     },
-    { name: 'Vercel' },
-    { name: 'npm' }
+    { name: 'npm' },
+    { name: 'Bun' },
+    { name: 'Playwright' },
+    { name: 'Vitest' }
   ]
 }
