@@ -7,6 +7,7 @@ import projectsEn from '../data/projects_en.json'
 import experienceEs from '../data/experience_es.json'
 import experienceEn from '../data/experience_en.json'
 import { skillsData } from '../data/skills.js'
+import { stack } from '../i18n/stack.js'
 import { ui } from '../i18n/ui.js'
 import convertTitleToURL from '../components/utils/convert_title_to_url.js'
 
@@ -21,7 +22,7 @@ export const WEBSITE_ID = `${SITE_URL}/#website`
  * `lastmod` of the sitemap. Edit it by hand when a text, a job or a project
  * changes, never with the build date: a date that moves alone is ignored.
  */
-export const CONTENT_UPDATED = '2026-12-27'
+export const CONTENT_UPDATED = '2026-12-28'
 
 export const PERSON_NAME = 'Rodrigo Agustín Andino'
 export const PERSON_SHORT_NAME = 'Rodrigo Andino'
@@ -206,15 +207,9 @@ export function getKnowsAbout() {
 
 /** Skill names grouped by the categories shown in the Skills section. */
 export function getSkillGroups(locale) {
-  const labels = {
-    aiAgents: t(locale, 'skills.ai'),
-    frontEnd: t(locale, 'skills.frontend'),
-    backEnd: t(locale, 'skills.backend'),
-    databases: t(locale, 'skills.database'),
-    else: t(locale, 'skills.other')
-  }
+  const labels = stack[locale].areas
   return Object.entries(skillsData).map(([key, skills]) => ({
-    label: labels[key] ?? key,
+    label: labels[key],
     skills: skills.map(skill => SKILL_ALIASES[skill.name] ?? skill.name)
   }))
 }

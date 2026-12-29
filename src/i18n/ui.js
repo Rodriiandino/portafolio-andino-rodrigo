@@ -57,18 +57,7 @@ export const ui = {
     'skills.where.job': 'mi trabajo actual',
     'skills.where.thesis': 'mi tesis',
     'skills.see': 'ver dónde la usé',
-    'skills.note.rag': 'Es el tema de la tesis, aprobada con 10.',
-    'skills.note.agents':
-      'En la tesis buscan, organizan y crean material desde el chat. En el trabajo, el equipo que lidero los sumó a sus procesos.',
-    'skills.note.mcp': 'El equipo que lidero lo sumó a sus procesos.',
-    'skills.note.convex':
-      'Participé en la migración a tiempo real en NotChatbot.',
     'skills.more': 'También trabajé con',
-    'skills.frontend': 'Front-end',
-    'skills.backend': 'Back-end',
-    'skills.database': 'Bases de datos',
-    'skills.ai': 'IA & Agentes',
-    'skills.other': 'Herramientas',
     'contact.paragraph.1': `¡Hola! Soy Rodrigo Andino, Licenciado en Informática y Tech Lead.
 Me apasiona crear soluciones tecnológicas que realmente aporten valor: plataformas con IA, sistemas RAG, agentes y aplicaciones en tiempo real.`,
     'contact.paragraph.2': `Soy una persona tranquila, curiosa y enfocada en el aprendizaje constante. Disfruto tanto del desarrollo de software como de mantener una vida activa y saludable.`,
@@ -209,18 +198,7 @@ Me gusta enfrentar nuevos desafíos, aprender tecnologías emergentes y trabajar
     'skills.where.job': 'my current job',
     'skills.where.thesis': 'my thesis',
     'skills.see': 'see where I used it',
-    'skills.note.rag': 'It is the subject of the thesis, graded 10 out of 10.',
-    'skills.note.agents':
-      'In the thesis they search, organize and create material from the chat. At work, the team I lead added them to its workflows.',
-    'skills.note.mcp': 'The team I lead added it to its workflows.',
-    'skills.note.convex':
-      "I took part in NotChatbot's migration to real-time data.",
     'skills.more': 'I have also worked with',
-    'skills.frontend': 'Front-end',
-    'skills.backend': 'Back-end',
-    'skills.database': 'Databases',
-    'skills.ai': 'AI & Agents',
-    'skills.other': 'Tools',
     'contact.paragraph.1': `Hey! I'm Rodrigo Andino, a Computer Science graduate and Tech Lead.
 I'm passionate about building technology that delivers real value: AI-powered platforms, RAG systems, AI agents and real-time applications.`,
     'contact.paragraph.2': `I'm a calm and curious person, focused on continuous learning. I enjoy both software development and maintaining an active and healthy lifestyle.`,

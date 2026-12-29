@@ -1,8 +1,11 @@
 ---
 import { useTranslations } from '../i18n/utils'
 import SectionTitle from './SectionTitle.astro'
+import PixelIcon from './PixelIcon.astro'
 import { skillsData } from '../data/skills.js'
-import { core, job, notes, thesis, withImplied } from '../data/stack.js'
+import { core, job, thesis, trip, withImplied } from '../data/stack.js'
+import { stack } from '../i18n/stack.js'
+import { GLYPHS, relicIndex } from '../../scripts/pixel/logos.mjs'
 import projectsEs from '../data/projects_es.json'
 import projectsEn from '../data/projects_en.json'
 import convertTitleToURL from './utils/convert_title_to_url'
@@ -10,6 +13,7 @@ import convertTitleToURL from './utils/convert_title_to_url'
 const { currentLocale = 'es' } = Astro
 
 const t = useTranslations(currentLocale)
+const { areas, notes, trip: tripTexts } = stack[currentLocale]
 
 const home = currentLocale === 'es' ? '/' : `/${currentLocale}/`
 const projects = (currentLocale === 'es' ? projectsEs : projectsEn).filter(
@@ -55,10 +59,8 @@ const technologies = names.map((name, id) => {
     id,
     name,
     icon: allSkills.find(skill => skill.name === name).icon,
-    note: [
-      `${t('skills.where')} ${list.format(at)}.`,
-      notes[name] && t(`skills.note.${notes[name]}`)
-    ]
+    relic: relicIndex(name),
+    note: [`${t('skills.where')} ${list.format(at)}.`, notes[name]]
       .filter(Boolean)
       .join(' '),
     where: where.map(place => place.name).join(', ')
@@ -77,22 +79,30 @@ const lights = places.map(({ uses, ...place }) => ({
   on: uses.has(names[INITIAL])
 }))
 
-const labels = {
-  aiAgents: t('skills.ai'),
-  frontEnd: t('skills.frontend'),
-  backEnd: t('skills.backend'),
-  databases: t('skills.database'),
-  else: t('skills.other')
-}
-const others = Object.entries(skillsData).map(([key, skills]) => ({
-  label: labels[key],
-  skills: skills
-    .filter(({ name }) => !isCore(name))
-    .map(({ name }) => ({
-      name,
-      key: technologies.find(technology => technology.name === name)
-    }))
+const stops = trip.map((names, i) => ({
+  title: tripTexts.stops[i],
+  technologies: names.map(name =>
+    technologies.find(technology => technology.name === name)
+  )
 }))
+
+// First what he connects at work, then the rest in the order of the file
+const { channels, stores, ...rest } = skillsData
+const others = Object.entries({ channels, stores, ...rest }).map(
+  ([key, skills]) => ({
+    label: areas[key],
+    skills: skills
+      .filter(({ name }) => !isCore(name))
+      .map(({ name }) => ({
+        name,
+        key: technologies.find(technology => technology.name === name)
+      }))
+  })
+)
+
+// A place with a door, for the classic style
+const building =
+  '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V8l8-5 8 5v13zM9 21v-6h6v6M9 10.5h.01M15 10.5h.01"/></svg>'
 ---
 
 <section class='skills' id='skills'>
@@ -115,7 +125,7 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
       aria-label={t('skills.coreLabel')}
       data-reveal='stagger'
     >
-      {main.map(({ id, name, icon }) => (
+      {main.map(({ id, name, icon, relic }) => (
         <button
           type='button'
           class='stack__key'
@@ -127,60 +137,113 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
           <span
             class='relic pixel-only'
             aria-hidden='true'
-            style={`--n:${id}`}
+            style={`--n:${relic}`}
           />
           {name}
         </button>
       ))}
+      <button
+        type='button'
+        class='stack__key stack__open'
+        data-trip-open
+        aria-pressed='false'
+      >
+        <span class='stack__place classic-only' set:html={building} />
+        <PixelIcon rows={GLYPHS.castle} class='stack__place pixel-only' />
+        <span>
+          NotChatbot
+          <span class='stack__about'>{tripTexts.open}</span>
+        </span>
+        <span class='stack__arrow' aria-hidden='true'>
+          →
+        </span>
+      </button>
     </div>
 
     <div class='stack__panel' data-stack-panel data-reveal='up'>
-      <div class='stack__notes'>
-        {main.map(({ id, name, note, where }) => (
-          <p
-            class='stack__note'
-            data-note
-            data-uses={id}
-            data-on={id === INITIAL ? '' : undefined}
-          >
-            <span
-              class='relic pixel-only'
-              aria-hidden='true'
-              style={`--n:${id}`}
-            />
+      <div class='stack__where'>
+        <div class='stack__notes'>
+          {main.map(({ id, name, note, where, relic }) => (
+            <p
+              class='stack__note'
+              data-note
+              data-uses={id}
+              data-on={id === INITIAL ? '' : undefined}
+            >
+              <span
+                class='relic pixel-only'
+                aria-hidden='true'
+                style={`--n:${relic}`}
+              />
+              <span>
+                <strong>{name}</strong> <span>{note}</span>{' '}
+                <span class='sr-only'>{where}.</span>
+              </span>
+            </p>
+          ))}
+          {/* For the ones of the list below: the script writes it */}
+          <p class='stack__note' data-other>
+            <span class='relic pixel-only' aria-hidden='true' data-relic />
             <span>
-              <strong>{name}</strong> <span>{note}</span>{' '}
-              <span class='sr-only'>{where}.</span>
+              <strong></strong> <span></span>
             </span>
           </p>
-        ))}
-        {/* For the ones of the list below: the script writes it */}
-        <p class='stack__note' data-other>
+        </div>
+        <ul
+          class='stack__lights'
+          role='list'
+          aria-label={t('skills.lightsLabel')}
+        >
+          {lights.map(({ name, href, uses, on, accent }, i) => (
+            <li style={`--i:${i}`}>
+              <a
+                class='stack__light'
+                href={href}
+                data-uses={uses}
+                data-on={on ? '' : undefined}
+                style={accent && `--light:${accent}`}
+              >
+                {name}
+                <span class='stack__used'>({t('skills.used')})</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class='trip'>
+        <p class='trip__head'>
+          <span class='stack__place classic-only' set:html={building} />
+          <PixelIcon rows={GLYPHS.castle} class='stack__place pixel-only' />
           <span>
-            <strong></strong> <span></span>
+            <strong>NotChatbot</strong>{' '}
+            <span data-trip-note>{tripTexts.note}</span>
           </span>
         </p>
+        <ol class='trip__stops' role='list'>
+          {stops.map(({ title, technologies }) => (
+            <li class='trip__stop'>
+              <span class='trip__title'>{title}</span>
+              <ul class='trip__list' role='list'>
+                {technologies.map(({ id, name, icon, relic }) => (
+                  <li>
+                    <button type='button' class='trip__key' data-go={id}>
+                      {icon && (
+                        <span class='trip__icon classic-only' set:html={icon} />
+                      )}
+                      <span
+                        class='relic pixel-only'
+                        aria-hidden='true'
+                        style={`--n:${relic}`}
+                      />
+                      {name}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ol>
       </div>
-      <ul
-        class='stack__lights'
-        role='list'
-        aria-label={t('skills.lightsLabel')}
-      >
-        {lights.map(({ name, href, uses, on, accent }, i) => (
-          <li style={`--i:${i}`}>
-            <a
-              class='stack__light'
-              href={href}
-              data-uses={uses}
-              data-on={on ? '' : undefined}
-              style={accent && `--light:${accent}`}
-            >
-              {name}
-              <span class='stack__used'>({t('skills.used')})</span>
-            </a>
-          </li>
-        ))}
-      </ul>
       <p class='sr-only' aria-live='polite' data-stack-status></p>
     </div>
   </div>
@@ -200,6 +263,7 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
                   data-key={key.id}
                   data-name={name}
                   data-text={key.note}
+                  data-relic={key.relic}
                   aria-pressed='false'
                 >
                   {name}
@@ -314,7 +378,7 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
     }
   }
 
-  /* 18 drawn pixels per relic, nine in a row */
+  /* 18 drawn pixels per relic, in a row (`relics` of scripts/pixel/logos.mjs) */
   .relic {
     --px: 3px;
     flex: none;
@@ -347,7 +411,7 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
   .stack__keys {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-auto-rows: minmax(8.75rem, 1fr);
+    grid-template-rows: repeat(3, minmax(8.75rem, 1fr));
     gap: 20px;
   }
 
@@ -414,6 +478,11 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
       text-underline-offset: 0.2em;
     }
 
+    .trip__key:hover {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+
     .skills__other:hover {
       border-color: var(--light-blue);
       translate: 0 -2px;
@@ -429,11 +498,207 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
     transition-duration: 0.1s;
   }
 
+  /* The tenth piece: it opens the trip of a message through NotChatbot */
+  .stack__open {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 1.25rem;
+    font-size: var(--step-0);
+    text-align: start;
+  }
+
+  /* Global, for the castle: its SVG belongs to another component */
+  .stack :global(.stack__place) {
+    flex: none;
+    width: 36px;
+    height: 36px;
+    color: var(--ember);
+  }
+
+  .stack__about {
+    display: block;
+    margin-top: 0.15rem;
+    font-size: var(--step--1);
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .stack__arrow {
+    margin-inline-start: auto;
+    color: var(--ember);
+    font-size: 1.5rem;
+  }
+
+  /* Where a technology was used and the trip share one cell, like the sentences
+     below: the panel is as tall as the tallest */
   .stack__panel {
+    display: grid;
+    padding: 1.5rem;
+  }
+
+  .stack__where,
+  .trip {
+    grid-area: 1 / 1;
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
-    padding: 1.5rem;
+    min-width: 0;
+  }
+
+  .stack[data-trip] .stack__where,
+  .stack:not([data-trip]) .trip {
+    visibility: hidden;
+  }
+
+  /* A light would show through: its sentence has its own visibility */
+  .stack[data-trip] .stack__note {
+    visibility: hidden;
+    transition: none;
+  }
+
+  .trip {
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .trip__head {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    font-size: var(--step--1);
+    line-height: 1.4;
+  }
+
+  .stack .trip__head :global(.stack__place) {
+    width: 54px;
+    height: 54px;
+  }
+
+  .trip__head strong {
+    display: block;
+    color: var(--light-blue);
+    font-size: var(--step-3);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .trip__stops {
+    flex: 1;
+    display: grid;
+    row-gap: 1.75rem;
+    list-style: none;
+  }
+
+  .trip__stop {
+    position: relative;
+    display: grid;
+    align-content: center;
+    padding: 0.6rem 0.9rem;
+    border: 1px solid color-mix(in srgb, var(--light-blue) 35%, transparent);
+    border-radius: 1rem;
+    font-size: var(--step--1);
+  }
+
+  :global([data-style='pixel']) .trip__stop {
+    border-radius: var(--radius-control);
+  }
+
+  /* The road between two stops, and the message that goes down it */
+  .trip__stop + .trip__stop::before,
+  .trip__stop + .trip__stop::after {
+    content: '';
+    position: absolute;
+    bottom: calc(100% + 1px);
+    left: calc(50% - 2px);
+    width: 4px;
+    height: 1.75rem;
+    background: repeating-linear-gradient(
+      var(--light-blue) 0 4px,
+      transparent 4px 8px
+    );
+  }
+
+  .trip__stop + .trip__stop::after {
+    left: calc(50% - 7px);
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--ember);
+  }
+
+  :global([data-style='pixel']) .trip__stop + .trip__stop::after {
+    border-radius: 0;
+  }
+
+  /* Twice down the whole road, one stretch after the other, and it rests */
+  @media (prefers-reduced-motion: no-preference) {
+    .stack[data-trip] .trip__stop + .trip__stop::after {
+      animation: travel 2.4s ease-in-out 2 backwards;
+    }
+
+    .stack[data-trip] .trip__stop:last-child::after {
+      animation-delay: 1.2s;
+    }
+  }
+
+  @keyframes travel {
+    from {
+      opacity: 0;
+      translate: 0 -0.9rem;
+    }
+
+    10%,
+    40% {
+      opacity: 1;
+    }
+
+    50%,
+    to {
+      translate: 0 0;
+    }
+  }
+
+  .trip__title {
+    display: block;
+    color: var(--light-blue);
+    font-weight: 600;
+  }
+
+  .trip__list {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.25rem;
+  }
+
+  .trip__key {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    border: 0;
+    background: none;
+    color: var(--white);
+    font-size: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  .trip__key .relic {
+    --px: 2px;
+  }
+
+  .trip__icon {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .trip__icon :global(svg) {
+    width: 100%;
+    height: 100%;
   }
 
   /* Every sentence shares one cell: the panel is always as tall as the longest,
@@ -678,7 +943,7 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
     }
 
     .stack__keys {
-      grid-auto-rows: minmax(6.25rem, 1fr);
+      grid-template-rows: repeat(3, minmax(6.25rem, 1fr));
       gap: 8px;
     }
 
@@ -697,9 +962,30 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
       border-radius: calc(1.25rem - 3px);
     }
 
+    .stack__open {
+      gap: 0.75rem;
+      padding: 0.6rem 0.9rem;
+      font-size: 1rem;
+    }
+
     .stack__panel {
-      gap: 1rem;
       padding: 1rem;
+    }
+
+    .stack__where {
+      gap: 1rem;
+    }
+
+    .trip__head {
+      gap: 0.9rem;
+    }
+
+    .trip__stop {
+      padding: 0.5rem 0.75rem;
+    }
+
+    .trip__list {
+      column-gap: 1rem;
     }
 
     .stack__note {
@@ -771,6 +1057,19 @@ const others = Object.entries(skillsData).map(([key, skills]) => ({
 
   :global(html:not(.js)) .skills__other {
     border-color: transparent;
+    pointer-events: none;
+  }
+
+  :global(html:not(.js)) :is(.stack__where, .trip) {
+    grid-area: auto;
+    visibility: visible;
+  }
+
+  :global(html:not(.js)) .stack__panel {
+    gap: 2rem;
+  }
+
+  :global(html:not(.js)) .trip__key {
     pointer-events: none;
   }
 

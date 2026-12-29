@@ -248,6 +248,34 @@ try {
       'every technology of every project can be chosen' +
         (missing.length ? `\n    ${missing.join(', ')}` : '')
     )
+    // The piece of NotChatbot: the trip fits in the same panel, only one of the
+    // two is in view, and each technology of the trip leads to its lights
+    const trip = await evaluate(`(() => {
+    const root = document.querySelector('[data-stack]')
+    const height = root.offsetHeight
+    const open = root.querySelector('[data-trip-open]')
+    const seen = name => root.querySelector(name).checkVisibility({ visibilityProperty: true })
+    const pressed = () => document.querySelectorAll('#skills [aria-pressed=true]')
+    const stops = [...root.querySelectorAll('[data-go]')]
+    const wrong = stops.filter(stop => {
+      open.click()
+      const opened = seen('.trip__stops') && !seen('.stack__lights') &&
+        !seen('.stack__note[data-on]') && pressed().length === 1 && pressed()[0] === open
+      const same = root.offsetHeight === height
+      const name = stop.textContent.trim()
+      stop.click()
+      return !(opened && same && !seen('.trip__stops') && seen('.stack__lights') &&
+        pressed().length === 1 && pressed()[0].dataset.name === name &&
+        document.activeElement === pressed()[0] &&
+        root.querySelector('.stack__light').hasAttribute('data-on'))
+    }).map(stop => stop.textContent.trim())
+    return { stops: stops.length, wrong }
+  })()`)
+    check(
+      trip.stops > 0 && trip.wrong.length === 0,
+      `the trip of a message opens in the panel and leads to its ${trip.stops} technologies` +
+        (trip.wrong.length ? `\n    ${trip.wrong.join(', ')}` : '')
+    )
     // The icons of the bento choose their relic
     const picked = await evaluate(`(() => {
     const links = [...document.querySelectorAll('[data-tech]')]

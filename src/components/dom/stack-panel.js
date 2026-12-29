@@ -1,7 +1,8 @@
 // Gear of the skills section: choosing a technology shows where it was used.
 // The served HTML already has the first one on and the sentences of the main
 // ones; this moves the `data-on` marks, writes the sentence of the others and
-// stirs the fire.
+// stirs the fire. The piece of NotChatbot changes the panel for the trip of a
+// message, and each technology of the trip leads back to its lights.
 let observer
 
 export default function stackPanel() {
@@ -17,6 +18,7 @@ export default function stackPanel() {
     const section = root.closest('section')
     const keys = [...section.querySelectorAll('[data-key]')]
     const lit = [...root.querySelectorAll('[data-uses]')]
+    const opener = root.querySelector('[data-trip-open]')
 
     // The animation ends by itself, and starts again only if it left the page
     const burn = () => {
@@ -26,7 +28,9 @@ export default function stackPanel() {
     }
 
     const choose = key => {
-      const { key: id, name, text } = key.dataset
+      const { key: id, name, text, relic } = key.dataset
+      root.removeAttribute('data-trip')
+      opener.setAttribute('aria-pressed', 'false')
       keys.forEach($key =>
         $key.setAttribute('aria-pressed', String($key === key))
       )
@@ -40,6 +44,7 @@ export default function stackPanel() {
       if (text) {
         other.querySelector('strong').textContent = name
         other.querySelector('span > span').textContent = text
+        other.querySelector('[data-relic]').style.setProperty('--n', relic)
       }
       status.textContent = text
         ? `${name}: ${text} ${lit
@@ -50,17 +55,32 @@ export default function stackPanel() {
       burn()
     }
 
+    const openTrip = () => {
+      root.setAttribute('data-trip', '')
+      keys.forEach($key => $key.setAttribute('aria-pressed', 'false'))
+      opener.setAttribute('aria-pressed', 'true')
+      status.textContent = `NotChatbot: ${root.querySelector('[data-trip-note]').textContent}`
+      burn()
+    }
+
     const behavior = () =>
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
         ? 'instant'
         : 'smooth'
 
     section.addEventListener('click', event => {
-      const key = event.target.closest('[data-key]')
-      if (!key) return
-      choose(key)
+      const stop = event.target.closest('[data-go]')
+      const key = stop
+        ? keys.find(({ dataset }) => dataset.key === stop.dataset.go)
+        : event.target.closest('[data-key]')
+      const trip = event.target.closest('[data-trip-open]')
+      if (trip) openTrip()
+      else if (key) choose(key)
+      else return
+      // The button of the trip is gone: the focus goes to the same technology
+      if (stop) key.focus({ preventScroll: true })
       // The list is under the panel: what it lights has to be in view
-      if (key.dataset.text)
+      if (trip || key.dataset.text)
         panel.scrollIntoView({ block: 'nearest', behavior: behavior() })
     })
 

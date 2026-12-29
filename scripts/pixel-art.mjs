@@ -7,7 +7,7 @@
 // Writes src/assets/pixel/*, which are versioned: run it only after
 // touching something in scripts/pixel/. The result is always the same for the
 // same code, so git shows exactly what changed.
-import { GLYPHS } from './pixel/logos.mjs'
+import { GLYPHS, relics } from './pixel/logos.mjs'
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
@@ -24,7 +24,7 @@ import {
   orbit,
   walls
 } from './pixel/scenes.mjs'
-import { ICONS, K, RELICS } from './pixel/sprites.mjs'
+import { ICONS, K } from './pixel/sprites.mjs'
 import { walker, way } from './pixel/way.mjs'
 import { study } from './pixel/study.mjs'
 import { studyClassic } from './pixel/study-classic.mjs'
@@ -148,7 +148,7 @@ const images = {
   dissolve: dissolve({ width: 8, height: 40 }),
   'dissolve-left': dissolve({ width: 40, height: 8, side: 'left' }),
   'dissolve-right': dissolve({ width: 40, height: 8, side: 'right' }),
-  relics: sheet(RELICS),
+  relics: sheet(relics),
   icons: sheet(ICONS),
   // In the order of the verbs (src/i18n/phrase.js)
   verbs: sheet(

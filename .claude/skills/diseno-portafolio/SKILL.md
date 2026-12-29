@@ -273,8 +273,13 @@ bento, dicen su nombre al pasar el mouse y abren su reliquia (`data-tech`).
 
 - **Todo sale de los datos** (`stack.js`, `technologies`, `experience_*.json`) en el
   build. `stack-panel.js` mueve `data-on`, escribe la frase de las que no son reliquia y aviva el fuego.
-- **Nada cambia de alto ni de lugar al elegir.** Las frases comparten una celda, así
-  el panel mide siempre lo que la más larga. `check:reveal` lo comprueba.
+- **La pieza NotChatbot** (`data-trip-open`) cambia el panel por el viaje de un mensaje; cada
+  tecnología del viaje (`data-go`) vuelve a sus luces y se lleva el foco. El mensaje baja
+  dos veces y descansa.
+- **`relics.webp`** trae todos los dibujos de `logos.mjs`, la runa primero: el lugar de cada
+  uno lo da `relicIndex(name)`, nunca un número a mano.
+- **Nada cambia de alto ni de lugar al elegir.** Las frases comparten una celda, y las luces
+  y el viaje otra, así el panel mide siempre lo que el más alto. `check:reveal` lo comprueba.
 
 ## 8. Lo que se rompe sin avisar
 

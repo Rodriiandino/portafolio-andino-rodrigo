@@ -7,7 +7,8 @@ import { ui } from '../src/i18n/ui.js'
 import { phrase } from '../src/i18n/phrase.js'
 import { toys } from '../src/i18n/toys.js'
 import { skillsData } from '../src/data/skills.js'
-import { core, job, notes, thesis, withImplied } from '../src/data/stack.js'
+import { core, job, thesis, trip, withImplied } from '../src/data/stack.js'
+import { stack } from '../src/i18n/stack.js'
 import { ROOMS } from '../src/data/study.js'
 import { meanwhile, places } from '../src/data/way.js'
 import { isBloodMoon } from '../src/lib/blood-moon.js'
@@ -150,14 +151,29 @@ for (const name of core) {
     errors.push(`stack.js "${name}": needs an icon in skills.js`)
   if (!used.has(name)) errors.push(`stack.js "${name}": nothing would light up`)
 }
-for (const name of [...job, ...thesis, ...Object.keys(notes)])
+for (const name of [...job, ...thesis, ...Object.keys(stack.es.notes)])
   if (!known.has(name)) errors.push(`stack.js "${name}": not in skills.js`)
 for (const name of used)
   if (!known.has(name))
     warnings.push(`skills.js: "${name}" is missing, it cannot be chosen`)
-for (const [name, note] of Object.entries(notes))
-  if (!ui.es[`skills.note.${note}`])
-    errors.push(`stack.js "${name}": ui.js has no "skills.note.${note}"`)
+if (JSON.stringify(shape(stack.es)) !== JSON.stringify(shape(stack.en)))
+  errors.push('i18n/stack.js: es and en do not have the same shape')
+for (const area of Object.keys(skillsData))
+  if (!stack.es.areas[area])
+    errors.push(`skills.js "${area}": i18n/stack.js has no name for the area`)
+for (const name of Object.keys(stack.es.notes))
+  if (!used.has(name))
+    warnings.push(
+      `i18n/stack.js "${name}": nobody can choose it, nothing uses it`
+    )
+if (trip.length !== stack.es.trip.stops.length)
+  errors.push('stack.js: each stop of the trip needs its text in i18n/stack.js')
+for (const name of trip.flat()) {
+  if (!job.includes(name))
+    errors.push(`stack.js "${name}": it is in the trip and not in \`job\``)
+  if (!skills.find(skill => skill.name === name)?.icon)
+    errors.push(`stack.js "${name}": the trip needs its icon in skills.js`)
+}
 
 projects.es.forEach((es, i) => {
   const en = projects.en[i]

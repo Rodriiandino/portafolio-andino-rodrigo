@@ -33,7 +33,8 @@ Cuando dos ideas compiten, gana la que ayuda a la primera fila en el celular.
   tiene los links, y el panel cuenta el resto junto a las imágenes. Un bloque propio
   (`toy`) muestra qué hace. Termina en contacto y "Continuará…" con el que sigue.
 - **Tecnologías:** confirmar el stack de un vistazo y probarlo: las nueve principales
-  se ven sin tocar nada, y elegir una muestra dónde la usó. Nunca niveles ni barras.
+  se ven sin tocar nada, y elegir una muestra dónde la usó. La pieza NotChatbot cuenta qué construye en su
+  trabajo, con lo que conecta. Nunca niveles ni barras.
 - **Contacto:** escribirle con un toque.
 
 ## Reglas que no se negocian

@@ -96,10 +96,11 @@ src/
     projects_es.json / projects_en.json   -> proyectos (mismo orden en ambos)
     experience_es.json / experience_en.json
     skills.js                             -> todas las tecnologías por área (nombre y, si se dibuja, SVG inline)
-    stack.js                              -> las nueve principales del panel de Tecnologías, el trabajo, la tesis y de dónde sale cada luz
+    stack.js                              -> las nueve principales del panel de Tecnologías, el trabajo, la tesis, de dónde sale cada luz y las paradas del viaje de un mensaje
     way.js                                -> el camino: lugares, años, lo que pasó mientras tanto y sus dos formas
     study.js                              -> las salas de los estudios y cursos, en el orden del dibujo
   i18n/ui.js, i18n/utils.js               -> strings de UI + useTranslations(lang)
+  i18n/stack.js                           -> Tecnologías: nombre de cada área, la frase de cada una y el viaje, misma forma en es y en
   i18n/phrase.js                          -> los paneles de la frase del bento, misma forma en es y en
   i18n/toys.js                            -> textos de los bloques interactivos, misma forma en es y en
   assets/                                 -> imágenes optimizadas (bento, contacto, projects/*)
@@ -140,11 +141,11 @@ scripts/lib/chrome.mjs                    -> control de Chrome por CDP, sin depe
 
 **La frase del bento** (`src/i18n/phrase.js`): cada verbo entre corchetes abre su panel. `favorites` es para lo que Rodrigo elija contar (un libro, un disco, un juego): vacío no se ve, y no se inventa.
 
-**Tecnologías** (`src/data/skills.js` + `src/data/stack.js`): se puede elegir cualquier tecnología de `skills.js` que encienda algo: los proyectos no archivados cuyo `technologies` incluye ese nombre exacto (o uno que lo implica: `implies`), el trabajo (`job`, lo que dice `experience_*.json`) y la tesis (`thesis`, lo que usa su repo). Una tecnología de un proyecto que falta en `skills.js` hace avisar a `check:content`. Sin niveles, porcentajes ni años. Un proyecto nuevo suma su luz solo.
+**Tecnologías** (`src/data/skills.js` + `src/data/stack.js`): se puede elegir cualquier tecnología de `skills.js` que encienda algo: los proyectos no archivados cuyo `technologies` incluye ese nombre exacto (o uno que lo implica: `implies`), el trabajo (`job`, lo que dice `experience_*.json`) y la tesis (`thesis`, lo que usa su repo). Una tecnología de un proyecto que falta en `skills.js` hace avisar a `check:content`. Sin niveles, porcentajes ni años. Un proyecto nuevo suma su luz solo. Lo que las luces no cuentan (su parte en cada una) es una frase de `src/i18n/stack.js`. La pieza **NotChatbot**, bajo las nueve, cambia el panel por el viaje de un mensaje (`trip`). Sumar varias del trabajo de una vez: skill `update-profile`.
 
 **Strings de UI** (`src/i18n/ui.js`): toda key existe en `es` y en `en`. `t(key)` hace fallback silencioso al español, así que una key que falta en en muestra texto en español en el sitio en inglés sin dar ningún error.
 
-**Perfil y SEO**: el cargo y los años de experiencia se repiten en varios lugares. Cuando cambia el perfil, revisarlos todos juntos: `ui.js` (`bento.*`, `experience.description`, `contact.*`, `skills.light.job`, `skills.note.*`), `components/page/Page.astro` (title/description por idioma), `components/SEO.astro` (keywords, og:site_name, alt de imagen), `README.md`.
+**Perfil y SEO**: el cargo y los años de experiencia se repiten en varios lugares. Cuando cambia el perfil, revisarlos todos juntos: `ui.js` (`bento.*`, `experience.description`, `contact.*`, `skills.light.job`), `i18n/stack.js`, `components/page/Page.astro` (title/description por idioma), `components/SEO.astro` (keywords, og:site_name, alt de imagen), `README.md`.
 
 **SEO/GEO generado** (`src/lib/site.js` + `src/lib/markdown.js`): no hay texto duplicado a mano; todo sale de los JSON y de `ui.js` en build.
 - JSON-LD: en la home, `ProfilePage` + `Person` (`@id` `/#person`) + `WebSite`; en cada proyecto, `WebPage` + `SoftwareSourceCode` (si tiene `github`) o `CreativeWork` + `BreadcrumbList`, con `author` apuntando a `/#person`. `jobTitle` y `worksFor` salen del **primer ítem** de `workExperience` (mantener el trabajo actual primero); `description` = `bento.description`; `alumniOf` = instituciones de `education`; `knowsAbout` = `skills.js` + tecnologías de los proyectos. Redes, email y link del CV viven en `SOCIAL`/`EMAIL`/`CV_URL` de `site.js` (redes y email se repiten en Bento/Contact/Footer: cambiarlos ahí también). El CV es un PDF por idioma en Drive: reemplazando el archivo ahí, el link no cambia.
