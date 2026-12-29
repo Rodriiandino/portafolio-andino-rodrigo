@@ -5,8 +5,8 @@
 // - `job`: what `experience_*.json` names about NotChatbot, or Rodrigo confirmed
 // - `thesis`: what its repository uses; the text of the degree names the main ones
 // The panel says where by itself. What else there is to say about one is a
-// sentence of i18n/stack.js. Not everything he touched is here: the basic ones,
-// and the ones that come with another (Vercel AI Gateway), are left out.
+// sentence of i18n/stack.js. Not everything he touched is here: the basic ones
+// are left out.
 
 // The nine with a drawing: the ones named in the bio (`bento.description`)
 export const core = [
@@ -35,6 +35,7 @@ export const job = [
   'OpenAI',
   'Gemini',
   'Gemma',
+  'Vercel AI Gateway',
   'Claude Code',
   'WhatsApp',
   'Instagram',
@@ -50,6 +51,7 @@ export const job = [
   'Webhooks',
   'REST API',
   'Clerk',
+  'Pentest',
   'Ably',
   'MotherDuck',
   'Typesense',
@@ -62,7 +64,8 @@ export const job = [
   'Bun',
   'Playwright',
   'Vitest',
-  'Git'
+  'Git',
+  'GitHub'
 ]
 
 export const thesis = [
@@ -89,6 +92,29 @@ export const thesis = [
   'Redis'
 ]
 
+// The programs he works in: no project says it used them, so instead of lights
+// they show what he works with there. Without this they could not be chosen
+export const tools = {
+  VSCode: ['TypeScript', 'React', 'Next.js', 'Astro'],
+  'IntelliJ IDEA': ['Java', 'Spring Boot', 'Spring Security'],
+  'Android Studio': ['Java'],
+  Figma: ['CSS', 'Tailwind CSS']
+}
+
+// What stands out from his work, in view under the panel: its texts are in
+// i18n/stack.js. `like` are products that do the same; `uses`, what it runs on
+export const feats = {
+  review: {
+    like: {
+      Greptile: 'https://www.greptile.com/',
+      CodeRabbit: 'https://www.coderabbit.ai/',
+      'Cursor Bugbot': 'https://cursor.com/bugbot',
+      Qodo: 'https://www.qodo.ai/'
+    }
+  },
+  pods: { uses: ['Runpod', 'Vast.ai', 'Prometheus', 'Grafana'] }
+}
+
 // The trip of a message through NotChatbot, stop by stop: the panel that opens
 // the piece under the nine. All of them are in `job`; the texts, one per stop,
 // in i18n/stack.js
@@ -107,6 +133,10 @@ const implies = {
   PostgreSQL: ['SQL'],
   SQLite: ['SQL']
 }
+
+/** What a project uses. Its public code is on GitHub. */
+export const projectUses = ({ technologies, github }) =>
+  withImplied([...technologies, ...(github ? ['Git', 'GitHub'] : [])])
 
 /** The given technologies and the ones that come with them. */
 export const withImplied = names =>

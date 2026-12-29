@@ -7,7 +7,16 @@ import { ui } from '../src/i18n/ui.js'
 import { phrase } from '../src/i18n/phrase.js'
 import { toys } from '../src/i18n/toys.js'
 import { skillsData } from '../src/data/skills.js'
-import { core, job, thesis, trip, withImplied } from '../src/data/stack.js'
+import {
+  core,
+  feats,
+  job,
+  projectUses,
+  thesis,
+  tools,
+  trip,
+  withImplied
+} from '../src/data/stack.js'
 import { stack } from '../src/i18n/stack.js'
 import { ROOMS } from '../src/data/study.js'
 import { meanwhile, places } from '../src/data/way.js'
@@ -144,14 +153,21 @@ const used = withImplied([
   ...thesis,
   ...projects.es
     .filter(project => !project.archived)
-    .flatMap(project => project.technologies)
+    .flatMap(project => [...projectUses(project)]),
+  ...Object.keys(tools)
 ])
 for (const name of core) {
   if (!skills.find(skill => skill.name === name)?.icon)
     errors.push(`stack.js "${name}": needs an icon in skills.js`)
   if (!used.has(name)) errors.push(`stack.js "${name}": nothing would light up`)
 }
-for (const name of [...job, ...thesis, ...Object.keys(stack.es.notes)])
+for (const name of [
+  ...job,
+  ...thesis,
+  ...Object.keys(stack.es.notes),
+  ...Object.values(tools).flat(),
+  ...feats.pods.uses
+])
   if (!known.has(name)) errors.push(`stack.js "${name}": not in skills.js`)
 for (const name of used)
   if (!known.has(name))
@@ -168,6 +184,11 @@ for (const name of Object.keys(stack.es.notes))
   if (!used.has(name))
     warnings.push(
       `i18n/stack.js "${name}": nobody can choose it, nothing uses it`
+    )
+for (const { name } of skills)
+  if (!used.has(name))
+    warnings.push(
+      `skills.js "${name}": nothing uses it, it cannot be chosen (see \`tools\`)`
     )
 if (trip.length !== stack.es.trip.stops.length)
   errors.push('stack.js: each stop of the trip needs its text in i18n/stack.js')

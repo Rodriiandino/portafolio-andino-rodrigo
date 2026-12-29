@@ -45,7 +45,7 @@ export const ui = {
     'experience.details': 'Ver detalle',
     'projects.btn': 'Ver todos',
     'skills.intro':
-      'Elegí cualquiera y mirá dónde la usé: proyectos, trabajo o tesis.',
+      'Empezá por mi trabajo, o elegí cualquiera y mirá dónde la usé.',
     'skills.coreLabel': 'Tecnologías principales',
     'skills.lightsLabel': 'Dónde las usé',
     'skills.used': 'la usé ahí',
@@ -58,6 +58,10 @@ export const ui = {
     'skills.where.thesis': 'mi tesis',
     'skills.see': 'ver dónde la usé',
     'skills.more': 'También trabajé con',
+    'skills.legend.job': 'Encendidas: las que uso en NotChatbot',
+    'skills.legend.tool': 'Encendidas: las que van con {name}',
+    'skills.legend.pick': 'Tocá una y mirá dónde la usé',
+    'skills.tool': 'Con esto trabajo ahí',
     'contact.paragraph.1': `¡Hola! Soy Rodrigo Andino, Licenciado en Informática y Tech Lead.
 Me apasiona crear soluciones tecnológicas que realmente aporten valor: plataformas con IA, sistemas RAG, agentes y aplicaciones en tiempo real.`,
     'contact.paragraph.2': `Soy una persona tranquila, curiosa y enfocada en el aprendizaje constante. Disfruto tanto del desarrollo de software como de mantener una vida activa y saludable.`,
@@ -186,7 +190,7 @@ Me gusta enfrentar nuevos desafíos, aprender tecnologías emergentes y trabajar
     'experience.details': 'Show details',
     'projects.btn': 'See all',
     'skills.intro':
-      'Pick any of them to see where I used it: projects, job or thesis.',
+      'Start with my job, or pick any of them to see where I used it.',
     'skills.coreLabel': 'Main technologies',
     'skills.lightsLabel': 'Where I used them',
     'skills.used': 'used here',
@@ -199,6 +203,10 @@ Me gusta enfrentar nuevos desafíos, aprender tecnologías emergentes y trabajar
     'skills.where.thesis': 'my thesis',
     'skills.see': 'see where I used it',
     'skills.more': 'I have also worked with',
+    'skills.legend.job': 'Lit: the ones I use at NotChatbot',
+    'skills.legend.tool': 'Lit: the ones that go with {name}',
+    'skills.legend.pick': 'Pick one to see where I used it',
+    'skills.tool': 'What I work with there',
     'contact.paragraph.1': `Hey! I'm Rodrigo Andino, a Computer Science graduate and Tech Lead.
 I'm passionate about building technology that delivers real value: AI-powered platforms, RAG systems, AI agents and real-time applications.`,
     'contact.paragraph.2': `I'm a calm and curious person, focused on continuous learning. I enjoy both software development and maintaining an active and healthy lifestyle.`,

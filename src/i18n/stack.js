@@ -1,6 +1,6 @@
 // Texts of the Skills section that go with data: the name of each area of
 // skills.js, a sentence for what the lights of a technology cannot tell, the
-// code reviewer he built and the trip of a message through NotChatbot (its
+// two things that stand out and the trip of a message through NotChatbot (its
 // stops are in data/stack.js). The sentences say what a technology is there for,
 // not the detail of his work on it: any list of it would fall short.
 // Same shape in both languages: check:content compares them.
@@ -10,6 +10,9 @@ export const stack = {
       channels: 'Redes sociales',
       stores: 'Tiendas online',
       aiAgents: 'IA & Agentes',
+      providers: 'Proveedores de IA',
+      pods: 'Pods con GPU',
+      security: 'Seguridad',
       frontEnd: 'Front-end',
       backEnd: 'Back-end',
       databases: 'Bases de datos',
@@ -19,7 +22,8 @@ export const stack = {
     // For the ones of an area without a sentence of their own
     areaNotes: {
       channels: 'Un canal del CRM que lidero.',
-      stores: 'Se conecta con el CRM que lidero.'
+      stores: 'Se conecta con el CRM que lidero.',
+      pods: 'Parte del hosting propio de modelos de IA.'
     },
     notes: {
       RAG: 'Es el tema de la tesis, aprobada con 10.',
@@ -30,12 +34,25 @@ export const stack = {
       'Meta API': 'Conecta el CRM con WhatsApp, Instagram y Messenger.',
       Webhooks: 'Conectan el CRM con las redes y las tiendas.',
       npm: 'Creé y publiqué paquetes propios para el equipo.',
-      MotherDuck: 'Analítica sobre bases OLAP.'
+      MotherDuck: 'Analítica sobre bases OLAP.',
+      Pentest: 'Preparación para pentest y mejoras de seguridad.',
+      VSCode: 'Mi editor para la web.',
+      'IntelliJ IDEA': 'Mi entorno para el back-end en Java.',
+      'Android Studio': 'El entorno para desarrollar en Android.',
+      Figma: 'Para diseñar una interfaz antes de programarla.'
     },
-    // Something of his own, in view under the panel
-    feat: {
-      title: 'Creé un revisor de código con IA',
-      text: 'Revisa los pull requests, al estilo de Greptile. Lo hice en NotChatbot.'
+    // What stands out, in view under the panel (`feats` in data/stack.js)
+    feats: {
+      review: {
+        title: 'Creé un revisor de código con IA',
+        text: 'Automaticé y optimicé todo el proceso de revisión de pull requests en NotChatbot.',
+        label: 'Del mismo tipo que'
+      },
+      pods: {
+        title: 'Modelos de IA en pods con GPU',
+        text: 'Trabajo en el hosting propio de los modelos de NotChatbot: escalado, métricas y tableros.',
+        label: 'Con'
+      }
     },
     trip: {
       open: 'El CRM que lidero, por dentro',
@@ -52,6 +69,9 @@ export const stack = {
       channels: 'Social networks',
       stores: 'Online stores',
       aiAgents: 'AI & Agents',
+      providers: 'AI providers',
+      pods: 'GPU pods',
+      security: 'Security',
       frontEnd: 'Front-end',
       backEnd: 'Back-end',
       databases: 'Databases',
@@ -60,7 +80,8 @@ export const stack = {
     },
     areaNotes: {
       channels: 'A channel of the CRM I lead.',
-      stores: 'It connects to the CRM I lead.'
+      stores: 'It connects to the CRM I lead.',
+      pods: 'Part of the self-hosting of AI models.'
     },
     notes: {
       RAG: 'It is the subject of the thesis, graded 10 out of 10.',
@@ -71,11 +92,24 @@ export const stack = {
       'Meta API': 'It connects the CRM to WhatsApp, Instagram and Messenger.',
       Webhooks: 'They connect the CRM with social networks and stores.',
       npm: 'I built and published packages for the team.',
-      MotherDuck: 'Analytics on OLAP databases.'
+      MotherDuck: 'Analytics on OLAP databases.',
+      Pentest: 'Pentest readiness and security improvements.',
+      VSCode: 'My editor for the web.',
+      'IntelliJ IDEA': 'My environment for the Java back end.',
+      'Android Studio': 'The environment for Android development.',
+      Figma: 'To design an interface before coding it.'
     },
-    feat: {
-      title: 'I built an AI code reviewer',
-      text: 'It reviews pull requests, in the style of Greptile. I made it at NotChatbot.'
+    feats: {
+      review: {
+        title: 'I built an AI code reviewer',
+        text: 'I automated and optimized the whole pull request review process at NotChatbot.',
+        label: 'The same kind as'
+      },
+      pods: {
+        title: 'AI models on GPU pods',
+        text: "I work on the self-hosting of NotChatbot's models: scaling, metrics and dashboards.",
+        label: 'With'
+      }
     },
     trip: {
       open: 'Inside the CRM I lead',

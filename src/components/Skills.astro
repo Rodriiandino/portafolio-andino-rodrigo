@@ -3,7 +3,16 @@ import { useTranslations } from '../i18n/utils'
 import SectionTitle from './SectionTitle.astro'
 import PixelIcon from './PixelIcon.astro'
 import { skillsData } from '../data/skills.js'
-import { core, job, thesis, trip, withImplied } from '../data/stack.js'
+import {
+  core,
+  feats,
+  job,
+  projectUses,
+  thesis,
+  tools,
+  trip,
+  withImplied
+} from '../data/stack.js'
 import { stack } from '../i18n/stack.js'
 import { GLYPHS, relicIndex } from '../../scripts/pixel/logos.mjs'
 import projectsEs from '../data/projects_es.json'
@@ -13,7 +22,13 @@ import convertTitleToURL from './utils/convert_title_to_url'
 const { currentLocale = 'es' } = Astro
 
 const t = useTranslations(currentLocale)
-const { areas, areaNotes, notes, feat, trip: tripTexts } = stack[currentLocale]
+const {
+  areas,
+  areaNotes,
+  notes,
+  feats: featTexts,
+  trip: tripTexts
+} = stack[currentLocale]
 
 const home = currentLocale === 'es' ? '/' : `/${currentLocale}/`
 const projects = (currentLocale === 'es' ? projectsEs : projectsEn).filter(
@@ -23,11 +38,11 @@ const projects = (currentLocale === 'es' ? projectsEs : projectsEn).filter(
 // Everything that can light up: the current job, each project and the thesis
 const places = [
   { name: t('skills.light.job'), href: '#experience', uses: withImplied(job) },
-  ...projects.map(({ title, accent, technologies }) => ({
-    name: title.split(' | ')[0],
-    href: `${home}projects/${convertTitleToURL(title)}/`,
-    uses: withImplied(technologies),
-    accent
+  ...projects.map(project => ({
+    name: project.title.split(' | ')[0],
+    href: `${home}projects/${convertTitleToURL(project.title)}/`,
+    uses: projectUses(project),
+    accent: project.accent
   })),
   {
     name: t('skills.light.thesis'),
@@ -50,7 +65,7 @@ const isCore = name => core.includes(name)
 const names = [
   ...core,
   ...allSkills.map(({ name }) => name).filter(name => !isCore(name))
-].filter(name => places.some(place => place.uses.has(name)))
+].filter(name => name in tools || places.some(place => place.uses.has(name)))
 
 const technologies = names.map((name, id) => {
   const where = places.filter(place => place.uses.has(name))
@@ -67,7 +82,7 @@ const technologies = names.map((name, id) => {
     icon: allSkills.find(skill => skill.name === name).icon,
     relic: relicIndex(name),
     note: [
-      `${t('skills.where')} ${list.format(at)}.`,
+      at.length > 0 && `${t('skills.where')} ${list.format(at)}.`,
       notes[name] ?? areaNote(name)
     ]
       .filter(Boolean)
@@ -77,41 +92,45 @@ const technologies = names.map((name, id) => {
 })
 const main = technologies.slice(0, core.length)
 
-const INITIAL = 0
+// It starts with NotChatbot open, and what he uses there lit
+const atWork = places[0].uses
+const byName = name => technologies.find(technology => technology.name === name)
+
 // Ids of what lights each place up, for `data-uses`
 const lights = places.map(({ uses, ...place }) => ({
   ...place,
   uses: technologies
     .filter(({ name }) => uses.has(name))
     .map(({ id }) => id)
-    .join(' '),
-  on: uses.has(names[INITIAL])
+    .join(' ')
 }))
 
 const stops = trip.map((names, i) => ({
   title: tripTexts.stops[i],
-  technologies: names.map(name =>
-    technologies.find(technology => technology.name === name)
-  )
+  technologies: names.map(byName)
 }))
 
-// First what he connects at work, then the rest in the order of the file
-const { channels, stores, ...rest } = skillsData
-const others = Object.entries({ channels, stores, ...rest }).map(
-  ([key, skills]) => ({
-    label: areas[key],
-    skills: skills
-      .filter(({ name }) => !isCore(name))
-      .map(({ name }) => ({
-        name,
-        key: technologies.find(technology => technology.name === name)
-      }))
-  })
-)
+// First what he does at work, then the rest in the order of the file
+const { channels, stores, providers, pods, security, ...rest } = skillsData
+const others = Object.entries({
+  channels,
+  stores,
+  providers,
+  pods,
+  security,
+  ...rest
+}).map(([key, skills]) => ({
+  label: areas[key],
+  skills: skills
+    .filter(({ name }) => !isCore(name))
+    .map(({ name }) => byName(name))
+}))
 
 // Code and the lens over it, for the classic style
 const review =
   '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5M9 9l-2.5 3L9 15m4-6 1.5 1.8M20.5 20.5l-2-2M19.3 16.2a3.1 3.1 0 1 1-6.2 0 3.1 3.1 0 0 1 6.2 0"/></svg>'
+const server =
+  '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm3 5h4v4h-4zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg>'
 // A place with a door, for the classic style
 const building =
   '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V8l8-5 8 5v13zM9 21v-6h6v6M9 10.5h.01M15 10.5h.01"/></svg>'
@@ -137,28 +156,11 @@ const building =
       aria-label={t('skills.coreLabel')}
       data-reveal='stagger'
     >
-      {main.map(({ id, name, icon, relic }) => (
-        <button
-          type='button'
-          class='stack__key'
-          data-key={id}
-          data-name={name}
-          aria-pressed={String(id === INITIAL)}
-        >
-          <span class='stack__icon classic-only' set:html={icon} />
-          <span
-            class='relic pixel-only'
-            aria-hidden='true'
-            style={`--n:${relic}`}
-          />
-          {name}
-        </button>
-      ))}
       <button
         type='button'
         class='stack__key stack__open'
         data-trip-open
-        aria-pressed='false'
+        aria-pressed='true'
       >
         <span class='stack__place classic-only' set:html={building} />
         <PixelIcon rows={GLYPHS.castle} class='stack__place pixel-only' />
@@ -170,18 +172,31 @@ const building =
           →
         </span>
       </button>
+      {main.map(({ id, name, icon, relic }) => (
+        <button
+          type='button'
+          class='stack__key'
+          data-key={id}
+          data-name={name}
+          data-lit={atWork.has(name) ? '' : undefined}
+          aria-pressed='false'
+        >
+          <span class='stack__icon classic-only' set:html={icon} />
+          <span
+            class='relic pixel-only'
+            aria-hidden='true'
+            style={`--n:${relic}`}
+          />
+          {name}
+        </button>
+      ))}
     </div>
 
     <div class='stack__panel' data-stack-panel data-reveal='up'>
-      <div class='stack__where'>
+      <div class='stack__view stack__where' data-view='where'>
         <div class='stack__notes'>
           {main.map(({ id, name, note, where, relic }) => (
-            <p
-              class='stack__note'
-              data-note
-              data-uses={id}
-              data-on={id === INITIAL ? '' : undefined}
-            >
+            <p class='stack__note' data-note data-uses={id}>
               <span
                 class='relic pixel-only'
                 aria-hidden='true'
@@ -206,13 +221,12 @@ const building =
           role='list'
           aria-label={t('skills.lightsLabel')}
         >
-          {lights.map(({ name, href, uses, on, accent }, i) => (
+          {lights.map(({ name, href, uses, accent }, i) => (
             <li style={`--i:${i}`}>
               <a
                 class='stack__light'
                 href={href}
                 data-uses={uses}
-                data-on={on ? '' : undefined}
                 style={accent && `--light:${accent}`}
               >
                 {name}
@@ -222,7 +236,7 @@ const building =
           ))}
         </ul>
       </div>
-      <div class='trip'>
+      <div class='stack__view trip' data-view='trip' data-on>
         <p class='trip__head'>
           <span class='stack__place classic-only' set:html={building} />
           <PixelIcon rows={GLYPHS.castle} class='stack__place pixel-only' />
@@ -256,49 +270,134 @@ const building =
           ))}
         </ol>
       </div>
+      {/* The programs he works in lead to what he works with there */}
+      {Object.entries(tools).map(([tool, names]) => {
+        const { id, note, relic } = byName(tool)
+        return (
+          <div class='stack__view trip' data-view={id}>
+            <p class='trip__head'>
+              <span
+                class='relic pixel-only'
+                aria-hidden='true'
+                style={`--n:${relic}`}
+              />
+              <span>
+                <strong>{tool}</strong> <span data-trip-note>{note}</span>
+              </span>
+            </p>
+            <div class='trip__stop'>
+              <span class='trip__title'>{t('skills.tool')}</span>
+              <ul class='feat__list' role='list'>
+                {names.map(byName).map(({ id, name, relic }) => (
+                  <li>
+                    <button
+                      type='button'
+                      class='chip chip--drawn'
+                      data-go={id}
+                      style={`--n:${relic}`}
+                    >
+                      {name}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        )
+      })}
       <p class='sr-only' aria-live='polite' data-stack-status></p>
     </div>
 
     <div class='feat' data-reveal='up'>
       <span class='feat__icon classic-only' set:html={review} />
       <PixelIcon rows={GLYPHS.owl} class='feat__icon pixel-only' />
-      <p>
-        <strong>{feat.title}</strong>
-        {feat.text}
-      </p>
-      {/* A change with its review, line by line */}
-      <span class='feat__code' aria-hidden='true'>
-        <i></i>
-        <i></i>
-        <i></i>
-        <i></i>
-      </span>
+      <div>
+        <h3>{featTexts.review.title}</h3>
+        <p>{featTexts.review.text}</p>
+      </div>
+      <div class='feat__more'>
+        <p class='feat__label' id='feat-review'>
+          {featTexts.review.label}
+        </p>
+        <ul class='feat__list' role='list' aria-labelledby='feat-review'>
+          {Object.entries(feats.review.like).map(([name, href]) => (
+            <li>
+              <a
+                class='chip'
+                href={href}
+                target='_blank'
+                rel='noopener noreferrer'
+                aria-label={`${name} (${t('a11y.newTab')})`}
+              >
+                {name}
+                <span aria-hidden='true'>↗</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+    <div class='feat' data-reveal='up'>
+      <span class='feat__icon classic-only' set:html={server} />
+      <PixelIcon rows={GLYPHS.pod} class='feat__icon pixel-only' />
+      <div>
+        <h3>{featTexts.pods.title}</h3>
+        <p>{featTexts.pods.text}</p>
+      </div>
+      <div class='feat__more'>
+        <p class='feat__label' id='feat-pods'>
+          {featTexts.pods.label}
+        </p>
+        <ul class='feat__list' role='list' aria-labelledby='feat-pods'>
+          {feats.pods.uses.map(byName).map(({ id, name, relic }) => (
+            <li>
+              <button
+                type='button'
+                class='chip chip--drawn'
+                data-go={id}
+                style={`--n:${relic}`}
+              >
+                {name}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   </div>
 
   <div class='skills__more'>
-    <h3 data-reveal='up'>{t('skills.more')}</h3>
+    <div class='skills__bar' data-reveal='up'>
+      <h3>{t('skills.more')}</h3>
+      <p
+        class='skills__legend'
+        data-legend
+        data-job={t('skills.legend.job')}
+        data-tool={t('skills.legend.tool')}
+        data-pick={t('skills.legend.pick')}
+        data-on
+      >
+        {t('skills.legend.job')}
+      </p>
+    </div>
     <dl data-reveal='stagger'>
       {others.map(({ label, skills }) => (
         <div>
           <dt>{label}</dt>
-          {skills.map(({ name, key }) => (
+          {skills.map(({ id, name, note, relic }) => (
             <dd>
-              {key ? (
-                <button
-                  type='button'
-                  class='skills__other'
-                  data-key={key.id}
-                  data-name={name}
-                  data-text={key.note}
-                  data-relic={key.relic}
-                  aria-pressed='false'
-                >
-                  {name}
-                </button>
-              ) : (
-                name
-              )}
+              <button
+                type='button'
+                class='chip chip--drawn'
+                data-key={id}
+                data-name={name}
+                data-text={name in tools ? undefined : note}
+                data-lit={atWork.has(name) ? '' : undefined}
+                style={`--n:${relic}`}
+                aria-pressed='false'
+              >
+                {name}
+              </button>
             </dd>
           ))}
         </div>
@@ -439,7 +538,7 @@ const building =
   .stack__keys {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: repeat(3, minmax(8.75rem, 1fr));
+    grid-template-rows: auto repeat(3, minmax(8.75rem, 1fr));
     gap: 20px;
   }
 
@@ -489,6 +588,22 @@ const building =
     opacity: 1;
   }
 
+  /* What goes with the chosen one: here and in the list */
+  .stack__key[data-lit]::before {
+    content: '';
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--ember);
+  }
+
+  :global([data-style='pixel']) .stack__key[data-lit]::before {
+    border-radius: 0;
+  }
+
   .stack__key .relic {
     transition: translate 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   }
@@ -512,13 +627,9 @@ const building =
       text-underline-offset: 0.2em;
     }
 
-    .skills__other:hover {
-      border-color: var(--light-blue);
-      translate: 0 -2px;
-    }
-
-    .skills__other[aria-pressed='true']:hover {
+    .chip:hover {
       border-color: var(--ember);
+      translate: 0 -2px;
     }
   }
 
@@ -527,7 +638,7 @@ const building =
     transition-duration: 0.1s;
   }
 
-  /* The tenth piece: it opens the trip of a message through NotChatbot */
+  /* The first piece: it opens the trip of a message through NotChatbot */
   .stack__open {
     grid-column: 1 / -1;
     display: flex;
@@ -567,26 +678,26 @@ const building =
     padding: 1.5rem;
   }
 
-  /* The code reviewer he built: across both columns, always in view */
+  /* What stands out from his work: always in view, one under each column */
   .feat {
-    grid-column: 1 / -1;
-    display: flex;
-    align-items: center;
-    gap: 1.25rem;
-    padding: 1rem 1.5rem;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: start;
+    gap: 0.75rem 1.25rem;
+    padding: 1.25rem 1.5rem;
     font-size: var(--step--1);
     line-height: 1.4;
   }
 
-  .feat strong {
-    display: block;
+  .feat h3 {
+    margin-bottom: 0.25rem;
     color: var(--light-blue);
     font-size: var(--step-1);
     font-weight: 700;
     line-height: 1.25;
   }
 
-  /* Global, for the owl: its SVG belongs to another component */
+  /* Global, for the drawings: their SVG belongs to another component */
   .feat :global(.feat__icon) {
     flex: none;
     width: 54px;
@@ -599,58 +710,27 @@ const building =
     height: 100%;
   }
 
-  .feat__code {
-    position: relative;
-    flex: none;
-    display: grid;
-    gap: 7px;
-    width: 13rem;
-    margin-inline-start: auto;
+  .feat__more {
+    grid-column: 1 / -1;
   }
 
-  .feat__code i {
-    width: var(--w);
-    height: 7px;
-    border-radius: var(--radius-control);
-    background: color-mix(in srgb, var(--light-blue) 35%, transparent);
+  .feat__more .chip {
+    padding-inline: 0.7rem;
   }
 
-  .feat__code i:nth-child(1) {
-    --w: 62%;
+  .feat__label {
+    margin-bottom: 0.4rem;
+    color: var(--light-blue);
+    font-weight: 600;
   }
 
-  /* The line that goes, the one that comes and what the review says of it */
-  .feat__code i:nth-child(2) {
-    --w: 78%;
-    background: #dd453e;
+  .feat__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
   }
 
-  .feat__code i:nth-child(3) {
-    --w: 70%;
-    background: #2b8a52;
-  }
-
-  .feat__code i:nth-child(4) {
-    --w: 48%;
-  }
-
-  .feat__code::after {
-    content: '✓';
-    position: absolute;
-    right: 0;
-    bottom: -4px;
-    display: grid;
-    place-items: center;
-    width: 1.75rem;
-    height: 1.75rem;
-    border-radius: var(--radius-control);
-    background: var(--ember);
-    color: var(--dark-background);
-    font-weight: 700;
-  }
-
-  .stack__where,
-  .trip {
+  .stack__view {
     grid-area: 1 / 1;
     display: flex;
     flex-direction: column;
@@ -658,13 +738,12 @@ const building =
     min-width: 0;
   }
 
-  .stack[data-trip] .stack__where,
-  .stack:not([data-trip]) .trip {
+  .stack__view:not([data-on]) {
     visibility: hidden;
   }
 
   /* A light would show through: its sentence has its own visibility */
-  .stack[data-trip] .stack__note {
+  .stack__view:not([data-on]) .stack__note {
     visibility: hidden;
     transition: none;
   }
@@ -693,6 +772,21 @@ const building =
     font-size: var(--step-3);
     font-weight: 700;
     line-height: 1.2;
+  }
+
+  /* The one of a program has a single stop: it stays by its sentence */
+  .trip:not([data-view='trip']) {
+    justify-content: start;
+    gap: 1.5rem;
+  }
+
+  .trip:not([data-view='trip']) .trip__stop {
+    gap: 0.6rem;
+    padding: 0.9rem;
+  }
+
+  .trip__head .relic {
+    --px: 6px;
   }
 
   .trip__stops {
@@ -745,11 +839,11 @@ const building =
 
   /* Twice down the whole road, one stretch after the other, and it rests */
   @media (prefers-reduced-motion: no-preference) {
-    .stack[data-trip] .trip__stop + .trip__stop::after {
+    .trip[data-on] .trip__stop + .trip__stop::after {
       animation: travel 2.4s ease-in-out 2 backwards;
     }
 
-    .stack[data-trip] .trip__stop:last-child::after {
+    .trip[data-on] .trip__stop:last-child::after {
       animation-delay: 1.2s;
     }
   }
@@ -780,7 +874,8 @@ const building =
   .trip__list {
     display: flex;
     flex-wrap: wrap;
-    column-gap: 1.25rem;
+    column-gap: 0.9rem;
+    font-size: 0.9375rem;
   }
 
   .trip__key {
@@ -957,35 +1052,79 @@ const building =
   .skills__more {
     display: grid;
     gap: 0.5rem;
+    margin-top: 0.5rem;
   }
 
-  .skills__more h3 {
+  .skills__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1.5rem;
+  }
+
+  .skills__bar h3 {
     font-size: var(--step-1);
     font-weight: 600;
+  }
+
+  .skills__legend {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: var(--step--1);
+  }
+
+  /* The lamp of the panel, on while something is lit */
+  .skills__legend::before {
+    content: '';
+    width: 10px;
+    height: 10px;
+    border: 2px solid var(--ember);
+    border-radius: 50%;
+  }
+
+  .skills__legend[data-on]::before {
+    background: var(--ember);
+  }
+
+  :global([data-style='pixel']) .skills__legend::before {
+    border-radius: 0;
+  }
+
+  .skills__more dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2.5rem;
   }
 
   .skills__more dl > div {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-content: start;
     gap: 0.5rem;
-    position: relative;
-    padding: 0.7rem 0 0.7rem 11.4rem;
+    padding-block: 0.75rem 1rem;
     border-bottom: 1px solid
       color-mix(in srgb, var(--light-blue) 20%, transparent);
     font-size: var(--step--1);
   }
 
-  .skills__more dl > div:last-child {
+  /* The last one has no pair */
+  .skills__more dl > div:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
     border-bottom: 0;
   }
 
-  /* The ones that light nothing up are only text */
-  .skills__more dd:not(:has(button)) {
-    padding: 0 0.5rem;
+  .skills__more dt {
+    width: 100%;
+    color: var(--light-blue);
+    font-weight: 600;
   }
 
-  .skills__other {
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
     min-height: 2.25rem;
     padding: 0.2rem 0.85rem;
     border: 1px solid color-mix(in srgb, var(--light-blue) 35%, transparent);
@@ -993,6 +1132,7 @@ const building =
     background: none;
     color: var(--white);
     font-size: inherit;
+    text-decoration: none;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
@@ -1002,17 +1142,29 @@ const building =
       translate 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .skills__other[aria-pressed='true'] {
-    border-color: var(--ember);
-    background: color-mix(in srgb, var(--ember) 18%, transparent);
-    box-shadow: inset 0 0 0 1px var(--ember);
+  /* Its drawing, at one pixel per pixel */
+  :global([data-style='pixel']) .chip--drawn::before {
+    content: '';
+    width: 18px;
+    height: 18px;
+    background: url('../assets/pixel/relics.webp') calc(var(--n) * -18px) 0 /
+      auto 100% no-repeat;
+    image-rendering: pixelated;
   }
 
-  .skills__more dt {
-    position: absolute;
-    left: 0;
-    color: var(--light-blue);
-    font-weight: 600;
+  :global([data-style='pixel']) .chip--drawn {
+    padding-inline-start: 0.6rem;
+  }
+
+  .chip[data-lit] {
+    border-color: color-mix(in srgb, var(--ember) 75%, transparent);
+    background: color-mix(in srgb, var(--ember) 12%, transparent);
+  }
+
+  .chip[aria-pressed='true'] {
+    border-color: var(--ember);
+    background: color-mix(in srgb, var(--ember) 24%, transparent);
+    box-shadow: inset 0 0 0 1px var(--ember);
   }
 
   @media (max-width: 1099px) {
@@ -1026,6 +1178,10 @@ const building =
   }
 
   @media (max-width: 899px) {
+    .skills__more dl {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
     /* No room for the text beside the fire: it goes above. 74 pixels at 3 */
     :global([data-style='pixel']) .skills__head {
       min-height: 0;
@@ -1054,7 +1210,7 @@ const building =
     }
 
     .stack__keys {
-      grid-template-rows: repeat(3, minmax(6.25rem, 1fr));
+      grid-template-rows: auto repeat(3, minmax(6.25rem, 1fr));
       gap: 8px;
     }
 
@@ -1086,11 +1242,7 @@ const building =
     }
 
     .feat {
-      gap: 0.9rem;
-    }
-
-    .feat__code {
-      display: none;
+      gap: 0.75rem 0.9rem;
     }
 
     .stack__where {
@@ -1126,15 +1278,6 @@ const building =
       gap: 0.5rem;
       font-size: 0.875rem;
     }
-
-    .skills__more dl > div {
-      padding-left: 0;
-    }
-
-    .skills__more dt {
-      position: static;
-      width: 100%;
-    }
   }
 
   @media (max-width: 359px) {
@@ -1145,7 +1288,7 @@ const building =
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .skills__other,
+    .chip,
     .stack *,
     .stack *::before,
     .stack *::after {
@@ -1154,7 +1297,7 @@ const building =
   }
 
   @media (forced-colors: active) {
-    :is(.stack__key, .skills__other)[aria-pressed='true'] {
+    :is(.stack__key, .chip)[aria-pressed='true'] {
       border-color: Highlight;
     }
 
@@ -1176,12 +1319,16 @@ const building =
     display: none;
   }
 
-  :global(html:not(.js)) .skills__other {
+  :global(html:not(.js)) .skills__legend {
+    display: none;
+  }
+
+  :global(html:not(.js)) button.chip {
     border-color: transparent;
     pointer-events: none;
   }
 
-  :global(html:not(.js)) :is(.stack__where, .trip) {
+  :global(html:not(.js)) .stack__view {
     grid-area: auto;
     visibility: visible;
   }

@@ -17,7 +17,7 @@
 // CHROME_PATH and CHROME_ARGS: see scripts/lib/chrome.mjs.
 // Exit code 1 when something fails.
 import projects from '../src/data/projects_es.json' with { type: 'json' }
-import { withImplied } from '../src/data/stack.js'
+import { projectUses } from '../src/data/stack.js'
 import { parseArgs } from 'node:util'
 import convertTitleToURL from '../src/components/utils/convert_title_to_url.js'
 import { launchChrome, requireServer, sleep } from './lib/chrome.mjs'
@@ -221,10 +221,11 @@ try {
       if (document.querySelectorAll('#skills [aria-pressed=true]').length === 1)
         pressed++
       if (!root.querySelector('[data-stack-status]').textContent.trim()) silent++
-      // One sentence in view, and it is the one of the chosen technology
-      const said = root.querySelectorAll('.stack__note[data-on]')
-      if (said.length !== 1 || said[0].querySelector('strong').textContent !==
-        key.dataset.name) silent++
+      // One name in view, and it is the one of the chosen technology
+      const said = [...root.querySelectorAll('[data-stack-panel] strong')]
+        .filter(name => name.closest('[data-view]').matches('[data-on]') &&
+          !name.closest('.stack__note:not([data-on])'))
+      if (said.length !== 1 || said[0].textContent !== key.dataset.name) silent++
     })
     return { lit, moved, pressed, silent, keys: keys.length }
   })()`)
@@ -232,8 +233,7 @@ try {
     const wrong = Object.keys(panel.lit).filter(
       name =>
         panel.lit[name] !==
-        current.filter(project => withImplied(project.technologies).has(name))
-          .length
+        current.filter(project => projectUses(project).has(name)).length
     )
     const missing = current
       .flatMap(project => project.technologies)
@@ -254,18 +254,19 @@ try {
     const root = document.querySelector('[data-stack]')
     const height = root.offsetHeight
     const open = root.querySelector('[data-trip-open]')
+    const lit = () => document.querySelectorAll('#skills [data-key][data-lit]').length
     const seen = name => root.querySelector(name).checkVisibility({ visibilityProperty: true })
     const pressed = () => document.querySelectorAll('#skills [aria-pressed=true]')
-    const stops = [...root.querySelectorAll('[data-go]')]
+    const stops = [...root.querySelectorAll('[data-view=trip] [data-go]')]
     const wrong = stops.filter(stop => {
       open.click()
       const opened = seen('.trip__stops') && !seen('.stack__lights') &&
-        !seen('.stack__note[data-on]') && pressed().length === 1 && pressed()[0] === open
+        lit() === root.querySelector('a[data-uses]').dataset.uses.split(' ').length && pressed().length === 1 && pressed()[0] === open
       const same = root.offsetHeight === height
       const name = stop.textContent.trim()
       stop.click()
       return !(opened && same && !seen('.trip__stops') && seen('.stack__lights') &&
-        pressed().length === 1 && pressed()[0].dataset.name === name &&
+        lit() === 0 && pressed().length === 1 && pressed()[0].dataset.name === name &&
         document.activeElement === pressed()[0] &&
         root.querySelector('.stack__light').hasAttribute('data-on'))
     }).map(stop => stop.textContent.trim())

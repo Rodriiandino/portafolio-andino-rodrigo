@@ -517,7 +517,8 @@
       "React",
       "Tailwind CSS",
       "TypeScript",
-      "Vercel AI SDK"
+      "Vercel AI SDK",
+      "OpenAI"
     ],
     "status": "Completo",
     "deploy": {

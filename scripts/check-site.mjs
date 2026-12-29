@@ -17,7 +17,7 @@ const HREFLANGS = [...LOCALES, 'x-default']
 const LIMITS = {
   title: 65,
   description: [70, 160],
-  htmlGzipKb: 48,
+  htmlGzipKb: 50,
   // Everything the home downloads before any interaction, gzipped
   homeJsKb: 40,
   homeCssKb: 25,

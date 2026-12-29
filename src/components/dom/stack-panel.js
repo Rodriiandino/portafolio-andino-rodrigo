@@ -1,8 +1,9 @@
-// Gear of the skills section: choosing a technology shows where it was used.
-// The served HTML already has the first one on and the sentences of the main
-// ones; this moves the `data-on` marks, writes the sentence of the others and
-// stirs the fire. The piece of NotChatbot changes the panel for the trip of a
-// message, and each technology of the trip leads back to its lights.
+// Gear of the skills section. The panel has one view on at a time (`data-view`):
+// where a technology was used, the trip of a message through NotChatbot, which
+// is the one served open, or what he works with in a program. The last two light
+// up their technologies in the list (`data-lit`), and each `data-go` leads to
+// the lights of its own. The sentences of the main ones are in the HTML; this
+// moves the marks, writes the sentence of the others and stirs the fire.
 let observer
 
 export default function stackPanel() {
@@ -19,6 +20,8 @@ export default function stackPanel() {
     const keys = [...section.querySelectorAll('[data-key]')]
     const lit = [...root.querySelectorAll('[data-uses]')]
     const opener = root.querySelector('[data-trip-open]')
+    const views = [...root.querySelectorAll('[data-view]')]
+    const legend = section.querySelector('[data-legend]')
 
     // The animation ends by itself, and starts again only if it left the page
     const burn = () => {
@@ -27,13 +30,48 @@ export default function stackPanel() {
       fire.setAttribute('data-burn', '')
     }
 
-    const choose = key => {
-      const { key: id, name, text, relic } = key.dataset
-      root.removeAttribute('data-trip')
-      opener.setAttribute('aria-pressed', 'false')
-      keys.forEach($key =>
-        $key.setAttribute('aria-pressed', String($key === key))
+    const show = (view, pressed) => {
+      views.forEach($view =>
+        $view.toggleAttribute('data-on', $view.dataset.view === view)
       )
+      for (const $key of [opener, ...keys])
+        $key.setAttribute('aria-pressed', String($key === pressed))
+      if (view !== 'where')
+        [other, ...lit].forEach($item => $item.removeAttribute('data-on'))
+    }
+
+    // What goes with the chosen one, and the line that says why it is lit
+    const light = (ids, text) => {
+      keys.forEach($key =>
+        $key.toggleAttribute('data-lit', ids.includes($key.dataset.key))
+      )
+      legend.toggleAttribute('data-on', ids.length > 0)
+      legend.textContent = text
+    }
+
+    const say = ($view, name) => {
+      status.textContent = `${name}: ${$view.querySelector('[data-trip-note]').textContent} ${legend.textContent}.`
+      burn()
+    }
+
+    const openTool = key => {
+      const { key: id, name } = key.dataset
+      const $view = views.find(({ dataset }) => dataset.view === id)
+      show(id, key)
+      light(
+        [...$view.querySelectorAll('[data-go]')].map(
+          ({ dataset }) => dataset.go
+        ),
+        legend.dataset.tool.replace('{name}', name)
+      )
+      say($view, name)
+    }
+
+    const choose = key => {
+      const { key: id, name, text } = key.dataset
+      if (views.some(({ dataset }) => dataset.view === id)) return openTool(key)
+      show('where', key)
+      light([], legend.dataset.pick)
       lit.forEach($item =>
         $item.toggleAttribute(
           'data-on',
@@ -44,7 +82,9 @@ export default function stackPanel() {
       if (text) {
         other.querySelector('strong').textContent = name
         other.querySelector('span > span').textContent = text
-        other.querySelector('[data-relic]').style.setProperty('--n', relic)
+        other
+          .querySelector('[data-relic]')
+          .style.setProperty('--n', key.style.getPropertyValue('--n'))
       }
       status.textContent = text
         ? `${name}: ${text} ${lit
@@ -56,11 +96,16 @@ export default function stackPanel() {
     }
 
     const openTrip = () => {
-      root.setAttribute('data-trip', '')
-      keys.forEach($key => $key.setAttribute('aria-pressed', 'false'))
-      opener.setAttribute('aria-pressed', 'true')
-      status.textContent = `NotChatbot: ${root.querySelector('[data-trip-note]').textContent}`
-      burn()
+      show('trip', opener)
+      // The first light is his job
+      light(
+        root.querySelector('a[data-uses]').dataset.uses.split(' '),
+        legend.dataset.job
+      )
+      say(
+        views.find(({ dataset }) => dataset.view === 'trip'),
+        'NotChatbot'
+      )
     }
 
     const behavior = () =>
@@ -77,10 +122,10 @@ export default function stackPanel() {
       if (trip) openTrip()
       else if (key) choose(key)
       else return
-      // The button of the trip is gone: the focus goes to the same technology
-      if (stop) key.focus({ preventScroll: true })
+      // A button of the panel is gone: the focus goes to the same technology
+      if (stop && panel.contains(stop)) key.focus({ preventScroll: true })
       // The list is under the panel: what it lights has to be in view
-      if (trip || key.dataset.text)
+      if (trip || stop || !root.contains(key))
         panel.scrollIntoView({ block: 'nearest', behavior: behavior() })
     })
 

@@ -24,10 +24,26 @@ export const skillsData = {
       icon: `<svg aria-hidden="true" class="responsive-svg" viewBox="0 0 24 24" fill="none"><path d="M3 19a2 2 0 1 0 4 0 2 2 0 1 0-4 0M17 5a2 2 0 1 0 4 0 2 2 0 1 0-4 0m-7 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0m-3.5 5.5 4-4m3-3 4-4M3 5h4M5 3v4m12 12h4" stroke="CurrentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`
     },
     { name: 'Spring AI' },
+    { name: 'Claude Code' }
+  ],
+  providers: [
     { name: 'OpenAI' },
     { name: 'Gemini' },
     { name: 'Gemma' },
-    { name: 'Claude Code' }
+    { name: 'Vercel AI Gateway' }
+  ],
+  // Where the models of NotChatbot run, and how they are watched
+  pods: [
+    { name: 'Runpod' },
+    { name: 'Vast.ai' },
+    { name: 'Prometheus' },
+    { name: 'Grafana' }
+  ],
+  security: [
+    { name: 'Clerk' },
+    { name: 'Spring Security' },
+    { name: 'JWT' },
+    { name: 'Pentest' }
   ],
   frontEnd: [
     {
@@ -77,8 +93,6 @@ export const skillsData = {
       name: 'WebSockets',
       icon: `<svg aria-hidden="true" class="responsive-svg" viewBox="0 0 24 24" fill="none"><path d="M7 10h14l-4-4m0 8H3l4 4" stroke="CurrentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`
     },
-    { name: 'Spring Security' },
-    { name: 'JWT' },
     { name: 'Payload CMS' },
     { name: 'Rust' },
     { name: 'Tauri' },
@@ -91,7 +105,6 @@ export const skillsData = {
       icon: `<svg aria-hidden="true" class="responsive-svg" viewBox="0 0 24 24" fill="none"><path d="M12 6v11m-5-4c0 5.5 10 5.5 10 0M12 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4" stroke="CurrentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`
     },
     { name: 'REST API' },
-    { name: 'Clerk' },
     { name: 'Ably' }
   ],
   databases: [
@@ -126,11 +139,7 @@ export const skillsData = {
     },
     { name: 'Vercel' },
     { name: 'Cloudflare' },
-    { name: 'Cloudflare R2' },
-    { name: 'Runpod' },
-    { name: 'Vast.ai' },
-    { name: 'Prometheus' },
-    { name: 'Grafana' }
+    { name: 'Cloudflare R2' }
   ],
   // What the CRM of NotChatbot connects
   channels: [

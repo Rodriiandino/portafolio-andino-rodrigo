@@ -268,18 +268,25 @@ colores de la paleta. **Rodrigo lo pidió sutil**: acompaña al contenido, no co
   reducido.
 
 En Tecnologías (`Skills.astro`), cada una de las nueve principales es una reliquia, y
-las demás son botones en la lista de abajo; elegir cualquiera enciende, con su `accent`, los proyectos donde la usó. Los íconos de «Mi stack», en el
+las demás son botones con su dibujo en la lista de abajo; elegir cualquiera enciende, con su `accent`, los proyectos donde la usó. Los íconos de «Mi stack», en el
 bento, dicen su nombre al pasar el mouse y abren su reliquia (`data-tech`).
 
 - **Todo sale de los datos** (`stack.js`, `technologies`, `experience_*.json`) en el
   build. `stack-panel.js` mueve `data-on`, escribe la frase de las que no son reliquia y aviva el fuego.
-- **La pieza NotChatbot** (`data-trip-open`) cambia el panel por el viaje de un mensaje; cada
-  tecnología del viaje (`data-go`) vuelve a sus luces y se lleva el foco. El mensaje baja
-  dos veces y descansa.
+- **El panel tiene una vista por vez** (`data-view`): la del viaje de un mensaje por NotChatbot
+  (`data-trip-open`, **abierta al entrar**: lo pidió Rodrigo), la de dónde usó una tecnología, y
+  la de un programa (VSCode, Figma…). Viaje y programa encienden sus tecnologías en las nueve y
+  en la lista (`data-lit`), y la leyenda junto al título dice por qué.
+- **Toda tecnología se puede tocar.** Un nombre suelto entre botones se ve como un error. Si nada
+  dice dónde la usó, va en `tools` de `stack.js` con lo que hace ahí: `check:content` avisa.
+- **Lo que se destaca de su trabajo** (`feats`) va bajo el panel, siempre a la vista: el revisor
+  de código, con enlaces a los productos del mismo tipo, y los pods con GPU.
+- **Los logos van con los colores vivos de `K`** (`v u U i I a y z q Q j J`). Los suaves son para
+  las escenas: en un logo se ven pálidos.
 - **`relics.webp`** trae todos los dibujos de `logos.mjs`, la runa primero: el lugar de cada
   uno lo da `relicIndex(name)`, nunca un número a mano.
-- **Nada cambia de alto ni de lugar al elegir.** Las frases comparten una celda, y las luces
-  y el viaje otra, así el panel mide siempre lo que el más alto. `check:reveal` lo comprueba.
+- **Nada cambia de alto ni de lugar al elegir.** Las frases comparten una celda, y las vistas
+  otra, así el panel mide siempre lo que el más alto. `check:reveal` lo comprueba.
 
 ## 8. Lo que se rompe sin avisar
 
