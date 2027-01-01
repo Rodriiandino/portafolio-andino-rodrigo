@@ -203,7 +203,13 @@ const print = (mark, map) => {
 let browser
 try {
   browser = await launchChrome()
-  const { evaluate, viewport, open, pageErrors } = browser
+  const { evaluate, viewport, pageErrors } = browser
+  // With the rooms of the Skills section open: on small screens, closed, what is
+  // in them is only a glimpse (check:reveal opens and closes them)
+  const open = async (...page) => {
+    await browser.open(...page)
+    await evaluate(`document.querySelector('[data-all]')?.click()`)
+  }
 
   await viewport(1440, 900)
   const paths = ['/', '/en/']

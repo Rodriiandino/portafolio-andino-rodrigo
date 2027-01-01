@@ -28,6 +28,7 @@ import { ICONS, K } from './pixel/sprites.mjs'
 import { walker, way } from './pixel/way.mjs'
 import { study } from './pixel/study.mjs'
 import { studyClassic } from './pixel/study-classic.mjs'
+import { tower, towerClassic } from './pixel/tower.mjs'
 import { wayClassic } from './pixel/way-classic.mjs'
 import { wayTall } from './pixel/way-tall.mjs'
 import { wayTallClassic } from './pixel/way-tall-classic.mjs'
@@ -179,6 +180,7 @@ for (const [name, palette] of Object.entries(palettes)) {
   images[`way-${name}`] = way(palette, name)
   images[`way-${name}-tall`] = wayTall(palette, name)
   images[`study-${name}`] = study(palette, name)
+  images[`tower-${name}`] = tower(name)
   images[`walker-${name}`] = walker(palette, name)
   images[`walls-${name}`] = walls(palette, { width: 640, height: 66 })
   images[`orbit-${name}`] = orbit(palette, { width: 160, height: 72 })
@@ -216,6 +218,7 @@ for (const theme of ['light', 'dark']) {
   asset(`way-${theme}`, wayClassic(theme))
   asset(`way-${theme}-tall`, wayTallClassic(theme))
   asset(`study-${theme}`, studyClassic(theme))
+  asset(`tower-${theme}`, towerClassic(theme))
 }
 for (const side of ['left', 'right', 'bottom'])
   asset(`halftone-${side}`, halftone(side))

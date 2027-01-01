@@ -4,7 +4,13 @@
 // up their technologies in the list (`data-lit`), and each `data-go` leads to
 // the lights of its own. The sentences of the main ones are in the HTML; this
 // moves the marks, writes the sentence of the others and stirs the fire.
+//
+// The rest are in the rooms of a tower (`data-room`), lit while something in them
+// goes with the chosen one. On small screens the rooms are closed: they open one
+// by one, and what there is to say about a technology is said right there.
 let observer
+const narrow = window.matchMedia('(max-width: 899px)')
+const still = window.matchMedia('(prefers-reduced-motion: reduce)')
 
 export default function stackPanel() {
   document.addEventListener('astro:page-load', () => {
@@ -22,6 +28,51 @@ export default function stackPanel() {
     const opener = root.querySelector('[data-trip-open]')
     const views = [...root.querySelectorAll('[data-view]')]
     const legend = section.querySelector('[data-legend]')
+
+    const rooms = [...section.querySelectorAll('[data-room]')]
+    const all = section.querySelector('[data-all]')
+    const here = section.querySelector('[data-here]')
+    const roomOf = key => key.closest('[data-room]')
+
+    // Runs a change that moves the rooms, and lets them slide from where they
+    // were: each one comes out from under the next
+    const slide = change => {
+      if (!narrow.matches || still.matches) return change()
+      const before = rooms.map($room => $room.getBoundingClientRect().top)
+      change()
+      rooms.forEach(($room, i) => {
+        const from = before[i] - $room.getBoundingClientRect().top
+        if (Math.abs(from) > 1)
+          $room.animate(
+            { translate: [`0 ${from}px`, '0 0'] },
+            { duration: 380, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }
+          )
+      })
+    }
+
+    // A closed room shows its technologies, but they cannot be pressed yet
+    const syncRooms = () => {
+      for (const $room of rooms) {
+        const open = $room.hasAttribute('data-open')
+        $room.querySelector('ul').inert = narrow.matches && !open
+        $room
+          .querySelector('[aria-expanded]')
+          .setAttribute('aria-expanded', String(open))
+      }
+      const close = rooms.every($room => $room.hasAttribute('data-open'))
+      if (close !== all.hasAttribute('data-close')) {
+        all.toggleAttribute('data-close', close)
+        const { textContent } = all
+        all.textContent = all.dataset.other
+        all.dataset.other = textContent.trim()
+      }
+    }
+    const openRooms = (list, open) => {
+      list.forEach($room => $room.toggleAttribute('data-open', open))
+      syncRooms()
+    }
+    syncRooms()
+    narrow.onchange = syncRooms
 
     // The animation ends by itself, and starts again only if it left the page
     const burn = () => {
@@ -47,6 +98,24 @@ export default function stackPanel() {
       )
       legend.toggleAttribute('data-on', ids.length > 0)
       legend.textContent = text
+      const areas = keys
+        .filter(
+          $key =>
+            $key.hasAttribute('data-lit') ||
+            $key.getAttribute('aria-pressed') === 'true'
+        )
+        .map($key => $key.dataset.area ?? roomOf($key).dataset.room)
+      rooms.forEach($room =>
+        $room.toggleAttribute('data-lit', areas.includes($room.dataset.room))
+      )
+    }
+
+    // The sentence of a technology, in its room
+    const sayHere = (key, text) => {
+      here.hidden = !key
+      if (!key) return
+      here.firstElementChild.textContent = text
+      roomOf(key).append(here)
     }
 
     const say = ($view, name) => {
@@ -108,12 +177,19 @@ export default function stackPanel() {
       )
     }
 
-    const behavior = () =>
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-        ? 'instant'
-        : 'smooth'
+    const behavior = () => (still.matches ? 'instant' : 'smooth')
+    const toPanel = () =>
+      panel.scrollIntoView({ block: 'nearest', behavior: behavior() })
 
     section.addEventListener('click', event => {
+      const { target } = event
+      if (target.closest('[data-see]')) return toPanel()
+      if (target.closest('[data-all]'))
+        return slide(() => openRooms(rooms, !all.hasAttribute('data-close')))
+      if (target.closest('.room__open')) {
+        const $room = roomOf(target)
+        return slide(() => openRooms([$room], !$room.hasAttribute('data-open')))
+      }
       const stop = event.target.closest('[data-go]')
       const key = stop
         ? keys.find(({ dataset }) => dataset.key === stop.dataset.go)
@@ -122,11 +198,22 @@ export default function stackPanel() {
       if (trip) openTrip()
       else if (key) choose(key)
       else return
+      // On small screens, one of a room is told there; the rest, in the panel
+      const inRoom = key && !root.contains(key)
+      if (stop && inRoom) openRooms([roomOf(key)], true)
+      const told = narrow.matches && inRoom && !stop
+      slide(() =>
+        sayHere(
+          told && key,
+          told &&
+            (key.dataset.text ??
+              panel.querySelector(`[data-on] [data-trip-note]`)?.textContent)
+        )
+      )
       // A button of the panel is gone: the focus goes to the same technology
       if (stop && panel.contains(stop)) key.focus({ preventScroll: true })
       // The list is under the panel: what it lights has to be in view
-      if (trip || stop || !root.contains(key))
-        panel.scrollIntoView({ block: 'nearest', behavior: behavior() })
+      if (!told && (trip || stop || inRoom)) toPanel()
     })
 
     // The icons of "My stack", at the top of the page, open their own here.
@@ -139,6 +226,7 @@ export default function stackPanel() {
         if (!key) return
         event.preventDefault()
         choose(key)
+        if (roomOf(key)) openRooms([roomOf(key)], true)
         root.scrollIntoView({ behavior: behavior() })
         key.focus({ preventScroll: true })
       })

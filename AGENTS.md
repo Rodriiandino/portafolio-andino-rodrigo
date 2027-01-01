@@ -89,7 +89,7 @@ src/
     dom/phrase.js, way.js                 -> ubicar los paneles de la frase; el camino: abre el detalle al que lleva
     dom/project-stage.js                  -> la portada que se achica con el scroll hasta el visor (desktop)
     dom/project-viewer.js                 -> visor: miniaturas en desktop, tira que se desliza en mobile
-    dom/stack-panel.js                    -> la hoguera de Tecnologías: elegir una reliquia enciende dónde la usó
+    dom/stack-panel.js                    -> la hoguera de Tecnologías: elegir una reliquia enciende dónde la usó; abre y cierra las salas de la torre en el celular
     dom/cover-transition.js, on-toy.js    -> transición card -> portada; arranque de cada bloque interactivo
     icons/icons.jsx, utils/convert_title_to_url.js, utils/responsive_image.js (srcset en build)
   data/
@@ -97,6 +97,7 @@ src/
     experience_es.json / experience_en.json
     skills.js                             -> todas las tecnologías por área (nombre y, si se dibuja, SVG inline)
     stack.js                              -> las nueve principales del panel de Tecnologías, el trabajo, la tesis, de dónde sale cada luz y las paradas del viaje de un mensaje
+    tower.js                              -> la torre de Tecnologías: qué sala dibuja cada área y en qué orden van
     way.js                                -> el camino: lugares, años, lo que pasó mientras tanto y sus dos formas
     study.js                              -> las salas de los estudios y cursos, en el orden del dibujo
   i18n/ui.js, i18n/utils.js               -> strings de UI + useTranslations(lang)
@@ -113,6 +114,7 @@ scripts/capture.mjs                       -> capturas por sección, tema, idioma
 scripts/with-preview.mjs                  -> sirve el build, corre comandos contra él y lo cierra
 scripts/og-image.mjs                      -> imágenes 1200x630 para compartir: una por idioma y una por proyecto
 scripts/pixel/covers/*.mjs                -> la portada pixel de cada proyecto (se dibuja con paint.mjs)
+scripts/pixel/tower.mjs                   -> las salas de Tecnologías: un solo dibujo por área, con dos pinceles (pixel animado y plano)
 scripts/pixel/props.mjs, flat.mjs         -> plantas, libros, pantallas y demás piezas de los mundos de Experiencia: en pixel y, planas, para el clásico
 scripts/pixel-art.mjs, pixel/*.mjs        -> dibuja el pixel art por código: paletas, sprites, escenas, logos y los dos retratos (desde las fotos)
 scripts/add-images.mjs                    -> capturas a WebP, nombradas y ubicadas
@@ -141,7 +143,7 @@ scripts/lib/chrome.mjs                    -> control de Chrome por CDP, sin depe
 
 **La frase del bento** (`src/i18n/phrase.js`): cada verbo entre corchetes abre su panel. `favorites` es para lo que Rodrigo elija contar (un libro, un disco, un juego): vacío no se ve, y no se inventa.
 
-**Tecnologías** (`src/data/skills.js` + `src/data/stack.js`): se puede elegir cualquier tecnología de `skills.js` que encienda algo: los proyectos no archivados cuyo `technologies` incluye ese nombre exacto (o uno que lo implica: `implies`; su código público enciende Git y GitHub), el trabajo (`job`, lo que dice `experience_*.json`) y la tesis (`thesis`, lo que usa su repo). Una tecnología de un proyecto que falta en `skills.js` hace avisar a `check:content`. Sin niveles, porcentajes ni años. Un proyecto nuevo suma su luz solo. Lo que las luces no cuentan es una frase de `src/i18n/stack.js`: para qué está, nunca el detalle de lo que hizo Rodrigo en cada una (no lo quiere: siempre se queda corto). Lo que se destaca (`feats`: el revisor de código que creó, los pods con GPU) va en tarjetas bajo el panel. La pieza **NotChatbot** es la primera y está abierta al entrar: muestra el viaje de un mensaje (`trip`) y enciende lo que usa ahí. Un programa que ningún dato ubica (VSCode, Figma) va en `tools`, con lo que hace en él: toda tecnología se puede tocar. Sumar varias del trabajo de una vez: skill `update-profile`.
+**Tecnologías** (`src/data/skills.js` + `src/data/stack.js`): se puede elegir cualquier tecnología de `skills.js` que encienda algo: los proyectos no archivados cuyo `technologies` incluye ese nombre exacto (o uno que lo implica: `implies`; su código público enciende Git y GitHub), el trabajo (`job`, lo que dice `experience_*.json`) y la tesis (`thesis`, lo que usa su repo). Una tecnología de un proyecto que falta en `skills.js` hace avisar a `check:content`. Sin niveles, porcentajes ni años. Un proyecto nuevo suma su luz solo. Lo que las luces no cuentan es una frase de `src/i18n/stack.js`: para qué está, nunca el detalle de lo que hizo Rodrigo en cada una (no lo quiere: siempre se queda corto). Lo que se destaca (`feats`: el revisor de código que creó, los pods con GPU) va en tarjetas bajo el panel. La pieza **NotChatbot** es la primera y está abierta al entrar: muestra el viaje de un mensaje (`trip`) y enciende lo que usa ahí. Un programa que ningún dato ubica (VSCode, Figma) va en `tools`, con lo que hace en él: toda tecnología se puede tocar. El resto de la lista es **la torre** (`src/data/tower.js`): cada área tiene su sala dibujada, encendida mientras algo de adentro va con lo elegido. En el celular son los pisos de una sola torre y arrancan cerrados (Rodrigo: había que bajar mucho), con sus íconos a la vista; al tocar una tecnología, lo que hay para decir sale ahí mismo. Un área nueva necesita su sala en `scripts/pixel/tower.mjs`. Sumar varias del trabajo de una vez: skill `update-profile`.
 
 **Strings de UI** (`src/i18n/ui.js`): toda key existe en `es` y en `en`. `t(key)` hace fallback silencioso al español, así que una key que falta en en muestra texto en español en el sitio en inglés sin dar ningún error.
 

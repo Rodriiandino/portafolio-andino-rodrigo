@@ -268,9 +268,15 @@ colores de la paleta. **Rodrigo lo pidió sutil**: acompaña al contenido, no co
   reducido.
 
 En Tecnologías (`Skills.astro`), cada una de las nueve principales es una reliquia, y
-las demás son botones con su dibujo en la lista de abajo; elegir cualquiera enciende, con su `accent`, los proyectos donde la usó. Los íconos de «Mi stack», en el
+las demás son botones con su dibujo en la torre de abajo; elegir cualquiera enciende, con su `accent`, los proyectos donde la usó. Los íconos de «Mi stack», en el
 bento, dicen su nombre al pasar el mouse y abren su reliquia (`data-tech`).
 
+- **La torre:** cada área tiene su sala en `scripts/pixel/tower.mjs`, dibujada una sola
+  vez con dos pinceles (pixel con 4 cuadros, y plano para el clásico). Las cosas van
+  desde la columna 52: a la izquierda, sobre la pared, va el nombre. Se mueve la tira de
+  cuadros con `transform` y por tandas de menos de 5 s. Por debajo de 900 px son pisos
+  cerrados: la misma lista, en una línea e `inert`. Al abrir no se anima el alto: los
+  pisos de abajo se deslizan desde donde estaban (`slide` en `stack-panel.js`).
 - **Todo sale de los datos** (`stack.js`, `technologies`, `experience_*.json`) en el
   build. `stack-panel.js` mueve `data-on`, escribe la frase de las que no son reliquia y aviva el fuego.
 - **El panel tiene una vista por vez** (`data-view`): la del viaje de un mensaje por NotChatbot

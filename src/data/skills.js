@@ -28,6 +28,7 @@ export const skillsData = {
   ],
   providers: [
     { name: 'OpenAI' },
+    { name: 'Anthropic' },
     { name: 'Gemini' },
     { name: 'Gemma' },
     { name: 'Vercel AI Gateway' }
@@ -42,6 +43,7 @@ export const skillsData = {
   security: [
     { name: 'Clerk' },
     { name: 'Spring Security' },
+    { name: 'OAuth 2.0' },
     { name: 'JWT' },
     { name: 'Pentest' }
   ],
@@ -128,6 +130,7 @@ export const skillsData = {
       name: 'MotherDuck',
       icon: `<svg aria-hidden="true" class="responsive-svg" viewBox="0 0 24 24" fill="none"><path d="M4 6c0 1.66 3.58 3 8 3s8-1.34 8-3-3.58-3-8-3-8 1.34-8 3m0 0v12c0 1.66 3.58 3 8 3m8-15v5m-5 10v-3m3 3v-6m3 6v-4" stroke="CurrentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`
     },
+    { name: 'ClickHouse' },
     { name: 'SQLite' },
     { name: 'Redis' },
     { name: 'Typesense' }

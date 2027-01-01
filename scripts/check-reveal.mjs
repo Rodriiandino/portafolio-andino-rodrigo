@@ -8,6 +8,7 @@
 // - keyboard focus shows a hidden block at once, without animating it
 // - the red moon turns on, survives a swap and leaves the light theme alone
 // - the skills panel marks the projects of each technology without moving
+// - its rooms open, close and say what is in them on a phone
 // - each verb of the bento phrase opens its panel, and the way over Experience
 //   leads to its item, unfolded
 // - the header hides and the bottom nav shows on scroll (issue fixed in #15)
@@ -313,6 +314,60 @@ try {
       cards.practice > cards.before && cards.filtered < cards.practice,
       `project filters work (${cards.before} → ${cards.practice} → ${cards.filtered})`
     )
+
+    // The tower on a phone: a closed room shows what it has and lets nobody
+    // press it; open, it says there what there is to say, without going away
+    await viewport(390, 844, true)
+    await goto('/')
+    const tower = await evaluate(`(async () => {
+    const wait = () => new Promise(done => setTimeout(done, 500))
+    const rooms = [...document.querySelectorAll('#skills [data-room]')]
+    const open = room => room.querySelector('.room__open')
+    const shut = room => room.querySelector('ul').inert &&
+      open(room).getAttribute('aria-expanded') === 'false'
+    const fails = []
+    const expect = (fine, what) => fine || fails.push(what)
+    expect(rooms.every(shut), 'they start closed')
+    const low = Math.max(...rooms.map(room => room.offsetHeight))
+    expect(low < 90, 'closed, they are low: ' + low)
+    rooms[3].scrollIntoView({ block: 'center', behavior: 'instant' })
+    await wait()
+    for (const room of rooms) {
+      open(room).click()
+      const key = room.querySelector('[data-key]')
+      const top = scrollY
+      key.click()
+      const note = document.querySelector('[data-here]')
+      expect(!shut(room) && room.offsetHeight > low, room.dataset.room + ' opens')
+      expect(room.contains(note) && note.checkVisibility() &&
+        note.firstElementChild.textContent.trim(), room.dataset.room + ' tells')
+      expect(rooms.filter(one => one.matches('[data-lit]')).includes(room),
+        room.dataset.room + ' lights up')
+      expect(Math.abs(scrollY - top) < 2, room.dataset.room + ' stays')
+      open(room).click()
+      expect(shut(room), room.dataset.room + ' closes')
+    }
+    const all = document.querySelector('[data-all]')
+    const says = all.textContent
+    all.click()
+    expect(!rooms.some(shut) && all.textContent !== says, 'all open')
+    all.click()
+    expect(rooms.every(shut) && all.textContent.trim() === says.trim(), 'all close')
+    document.querySelector('.feat [data-go]').click()
+    expect(rooms.filter(one => one.matches('[data-open]')).length === 1,
+      'a link to one opens its room')
+    await wait()
+    document.querySelector('[data-key]').click()
+    expect(rooms.filter(one => one.matches('[data-lit]')).length === 1,
+      'a main one lights up its room')
+    return { rooms: rooms.length, fails }
+  })()`)
+    check(
+      tower.rooms > 0 && tower.fails.length === 0,
+      `the ${tower.rooms} rooms of the tower open and close on a phone` +
+        (tower.fails.length ? `\n    ${tower.fails.join('\n    ')}` : '')
+    )
+    await viewport(1280, 800)
 
     // 3. ClientRouter round trip: `js` and the theme survive both swaps
     await evaluate(`localStorage.setItem('darkMode-portafolio-andino', 'true')`)

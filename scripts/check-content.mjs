@@ -7,6 +7,7 @@ import { ui } from '../src/i18n/ui.js'
 import { phrase } from '../src/i18n/phrase.js'
 import { toys } from '../src/i18n/toys.js'
 import { skillsData } from '../src/data/skills.js'
+import { ROOMS as TOWER } from '../src/data/tower.js'
 import {
   core,
   feats,
@@ -177,6 +178,11 @@ if (JSON.stringify(shape(stack.es)) !== JSON.stringify(shape(stack.en)))
 for (const area of Object.keys(skillsData))
   if (!stack.es.areas[area])
     errors.push(`skills.js "${area}": i18n/stack.js has no name for the area`)
+if (
+  JSON.stringify([...TOWER].sort()) !==
+  JSON.stringify(Object.keys(skillsData).sort())
+)
+  errors.push('data/tower.js: every area of skills.js needs its room, once')
 for (const area of Object.keys(stack.es.areaNotes))
   if (!skillsData[area])
     errors.push(`i18n/stack.js areaNotes "${area}": not an area of skills.js`)

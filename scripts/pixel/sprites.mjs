@@ -35,7 +35,8 @@ export const K = {
   q: '#16b1f0',
   Q: '#0067b8',
   j: '#62b22f',
-  J: '#3c7a1c'
+  J: '#3c7a1c',
+  l: '#e08561'
 }
 export const RELICS = {
   'Next.js': [

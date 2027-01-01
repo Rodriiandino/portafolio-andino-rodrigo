@@ -62,6 +62,10 @@ export const ui = {
     'skills.legend.tool': 'Encendidas: las que van con {name}',
     'skills.legend.pick': 'Tocá una y mirá dónde la usé',
     'skills.tool': 'Con esto trabajo ahí',
+    'skills.rooms.count': 'tecnologías',
+    'skills.rooms.open': 'Abrir todo',
+    'skills.rooms.close': 'Cerrar todo',
+    'skills.rooms.see': 'Detalle',
     'contact.paragraph.1': `¡Hola! Soy Rodrigo Andino, Licenciado en Informática y Tech Lead.
 Me apasiona crear soluciones tecnológicas que realmente aporten valor: plataformas con IA, sistemas RAG, agentes y aplicaciones en tiempo real.`,
     'contact.paragraph.2': `Soy una persona tranquila, curiosa y enfocada en el aprendizaje constante. Disfruto tanto del desarrollo de software como de mantener una vida activa y saludable.`,
@@ -207,6 +211,10 @@ Me gusta enfrentar nuevos desafíos, aprender tecnologías emergentes y trabajar
     'skills.legend.tool': 'Lit: the ones that go with {name}',
     'skills.legend.pick': 'Pick one to see where I used it',
     'skills.tool': 'What I work with there',
+    'skills.rooms.count': 'technologies',
+    'skills.rooms.open': 'Open all',
+    'skills.rooms.close': 'Close all',
+    'skills.rooms.see': 'Details',
     'contact.paragraph.1': `Hey! I'm Rodrigo Andino, a Computer Science graduate and Tech Lead.
 I'm passionate about building technology that delivers real value: AI-powered platforms, RAG systems, AI agents and real-time applications.`,
     'contact.paragraph.2': `I'm a calm and curious person, focused on continuous learning. I enjoy both software development and maintaining an active and healthy lifestyle.`,

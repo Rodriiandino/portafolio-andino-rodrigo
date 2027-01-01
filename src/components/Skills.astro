@@ -13,6 +13,7 @@ import {
   trip,
   withImplied
 } from '../data/stack.js'
+import { ROOM, ROOMS } from '../data/tower.js'
 import { stack } from '../i18n/stack.js'
 import { GLYPHS, relicIndex } from '../../scripts/pixel/logos.mjs'
 import projectsEs from '../data/projects_es.json'
@@ -110,21 +111,16 @@ const stops = trip.map((names, i) => ({
   technologies: names.map(byName)
 }))
 
-// First what he does at work, then the rest in the order of the file
-const { channels, stores, providers, pods, security, ...rest } = skillsData
-const others = Object.entries({
-  channels,
-  stores,
-  providers,
-  pods,
-  security,
-  ...rest
-}).map(([key, skills]) => ({
-  label: areas[key],
-  skills: skills
+// A room of the tower for each area, without the main ones
+const rooms = ROOMS.map(area => ({
+  area,
+  label: areas[area],
+  skills: skillsData[area]
     .filter(({ name }) => !isCore(name))
     .map(({ name }) => byName(name))
 }))
+const areaOf = name =>
+  ROOMS.find(area => skillsData[area].some(skill => skill.name === name))
 
 // Code and the lens over it, for the classic style
 const review =
@@ -178,6 +174,7 @@ const building =
           class='stack__key'
           data-key={id}
           data-name={name}
+          data-area={areaOf(name)}
           data-lit={atWork.has(name) ? '' : undefined}
           aria-pressed='false'
         >
@@ -379,30 +376,76 @@ const building =
       >
         {t('skills.legend.job')}
       </p>
+      <button
+        type='button'
+        class='chip skills__all'
+        data-all
+        data-other={t('skills.rooms.close')}
+      >
+        {t('skills.rooms.open')}
+      </button>
     </div>
-    <dl data-reveal='stagger'>
-      {others.map(({ label, skills }) => (
-        <div>
-          <dt>{label}</dt>
-          {skills.map(({ id, name, note, relic }) => (
-            <dd>
-              <button
-                type='button'
-                class='chip chip--drawn'
-                data-key={id}
-                data-name={name}
-                data-text={name in tools ? undefined : note}
-                data-lit={atWork.has(name) ? '' : undefined}
-                style={`--n:${relic}`}
-                aria-pressed='false'
-              >
-                {name}
-              </button>
-            </dd>
-          ))}
+    <div
+      class='tower'
+      data-tower
+      data-reveal='stagger'
+      style={`--w:${ROOM.width};--h:${ROOM.height};--frames:${ROOM.frames};--rooms:${ROOMS.length}`}
+    >
+      {rooms.map(({ area, label, skills }, i) => (
+        <div
+          class='room'
+          data-room={area}
+          data-lit={
+            skills.some(({ name }) => atWork.has(name)) ? '' : undefined
+          }
+          style={`--i:${i}`}
+        >
+          <div class='room__scene' aria-hidden='true'>
+            <div class='room__art' />
+          </div>
+          <div class='room__head'>
+            <h4>{label}</h4>
+            <span class='room__count' aria-hidden='true'>
+              {skills.length}
+            </span>
+            <button
+              type='button'
+              class='room__open'
+              aria-expanded='false'
+              aria-controls={`room-${area}`}
+              aria-label={`${label}: ${skills.length} ${t('skills.rooms.count')}`}
+            />
+          </div>
+          <ul class='room__list' id={`room-${area}`} role='list'>
+            {skills.map(({ id, name, note, relic }) => (
+              <li>
+                <button
+                  type='button'
+                  class='chip chip--drawn'
+                  data-key={id}
+                  data-name={name}
+                  data-text={name in tools ? undefined : note}
+                  data-lit={atWork.has(name) ? '' : undefined}
+                  style={`--n:${relic}`}
+                  aria-pressed='false'
+                >
+                  {name}
+                </button>
+              </li>
+            ))}
+          </ul>
         </div>
       ))}
-    </dl>
+    </div>
+    {/* On small screens the panel is far: the script puts this under the one
+        chosen, in its room */}
+    <div class='room__note' data-here hidden>
+      <p></p>
+      <button type='button' class='chip' data-see>
+        {t('skills.rooms.see')}
+        <span aria-hidden='true'>↑</span>
+      </button>
+    </div>
   </div>
 </section>
 
@@ -1092,33 +1135,200 @@ const building =
     border-radius: 0;
   }
 
-  .skills__more dl {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 2.5rem;
+  /* Only the rooms that are closed, on small screens, need it */
+  .skills__all {
+    display: none;
   }
 
-  .skills__more dl > div {
+  /* A tower, with a room for each area (scripts/pixel/tower.mjs). Here each one
+     is a card; on small screens they are its floors, one over the other */
+  .tower {
+    --px: 3px;
+    --scene: url('../assets/tower-light.svg');
+    --strip: 1;
+    --wall: #dcebf3;
+    --on-wall: #06283d;
+    --floor: #8fc0d8 0 calc(2 * var(--px));
+    /* From its right edge to the end of the drawing */
+    --out: 0px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  :global([data-theme='dark']) .tower {
+    --scene: url('../assets/tower-dark.svg');
+    --wall: #18212d;
+    --on-wall: #f1fcfd;
+    --floor: #3d5d73 0 calc(2 * var(--px));
+  }
+
+  /* The wall and its stones, as in scripts/pixel/props.mjs */
+  :global([data-style='pixel']) .tower {
+    --scene: url('../assets/pixel/tower-night.webp');
+    --strip: var(--frames);
+    --wall: #101844;
+    --stone: #28367c;
+    --on-wall: #f7f3e4;
+    --floor: #28367c 0 var(--px), #3c52a6 0 calc(2 * var(--px));
+    image-rendering: pixelated;
+  }
+
+  :global([data-style='pixel'][data-moon='blood']) .tower {
+    --scene: url('../assets/pixel/tower-blood.webp');
+    --wall: #1c0a14;
+    --stone: #51182b;
+    --floor: #51182b 0 var(--px), #762438 0 calc(2 * var(--px));
+  }
+
+  :global([data-style='pixel'][data-theme='light']) .tower {
+    --scene: url('../assets/pixel/tower-dawn.webp');
+    --wall: #5d3746;
+    --stone: #c9966e;
+    --floor: #c9966e 0 var(--px), #e0b685 0 calc(2 * var(--px));
+  }
+
+  .room {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 5px solid var(--dark-background);
+    border-radius: var(--border-radius);
+    background: linear-gradient(180deg, var(--dark-blue) 50%, var(--black));
+    box-shadow: var(--shadow-elevation-medium);
+  }
+
+  /* The tools are many, and the last row has two places */
+  .room:last-child {
+    grid-column: span 2;
+  }
+
+  .room__scene {
+    position: relative;
+    flex: none;
+    height: calc(var(--h) * var(--px));
+    overflow: hidden;
+    background: linear-gradient(0deg, var(--floor), var(--wall) 0);
+    transition: filter 0.35s ease-out;
+  }
+
+  /* The name goes over the wall, and there it has no bricks: they start before
+     the first thing, 52 drawn pixels in */
+  .room__scene::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 calc(2 * var(--px));
+    background: linear-gradient(
+      270deg,
+      var(--wall) var(--out),
+      transparent calc(var(--out) + 3 * var(--px))
+        var(--clear, calc(var(--out) + 66 * var(--px))),
+      var(--wall) calc(var(--out) + 100 * var(--px))
+    );
+  }
+
+  .room__art {
+    position: absolute;
+    right: var(--out);
+    bottom: 0;
+    width: calc(var(--w) * var(--px));
+    height: 100%;
+    overflow: hidden;
+  }
+
+  /* All the rooms come in one image, and the frames of each side by side */
+  .room__art::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: calc(100% * var(--strip));
+    background: var(--scene) 0 calc(var(--i) * var(--h) * var(--px) * -1) / 100%
+      calc(var(--rooms) * var(--h) * var(--px)) no-repeat;
+  }
+
+  /* Its lights go out when nothing in it goes with the chosen one */
+  :global(html.js) .room:not([data-lit]) .room__scene {
+    filter: brightness(0.55) saturate(0.5);
+  }
+
+  :global(html.js[data-theme='light']:not([data-style='pixel']))
+    .room:not([data-lit])
+    .room__scene {
+    filter: saturate(0.35) opacity(0.6);
+  }
+
+  /* They move for a while as they light up, and with the mouse over */
+  @media (prefers-reduced-motion: no-preference) {
+    :global([data-style='pixel'] [data-revealed])
+      .room[data-lit]
+      .room__art::before {
+      animation: frames 1.2s steps(4) 3;
+    }
+
+    :global([data-style='pixel']) .room[data-open] .room__art::before {
+      animation: frames-open 1.2s steps(4) 3;
+    }
+
+    @media (hover: hover) {
+      :global([data-style='pixel']) .room:hover .room__art::before {
+        animation: frames-over 1.2s steps(4) 4;
+      }
+    }
+  }
+
+  @keyframes frames {
+    to {
+      transform: translateX(-100%);
+    }
+  }
+
+  /* The same, by another name: that starts it again */
+  @keyframes frames-open {
+    to {
+      transform: translateX(-100%);
+    }
+  }
+
+  @keyframes frames-over {
+    to {
+      transform: translateX(-100%);
+    }
+  }
+
+  .room__head {
+    position: absolute;
+    inset: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    height: calc(var(--h) * var(--px));
+    padding-inline: 1.1rem;
+    color: var(--on-wall);
+  }
+
+  .room__head h4 {
+    max-width: 9.5rem;
+    font-size: var(--step-0);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .room__count,
+  .room__open {
+    display: none;
+  }
+
+  .room__list {
     display: flex;
     flex-wrap: wrap;
-    align-content: start;
     gap: 0.5rem;
-    padding-block: 0.75rem 1rem;
-    border-bottom: 1px solid
-      color-mix(in srgb, var(--light-blue) 20%, transparent);
+    padding: 1rem;
     font-size: var(--step--1);
   }
 
-  /* The last one has no pair */
-  .skills__more dl > div:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-    border-bottom: 0;
-  }
-
-  .skills__more dt {
-    width: 100%;
-    color: var(--light-blue);
-    font-weight: 600;
+  .room__note {
+    display: none;
   }
 
   .chip {
@@ -1177,9 +1387,217 @@ const building =
     }
   }
 
+  @media (min-width: 900px) and (max-width: 1099px) {
+    .tower {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
   @media (max-width: 899px) {
-    .skills__more dl {
+    .skills__bar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      column-gap: 0.5rem;
+    }
+
+    .skills__legend {
+      grid-row: 2;
+      grid-column: 1 / -1;
+    }
+
+    :global(html.js) .skills__all {
+      display: inline-flex;
+    }
+
+    /* One tower: the floors share its walls */
+    :global(html.js) .tower {
+      --out: 2.25rem;
+    }
+
+    .tower {
+      --px: 2px;
       grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+      margin-top: 0.75rem;
+      border: 3px solid var(--dark-background);
+      border-radius: 1.25rem;
+      overflow: clip;
+      box-shadow: var(--shadow-elevation-medium);
+    }
+
+    .room,
+    .room:last-child {
+      grid-column: auto;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    /* With its battlements */
+    :global([data-style='pixel']) .tower {
+      position: relative;
+      margin-top: 1.5rem;
+      border: solid var(--stone);
+      border-width: 6px 4px 4px;
+      border-radius: 0;
+      overflow: visible;
+      box-shadow: none;
+    }
+
+    :global([data-style='pixel']) .tower::before {
+      content: '';
+      position: absolute;
+      inset: -16px -4px auto;
+      height: 12px;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--stone) 0 14px,
+        transparent 14px 24px
+      );
+    }
+
+    .room__head h4 {
+      max-width: none;
+      font-size: 1rem;
+      text-shadow:
+        0 0 3px var(--wall),
+        0 0 6px var(--wall);
+      transition: translate 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Closed, it shows what is inside in one line; its button covers it all */
+    :global(html.js) .room__head {
+      align-items: start;
+      padding: 0.75rem 1rem;
+    }
+
+    :global(html.js) .room__count {
+      position: absolute;
+      top: 0.8rem;
+      right: 0;
+      display: block;
+      width: 2.5rem;
+      font-size: 0.875rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    :global(html.js) .room__open {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: block;
+      border: 0;
+      background: none;
+      color: inherit;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .room__open:focus-visible {
+      outline-offset: -3px;
+    }
+
+    .room__open::after {
+      content: '';
+      position: absolute;
+      top: 2.5rem;
+      right: 0.9rem;
+      width: 10px;
+      height: 10px;
+      border: solid currentColor;
+      border-width: 0 2.5px 2.5px 0;
+      rotate: 45deg;
+      transform-origin: 65% 65%;
+      transition: rotate 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .room[data-open] .room__open::after {
+      rotate: 225deg;
+    }
+
+    .room[data-open] h4 {
+      translate: 0 0.7rem;
+    }
+
+    .room__list .chip {
+      min-height: 2.5rem;
+    }
+
+    :global(html.js) .room:not([data-open]) .room__list {
+      position: absolute;
+      top: 2.45rem;
+      left: 1rem;
+      flex-wrap: nowrap;
+      gap: 0.35rem;
+      width: calc(100% - 4.25rem - 66 * var(--px));
+      padding: 0;
+      overflow: hidden;
+      color: var(--on-wall);
+      font-size: 0.8125rem;
+      mask-image: linear-gradient(90deg, #000 80%, transparent);
+    }
+
+    :global(html.js) .room:not([data-open]) .chip {
+      gap: 0;
+      min-height: 0;
+      padding: 0;
+      border: 0;
+      background: none;
+      box-shadow: none;
+      color: inherit;
+      white-space: nowrap;
+    }
+
+    :global(html.js) .room:not([data-open]) li:not(:last-child) .chip::after {
+      content: ',';
+    }
+
+    :global(html.js[data-style='pixel']) .room:not([data-open]) .chip {
+      font-size: 0;
+    }
+
+    /* What was inside comes out, one after the other */
+    @media (prefers-reduced-motion: no-preference) {
+      .room[data-open] li {
+        animation: out 0.35s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+      }
+
+      .room[data-open] li:nth-child(3n + 2) {
+        animation-delay: 40ms;
+      }
+
+      .room[data-open] li:nth-child(3n) {
+        animation-delay: 80ms;
+      }
+
+      .room[data-open] li:nth-child(n + 4) {
+        animation-delay: 120ms;
+      }
+
+      .room[data-open] li:nth-child(n + 7) {
+        animation-delay: 160ms;
+      }
+    }
+
+    .room__note:not([hidden]) {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin: 0 1rem 1rem;
+      padding: 0.75rem 0 0;
+      border-top: 1px solid
+        color-mix(in srgb, var(--light-blue) 35%, transparent);
+      font-size: 0.9375rem;
+      line-height: 1.35;
+    }
+
+    .room__note .chip {
+      flex: none;
+      padding-inline: 0.75rem;
     }
 
     /* No room for the text beside the fire: it goes above. 74 pixels at 3 */
@@ -1201,6 +1619,13 @@ const building =
 
     .camp__fire {
       left: 50%;
+    }
+  }
+
+  @keyframes out {
+    from {
+      opacity: 0;
+      translate: 0 -0.75rem;
     }
   }
 
@@ -1280,6 +1705,17 @@ const building =
     }
   }
 
+  /* The longest names reach the drawing: it fades a little before */
+  @media (max-width: 379px) {
+    .tower {
+      --clear: calc(var(--out) + 42 * var(--px));
+    }
+
+    .room__head h4 {
+      font-size: 0.9375rem;
+    }
+  }
+
   @media (max-width: 359px) {
     .stack__key {
       padding: 0.2rem;
@@ -1289,6 +1725,8 @@ const building =
 
   @media (prefers-reduced-motion: reduce) {
     .chip,
+    .room *,
+    .room *::after,
     .stack *,
     .stack *::before,
     .stack *::after {
