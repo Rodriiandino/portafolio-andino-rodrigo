@@ -13,6 +13,7 @@ import {
   shelves,
   feats,
   job,
+  portfolio,
   projectUses,
   thesis,
   tools,
@@ -152,6 +153,7 @@ const skills = Object.values(skillsData).flat()
 const known = new Set(skills.map(({ name }) => name))
 const used = withImplied([
   ...job,
+  ...portfolio,
   ...thesis,
   ...projects.es
     .filter(project => !project.archived)
@@ -170,10 +172,12 @@ for (const name of core)
   if (!used.has(name)) errors.push(`stack.js "${name}": nothing would light up`)
 for (const name of [
   ...job,
+  ...portfolio,
   ...thesis,
   ...Object.keys(stack.es.notes),
   ...Object.values(tools).flat(),
-  ...feats.pods.uses
+  ...feats.pods.uses,
+  ...feats.coding.uses
 ])
   if (!known.has(name)) errors.push(`stack.js "${name}": not in skills.js`)
 for (const name of used)

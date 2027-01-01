@@ -23,8 +23,22 @@ export const skillsData = {
       name: 'Vector Search',
       icon: `<svg aria-hidden="true" class="responsive-svg" viewBox="0 0 24 24" fill="none"><path d="M3 19a2 2 0 1 0 4 0 2 2 0 1 0-4 0M17 5a2 2 0 1 0 4 0 2 2 0 1 0-4 0m-7 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0m-3.5 5.5 4-4m3-3 4-4M3 5h4M5 3v4m12 12h4" stroke="CurrentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`
     },
-    { name: 'Spring AI' },
-    { name: 'Claude Code' }
+    { name: 'Spring AI' }
+  ],
+  // How he builds with AI: the agents that write code, and what they work with
+  aiCoding: [
+    { name: 'Claude Code' },
+    { name: 'Codex' },
+    {
+      name: 'AGENTS.md',
+      icon: `<svg aria-hidden="true" class="responsive-svg" viewBox="0 0 24 24" fill="none"><path d="M14 3v4a1 1 0 0 0 1 1h4m-2 13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2M9 12h6m-6 4h4" stroke="CurrentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+    },
+    {
+      name: 'Agent Skills',
+      icon: `<svg aria-hidden="true" class="responsive-svg" viewBox="0 0 24 24" fill="none"><path d="M12 6.5A7 7 0 0 0 3 6v13a7 7 0 0 1 9 .5A7 7 0 0 1 21 19V6a7 7 0 0 0-9 .5m0 0v13M6 10h3m-3 4h3m6-4h3m-3 4h3" stroke="CurrentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+    },
+    { name: 'Subagents' },
+    { name: 'Hooks' }
   ],
   providers: [
     { name: 'OpenAI' },

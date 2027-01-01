@@ -227,3 +227,28 @@ export function crate(b, m, x, y, w, h) {
   b.box(x, y - h, w, 1, m.wood[2])
   b.box(x, y - 1, w, 1, m.wood[0])
 }
+
+// An agent: a head with a screen for a face, and its body. `look` moves its eyes
+export function robot(b, m, x, y, body, lamp, look = 0) {
+  b.box(x + 5, y - 3, 1, 3, m.metal[1])
+  b.oval(x + 5, y - 4, 1.2, 1.2, lamp)
+  b.box(x, y, 11, 8, body, 1)
+  b.box(x + 1, y + 2, 9, 4, m.dark)
+  for (const a of [3, 7]) b.box(x + a + look, y + 3, 1, 2, m.screen)
+  b.box(x + 2, y + 9, 7, 6, body)
+  b.box(x + 4, y + 11, 3, 2, lamp)
+  for (const a of [2, 7]) b.box(x + a, y + 15, 2, 3, m.metal[0])
+}
+
+// Something that is fine
+export function tick(b, m, x, y) {
+  b.oval(x, y, 3.4, 3.4, GREEN)
+  b.line(
+    [
+      [x - 2, y],
+      [x, y + 2],
+      [x + 2, y - 2]
+    ],
+    m.paper
+  )
+}

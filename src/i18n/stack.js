@@ -1,6 +1,6 @@
 // Texts of the Skills section that go with data: the name of each area of
 // skills.js, a sentence for what the lights of a technology cannot tell, the
-// two things that stand out and the trip of a message through NotChatbot (its
+// things that stand out and the trip of a message through NotChatbot (its
 // stops are in data/stack.js). The sentences say what a technology is there for,
 // not the detail of his work on it: any list of it would fall short.
 // Same shape in both languages: check:content compares them.
@@ -10,6 +10,7 @@ export const stack = {
       channels: 'Redes sociales',
       stores: 'Tiendas online',
       aiAgents: 'IA & Agentes',
+      aiCoding: 'Desarrollo con IA',
       providers: 'Proveedores de IA',
       pods: 'Pods con GPU',
       security: 'Seguridad',
@@ -39,6 +40,14 @@ export const stack = {
       MotherDuck: 'Analítica sobre bases OLAP.',
       ClickHouse: 'Una base OLAP, para analítica.',
       Anthropic: 'Los modelos Claude.',
+      'Claude Code': 'El agente con el que programo.',
+      Codex: 'El agente de programación de OpenAI.',
+      'AGENTS.md': 'Las reglas de un proyecto, escritas para cualquier agente.',
+      'Agent Skills':
+        'Guías que el agente abre cuando el tema lo pide: diseño, SEO, imágenes.',
+      Subagents:
+        'Cada uno revisa lo suyo: SEO, accesibilidad, rendimiento, contenido.',
+      Hooks: 'Controles que corren solos con cada edición del agente.',
       'OAuth 2.0': 'Para conectar cuentas de otros servicios con permiso.',
       Pentest: 'Preparación para pentest y mejoras de seguridad.',
       VSCode: 'Mi editor para la web.',
@@ -48,6 +57,12 @@ export const stack = {
     },
     // What stands out, in view under the panel (`feats` in data/stack.js)
     feats: {
+      coding: {
+        title: 'Desarrollo con agentes de IA',
+        text: 'Les doy reglas, guías y controles para que cada cambio llegue revisado y probado. Este portafolio está hecho así, y se puede ver cómo.',
+        label: 'Con',
+        link: 'Ver la configuración en GitHub'
+      },
       review: {
         title: 'Creé un revisor de código con IA',
         text: 'Automaticé y optimicé todo el proceso de revisión de pull requests en NotChatbot.',
@@ -74,6 +89,7 @@ export const stack = {
       channels: 'Social networks',
       stores: 'Online stores',
       aiAgents: 'AI & Agents',
+      aiCoding: 'Building with AI',
       providers: 'AI providers',
       pods: 'GPU pods',
       security: 'Security',
@@ -101,6 +117,14 @@ export const stack = {
       MotherDuck: 'Analytics on OLAP databases.',
       ClickHouse: 'An OLAP database, for analytics.',
       Anthropic: 'The Claude models.',
+      'Claude Code': 'The agent I code with.',
+      Codex: "OpenAI's coding agent.",
+      'AGENTS.md': 'The rules of a project, written for any agent.',
+      'Agent Skills':
+        'Guides the agent opens when the task calls for them: design, SEO, images.',
+      Subagents:
+        'Each one reviews its own: SEO, accessibility, performance, content.',
+      Hooks: 'Checks that run by themselves on every edit of the agent.',
       'OAuth 2.0': 'To connect accounts of other services with permission.',
       Pentest: 'Pentest readiness and security improvements.',
       VSCode: 'My editor for the web.',
@@ -109,6 +133,12 @@ export const stack = {
       Figma: 'To design an interface before coding it.'
     },
     feats: {
+      coding: {
+        title: 'Building with AI agents',
+        text: 'I give them rules, guides and checks so every change arrives reviewed and tested. This portfolio is made that way, and you can see how.',
+        label: 'With',
+        link: 'See the setup on GitHub'
+      },
       review: {
         title: 'I built an AI code reviewer',
         text: 'I automated and optimized the whole pull request review process at NotChatbot.',

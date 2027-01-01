@@ -216,7 +216,7 @@ try {
     keys.forEach(key => {
       key.click()
       lit[key.textContent.trim()] = [
-        ...root.querySelectorAll('a[data-on]:not([href="#experience"])')
+        ...root.querySelectorAll('a[data-on][href*="/projects/"]')
       ].length
       if (root.offsetHeight !== height) moved++
       if (document.querySelectorAll('#skills [aria-pressed=true]').length === 1)

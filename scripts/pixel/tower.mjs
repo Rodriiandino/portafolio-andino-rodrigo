@@ -21,6 +21,8 @@ import {
   letter,
   pixelStuff,
   pixels,
+  robot,
+  tick,
   up
 } from './brush.mjs'
 import { Canvas, hash } from './canvas.mjs'
@@ -306,6 +308,50 @@ const draw = {
     )
     for (let i = 0; i < 3; i++)
       b.box(83 + i * 5, 9 - (f === i + 1 ? 1 : 0), 2, 2, [PINK, BLUE, GREEN][i])
+  },
+
+  // The agent, its terminal and the one that reviews
+  aiCoding(b, m, f) {
+    b.glow(85, 14, 26, 20, m.screen, 0.35)
+    b.box(70, 2, 32, 22, m.metal, 1)
+    b.box(72, 4, 28, 18, m.dark)
+    b.line(
+      [
+        [74, 6],
+        [76, 8],
+        [74, 10]
+      ],
+      ORANGE
+    )
+    for (const [i, [x, w, color]] of [
+      [79, 13, ORANGE],
+      [76, 17, BLUE],
+      [76, 10, PURPLE],
+      [74, 15, MINT]
+    ].entries())
+      if (!f || i <= f) b.box(x, 8 + i * 3, w, 1, color)
+    b.box(84, 24, 4, 3, m.metal[0])
+    b.box(66, 27, 40, 2, m.wood)
+    for (const x of [68, 101]) b.box(x, 29, 3, 5, m.wood[0])
+    robot(
+      b,
+      m,
+      54,
+      16 - (f % 2),
+      ['#8a3b22', '#c2603f', CLAY, '#ffb091'],
+      LIGHT,
+      1
+    )
+    robot(
+      b,
+      m,
+      105,
+      16 - (f === 2 ? 1 : 0),
+      ['#1c3bb0', '#3d6df0', BLUE],
+      MINT,
+      -1
+    )
+    tick(b, m, 110, 6 - (f === 3 ? 1 : 0))
   },
 
   // The easel, with a page on it

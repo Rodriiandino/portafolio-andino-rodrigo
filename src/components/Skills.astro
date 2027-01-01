@@ -8,6 +8,7 @@ import {
   core,
   feats,
   job,
+  portfolio,
   projectUses,
   shelves,
   thesis,
@@ -46,8 +47,14 @@ const places = [
     name: project.title.split(' | ')[0],
     href: `${home}projects/${convertTitleToURL(project.title)}/`,
     uses: projectUses(project),
+    project: true,
     accent: project.accent
   })),
+  {
+    name: t('skills.light.portfolio'),
+    href: '#ai-coding',
+    uses: new Set(portfolio)
+  },
   {
     name: t('skills.light.thesis'),
     href: '#experience',
@@ -73,11 +80,12 @@ const names = [
 
 const technologies = names.map((name, id) => {
   const where = places.filter(place => place.uses.has(name))
-  const count = where.filter(place => place.href !== '#experience').length
+  const count = where.filter(place => place.project).length
   const at = [
     count === 1 && t('skills.where.project'),
     count > 1 && t('skills.where.projects').replace('{count}', String(count)),
     where.includes(places[0]) && t('skills.where.job'),
+    where.includes(places.at(-2)) && t('skills.where.portfolio'),
     where.includes(places.at(-1)) && t('skills.where.thesis')
   ].filter(Boolean)
   return {
@@ -379,6 +387,46 @@ const building =
             </li>
           ))}
         </ul>
+      </div>
+    </div>
+    <div class='feat feat--wide' id='ai-coding' data-reveal='up'>
+      <div
+        class='scene scene--wide'
+        style={stageOf('coding')}
+        aria-hidden='true'
+      >
+        <div class='scene__art' />
+      </div>
+      <h3>{featTexts.coding.title}</h3>
+      <p class='feat__text'>{featTexts.coding.text}</p>
+      <div class='feat__more'>
+        <p class='feat__label' id='feat-coding'>
+          {featTexts.coding.label}
+        </p>
+        <ul class='feat__list' role='list' aria-labelledby='feat-coding'>
+          {feats.coding.uses.map(byName).map(({ id, name, relic }) => (
+            <li>
+              <button
+                type='button'
+                class='chip chip--drawn'
+                data-go={id}
+                style={`--n:${relic}`}
+              >
+                {name}
+              </button>
+            </li>
+          ))}
+        </ul>
+        <a
+          class='chip feat__link'
+          href={feats.coding.href}
+          target='_blank'
+          rel='noopener noreferrer'
+          aria-label={`${featTexts.coding.link} (${t('a11y.newTab')})`}
+        >
+          {featTexts.coding.link}
+          <Arrow to='out' />
+        </a>
       </div>
     </div>
   </div>
@@ -1154,6 +1202,60 @@ const building =
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
+  }
+
+  .feat__link {
+    margin-top: 0.75rem;
+  }
+
+  /* The third one takes the whole row: its scene with what it says beside it,
+     and under them what he works with */
+  @media (min-width: 900px) {
+    .feat--wide {
+      grid-column: 1 / -1;
+      scroll-margin-top: 2rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      grid-template-rows: 1fr auto auto 1fr auto;
+      column-gap: 0;
+    }
+
+    .feat--wide > .scene {
+      grid-row: 1 / 5;
+      align-self: start;
+    }
+
+    .feat--wide h3 {
+      grid-area: 2 / 2;
+      margin-top: 0;
+    }
+
+    .feat--wide .feat__text {
+      grid-area: 3 / 2;
+    }
+
+    .feat--wide .feat__more {
+      grid-area: 5 / 1 / auto / -1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 1rem;
+      margin-block: 0.5rem 1.25rem;
+    }
+
+    .feat--wide :is(.feat__label, .feat__link) {
+      margin-block: 0;
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .feat--wide .feat__link {
+      margin-inline-start: auto;
+    }
+
+    .feat--wide > .scene {
+      --px: 4px;
+    }
   }
 
   .trip {

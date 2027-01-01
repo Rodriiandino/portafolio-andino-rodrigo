@@ -8,6 +8,7 @@ export const ROOMS = [
   'pods',
   'security',
   'aiAgents',
+  'aiCoding',
   'frontEnd',
   'backEnd',
   'databases',
@@ -20,7 +21,8 @@ export const ROOMS = [
 export const ROOM = { width: 120, height: 36, frames: 4 }
 
 // The scenes at the top of the section, which tell what their card says: the
-// places a message goes through, the code reviewer and the pods. They are wide,
+// places a message goes through, the code reviewer, the pods and the workshop
+// where the agents build. They are wide,
 // and the middle is what a phone shows. Drawn in scripts/pixel/stage.mjs
-export const STAGES = ['trip', 'review', 'pods']
+export const STAGES = ['trip', 'review', 'pods', 'coding']
 export const STAGE = { width: 200, height: 46, frames: 4 }

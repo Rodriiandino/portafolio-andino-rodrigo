@@ -19,6 +19,8 @@ import {
   letter,
   pixelStuff,
   pixels,
+  robot,
+  tick,
   up
 } from './brush.mjs'
 import { Canvas, bayer, hash } from './canvas.mjs'
@@ -345,6 +347,80 @@ const draw = {
     }
     flame(b, 10, 20, 5, f)
     b.box(9, 20, 2, 9, m.wood[1])
+  },
+
+  // The workshop: the rules on the wall, the agent that writes, the helpers
+  // that review and the gate nothing crosses without its check
+  coding(b, m, f) {
+    const body = ['#8a3b22', '#c2603f', CLAY, '#ffb091']
+    // The rules
+    b.box(20, 3, 28, 3, m.wood)
+    b.box(22, 5, 24, 28, m.paper)
+    b.box(20, 32, 28, 3, m.wood)
+    b.box(25, 8, 13, 2, m.cloth[1])
+    for (let i = 0; i < 4; i++) {
+      const read = f ? i < f : true
+      b.box(25, 13 + i * 5, 3, 3, read ? GREEN : m.metal[1])
+      b.box(30, 14 + i * 5, [12, 9, 13, 7][i], 1, m.line)
+    }
+    // The agent, at its terminal
+    b.glow(79, 17, 30, 24, m.screen, 0.35)
+    b.box(63, 3, 36, 26, m.metal, 1)
+    b.box(65, 5, 32, 22, m.dark)
+    b.box(65, 5, 32, 3, m.metal[0])
+    for (const [i, color] of [RED, YELLOW, GREEN].entries())
+      b.box(67 + i * 3, 6, 1, 1, color)
+    const lines = [
+      [67, 12, ORANGE],
+      [69, 17, BLUE],
+      [69, 11, PURPLE],
+      [67, 20, MINT]
+    ]
+    lines.forEach(([x, w, color], i) => {
+      if (!f || i <= f) b.box(x, 11 + i * 4, w, 1, color)
+    })
+    b.box(79, 29, 4, 3, m.metal[0])
+    b.box(54, 32, 49, 3, m.wood)
+    for (const x of [56, 98]) b.box(x, 35, 3, 9, m.wood[0])
+    b.box(74, 31, 16, 1, m.metal[2])
+    robot(b, m, 54, 14 - (f % 2), body, LIGHT, 1)
+    // What it makes goes along, from one helper to the next
+    b.box(104, 40, 62, 2, m.metal)
+    for (let x = 104; x < 164; x += 8) b.box(x + f * 2, 41, 4, 1, m.metal[0])
+    for (const [i, [x, color]] of [
+      [106, ['#1c3bb0', '#3d6df0', BLUE]],
+      [123, ['#5b21b6', PURPLE, '#a78bfa']],
+      [140, ['#0b5d46', '#12966b', MINT]]
+    ].entries()) {
+      robot(b, m, x, 14 - (f === i + 1 ? 2 : 0), color, LIGHT, i - 1)
+      b.box(x + 1 + f * 4, 34, 7, 6, m.paper)
+      b.box(x + 2 + f * 4, 36, 4, 1, color[1])
+    }
+    // The lens of the first, the bolt of the second, the eye of the third
+    b.oval(119, 24, 2.6, 2.6, YELLOW)
+    b.oval(119, 24, 1.4, 1.4, '#ffffff')
+    b.poly(
+      [
+        [137, 20],
+        [133, 26],
+        [136, 26],
+        [134, 31],
+        [139, 24],
+        [136, 24]
+      ],
+      YELLOW
+    )
+    // The gate
+    b.box(157, 8, 24, 36, m.stone)
+    for (let a = 0; a < 24; a += 6) b.box(157 + a, 5, 3, 3, m.stone[2])
+    b.oval(168.5, 27, 7, 7, m.dark)
+    b.box(162, 27, 14, 17, m.dark)
+    for (const x of [164, 168, 172])
+      b.box(x, 21, 1, [23, 14, 9, 6][f], m.wood[2])
+    b.glow(168, 14, 11, 9, GREEN, 0.5)
+    tick(b, m, 168, 14)
+    flame(b, 189, 24, 5, f)
+    b.box(188, 24, 2, 9, m.wood[1])
   }
 }
 

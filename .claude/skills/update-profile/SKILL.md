@@ -20,7 +20,7 @@ El perfil está repartido en varios archivos y cada texto existe en dos idiomas.
 | El camino sobre Experiencia (qué pasó a la par de qué) | `src/data/way.js` y `way.*` en `ui.js`; el trabajo actual lleva `id: notchatbot` en `experience_*.json`: si cambia, mover el `id` |
 | Lo que cuenta cada verbo de la frase del bento, y sus favoritos | `src/i18n/phrase.js` |
 | Tecnologías (sección Skills) | `src/data/skills.js`: una lista por área (`{ name, icon }`, SVG inline con `stroke="CurrentColor"`; `icon` solo si se dibuja). Las nueve de los estantes, en `shelves` de `src/data/stack.js`; también llevan `icon` las que nombra `tools` |
-| Trabajo actual en el panel de Tecnologías | `skills.light.job` en `ui.js`; las listas `job` (nombradas en `experience_*.json` o confirmadas por Rodrigo), `thesis` (las que usa su repo) y `trip` (el viaje de un mensaje) de `src/data/stack.js`; las frases y los nombres de las áreas, en `src/i18n/stack.js` |
+| Trabajo actual en el panel de Tecnologías | `skills.light.job` en `ui.js`; las listas `job` (nombradas en `experience_*.json` o confirmadas por Rodrigo), `portfolio` (las que usa este repo), `thesis` (las que usa su repo) y `trip` (el viaje de un mensaje) de `src/data/stack.js`; las frases y los nombres de las áreas, en `src/i18n/stack.js` |
 | `<title>` y description de la home | `src/components/page/Page.astro` → `locales.es` / `locales.en` |
 | Keywords, og:site_name, alt de OG | `src/components/SEO.astro` |
 | CV | Un PDF por idioma en Google Drive: reemplazá el archivo ahí ("Administrar versiones") y el link sigue igual. Los links, en `CV_URL` de `src/lib/site.js` |

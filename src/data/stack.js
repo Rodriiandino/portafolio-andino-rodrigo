@@ -3,6 +3,7 @@
 // source:
 // - projects: their `technologies`, read at build time (practice ones are out)
 // - `job`: what `experience_*.json` names about NotChatbot, or Rodrigo confirmed
+// - `portfolio`: what this repository uses, in public view
 // - `thesis`: what its repository uses; the text of the degree names the main ones
 // The panel says where by itself. What else there is to say about one is a
 // sentence of i18n/stack.js. Not everything he touched is here: the basic ones
@@ -91,18 +92,44 @@ export const thesis = [
   'Redis'
 ]
 
+// This site. How it is made is in its repository: .claude, AGENTS.md, .mcp.json
+export const portfolio = [
+  'Claude Code',
+  'AGENTS.md',
+  'Agent Skills',
+  'Subagents',
+  'Hooks',
+  'MCP',
+  'Astro',
+  'Vercel',
+  'Git',
+  'GitHub'
+]
+
 // The programs he works in: no project says it used them, so instead of lights
 // they show what he works with there. Without this they could not be chosen
 export const tools = {
   VSCode: ['TypeScript', 'React', 'Next.js', 'Astro'],
   'IntelliJ IDEA': ['Java', 'Spring Boot', 'Spring Security'],
   'Android Studio': ['Java'],
-  Figma: ['CSS', 'Tailwind CSS']
+  Figma: ['CSS', 'Tailwind CSS'],
+  Codex: ['AGENTS.md', 'Agent Skills', 'MCP']
 }
 
 // What stands out from his work, in view under the panel: its texts are in
 // i18n/stack.js. `like` are products that do the same; `uses`, what it runs on
 export const feats = {
+  coding: {
+    uses: [
+      'Claude Code',
+      'Codex',
+      'AGENTS.md',
+      'Agent Skills',
+      'Subagents',
+      'Hooks'
+    ],
+    href: 'https://github.com/Rodriiandino/portafolio-andino-rodrigo/tree/main/.claude'
+  },
   review: {
     like: {
       Greptile: 'https://www.greptile.com/',
