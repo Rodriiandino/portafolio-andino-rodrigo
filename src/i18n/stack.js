@@ -19,6 +19,8 @@ export const stack = {
       infrastructure: 'Infraestructura',
       else: 'Herramientas'
     },
+    // The nine main ones
+    shelves: { frontEnd: 'Front-end', ai: 'IA', backEnd: 'Back-end y datos' },
     // For the ones of an area without a sentence of their own
     areaNotes: {
       channels: 'Un canal del CRM que lidero.',
@@ -81,6 +83,7 @@ export const stack = {
       infrastructure: 'Infrastructure',
       else: 'Tools'
     },
+    shelves: { frontEnd: 'Front-end', ai: 'AI', backEnd: 'Back end and data' },
     areaNotes: {
       channels: 'A channel of the CRM I lead.',
       stores: 'It connects to the CRM I lead.',

@@ -26,6 +26,14 @@ import {
 } from './pixel/scenes.mjs'
 import { ICONS, K } from './pixel/sprites.mjs'
 import { walker, way } from './pixel/way.mjs'
+import {
+  bricks,
+  courier,
+  courierClassic,
+  halo,
+  stage,
+  stageClassic
+} from './pixel/stage.mjs'
 import { study } from './pixel/study.mjs'
 import { studyClassic } from './pixel/study-classic.mjs'
 import { tower, towerClassic } from './pixel/tower.mjs'
@@ -150,6 +158,8 @@ const images = {
   'dissolve-left': dissolve({ width: 40, height: 8, side: 'left' }),
   'dissolve-right': dissolve({ width: 40, height: 8, side: 'right' }),
   relics: sheet(relics),
+  courier: courier(),
+  halo: halo(),
   icons: sheet(ICONS),
   // In the order of the verbs (src/i18n/phrase.js)
   verbs: sheet(
@@ -181,6 +191,8 @@ for (const [name, palette] of Object.entries(palettes)) {
   images[`way-${name}-tall`] = wayTall(palette, name)
   images[`study-${name}`] = study(palette, name)
   images[`tower-${name}`] = tower(name)
+  images[`stage-${name}`] = stage(name)
+  images[`bricks-${name}`] = bricks(name)
   images[`walker-${name}`] = walker(palette, name)
   images[`walls-${name}`] = walls(palette, { width: 640, height: 66 })
   images[`orbit-${name}`] = orbit(palette, { width: 160, height: 72 })
@@ -219,7 +231,9 @@ for (const theme of ['light', 'dark']) {
   asset(`way-${theme}-tall`, wayTallClassic(theme))
   asset(`study-${theme}`, studyClassic(theme))
   asset(`tower-${theme}`, towerClassic(theme))
+  asset(`stage-${theme}`, stageClassic(theme))
 }
+asset('courier', courierClassic())
 for (const side of ['left', 'right', 'bottom'])
   asset(`halftone-${side}`, halftone(side))
 await covers(readdirSync(COVERS).map(file => file.replace('.mjs', '')))

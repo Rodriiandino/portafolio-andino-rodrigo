@@ -18,3 +18,9 @@ export const ROOMS = [
 // Of one room, in drawn pixels. Its things are on the right: the name of the
 // area goes over the wall. In the pixel style they move, in so many frames
 export const ROOM = { width: 120, height: 36, frames: 4 }
+
+// The scenes at the top of the section, which tell what their card says: the
+// places a message goes through, the code reviewer and the pods. They are wide,
+// and the middle is what a phone shows. Drawn in scripts/pixel/stage.mjs
+export const STAGES = ['trip', 'review', 'pods']
+export const STAGE = { width: 200, height: 46, frames: 4 }

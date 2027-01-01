@@ -278,6 +278,36 @@ try {
       `the trip of a message opens in the panel and leads to its ${trip.stops} technologies` +
         (trip.wrong.length ? `\n    ${trip.wrong.join(', ')}` : '')
     )
+    // Behind each chosen one, the room of its area; and each one in the view of
+    // a program leads to its technology
+    const stage = await evaluate(`(() => {
+    const root = document.querySelector('[data-stack]')
+    const $stage = root.querySelector('[data-stage]')
+    const rooms = [...document.querySelectorAll('#skills [data-room]')]
+    const keys = [...document.querySelectorAll('#skills [data-key]')]
+    const height = root.offsetHeight
+    const wrong = keys.filter(key => {
+      key.click()
+      const area = key.dataset.area ?? key.closest('[data-room]').dataset.room
+      return !$stage.checkVisibility({ visibilityProperty: true }) ||
+        root.offsetHeight !== height ||
+        rooms[$stage.style.getPropertyValue('--i')]?.dataset.room !== area
+    }).map(key => key.dataset.name)
+    const tools = [...root.querySelectorAll('.bench__key')]
+    wrong.push(...tools.filter(tool => {
+      tool.click()
+      const key = document.querySelector('#skills [data-key][aria-pressed=true]')
+      return key.dataset.name !== tool.textContent.trim()
+    }).map(tool => tool.textContent.trim()))
+    root.querySelector('[data-trip-open]').click()
+    if ($stage.checkVisibility({ visibilityProperty: true })) wrong.push('trip')
+    return { keys: keys.length, tools: tools.length, wrong }
+  })()`)
+    check(
+      stage.keys > 0 && stage.tools > 0 && stage.wrong.length === 0,
+      `each technology has the room of its area behind (${stage.keys})` +
+        (stage.wrong.length ? `\n    ${stage.wrong.join(', ')}` : '')
+    )
     // The icons of the bento choose their relic
     const picked = await evaluate(`(() => {
     const links = [...document.querySelectorAll('[data-tech]')]

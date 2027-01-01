@@ -74,11 +74,24 @@ export default function stackPanel() {
     syncRooms()
     narrow.onchange = syncRooms
 
+    const stage = root.querySelector('[data-stage]')
+
     // The animation ends by itself, and starts again only if it left the page
     const burn = () => {
-      fire.removeAttribute('data-burn')
-      void fire.offsetWidth
-      fire.setAttribute('data-burn', '')
+      for (const $item of [fire, stage]) {
+        $item.removeAttribute('data-burn')
+        void $item.offsetWidth
+        $item.setAttribute('data-burn', '')
+      }
+    }
+
+    // Behind the name of a technology, the room of its area
+    const setStage = key => {
+      const area = key.dataset.area ?? roomOf(key).dataset.room
+      stage.style.setProperty(
+        '--i',
+        rooms.findIndex(({ dataset }) => dataset.room === area)
+      )
     }
 
     const show = (view, pressed) => {
@@ -87,6 +100,8 @@ export default function stackPanel() {
       )
       for (const $key of [opener, ...keys])
         $key.setAttribute('aria-pressed', String($key === pressed))
+      stage.toggleAttribute('data-on', view !== 'trip')
+      if (view !== 'trip') setStage(pressed)
       if (view !== 'where')
         [other, ...lit].forEach($item => $item.removeAttribute('data-on'))
     }
@@ -212,8 +227,9 @@ export default function stackPanel() {
       )
       // A button of the panel is gone: the focus goes to the same technology
       if (stop && panel.contains(stop)) key.focus({ preventScroll: true })
-      // The list is under the panel: what it lights has to be in view
-      if (!told && (trip || stop || inRoom)) toPanel()
+      // The list is under the panel, and on small screens so are the nine: what
+      // it lights has to be in view
+      if (!told && (trip || stop || inRoom || narrow.matches)) toPanel()
     })
 
     // The icons of "My stack", at the top of the page, open their own here.

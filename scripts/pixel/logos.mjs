@@ -1375,44 +1375,6 @@ export const GLYPHS = {
     '.xxxxx...xxxxx..',
     '................'
   ],
-  // A model at work inside its capsule
-  pod: [
-    '.....ssssss.....',
-    '...sswwssssdd...',
-    '..sswwssssssdd..',
-    '..sswQQQQQQsdd..',
-    '..ssQqqqqqqQdd..',
-    '..sQqqvvvvqqQd..',
-    '..sQqvwwvvvqQd..',
-    '..sQqvwvvvvqQd..',
-    '..sQqvvvvvvqQd..',
-    '..sQqqvvvvqqQd..',
-    '..ssQqqqqqqQdd..',
-    '..ssdQQQQQQddd..',
-    '..sydyssssddrd..',
-    '..ssddddddddddd.',
-    '.nnnnnnnnnnnnnn.',
-    '..aa...aa...aa..'
-  ],
-  // It watches over the code
-  owl: [
-    '.tt..........tt.',
-    '.ttt........ttt.',
-    '.tttttttttttttt.',
-    '.ttwwwttttwwwtt.',
-    '.twwwwwttwwwwwt.',
-    '.twwkkwttwkkwwt.',
-    '.twwkkwggwkkwwt.',
-    '.ttwwwtggtwwwtt.',
-    '..ttttttgttttt..',
-    '.TttsstssstssttT',
-    '.TTtttsttsttttTT',
-    '.TTtsstssstsstTT',
-    '.TTTttsttstttTTT',
-    '..TTttttttttTT..',
-    '....gg....gg....',
-    'ssssssssssssssss'
-  ],
   castle: [
     '.......rr.......',
     '.......rrrr.....',

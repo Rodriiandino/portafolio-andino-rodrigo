@@ -8,18 +8,14 @@
 // sentence of i18n/stack.js. Not everything he touched is here: the basic ones
 // are left out.
 
-// The nine with a drawing: the ones named in the bio (`bento.description`)
-export const core = [
-  'Next.js',
-  'React',
-  'TypeScript',
-  'RAG',
-  'AI Agents',
-  'MCP',
-  'Convex',
-  'Java',
-  'Spring Boot'
-]
+// The nine with a drawing, the ones named in the bio (`bento.description`), on
+// three shelves: their names are in i18n/stack.js
+export const shelves = {
+  frontEnd: ['Next.js', 'React', 'TypeScript'],
+  ai: ['RAG', 'AI Agents', 'MCP'],
+  backEnd: ['Convex', 'Java', 'Spring Boot']
+}
+export const core = Object.values(shelves).flat()
 
 export const job = [
   'Next.js',

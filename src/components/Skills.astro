@@ -8,12 +8,13 @@ import {
   feats,
   job,
   projectUses,
+  shelves,
   thesis,
   tools,
   trip,
   withImplied
 } from '../data/stack.js'
-import { ROOM, ROOMS } from '../data/tower.js'
+import { ROOM, ROOMS, STAGE, STAGES } from '../data/tower.js'
 import { stack } from '../i18n/stack.js'
 import { GLYPHS, relicIndex } from '../../scripts/pixel/logos.mjs'
 import projectsEs from '../data/projects_es.json'
@@ -28,6 +29,7 @@ const {
   areaNotes,
   notes,
   feats: featTexts,
+  shelves: shelfNames,
   trip: tripTexts
 } = stack[currentLocale]
 
@@ -122,17 +124,16 @@ const rooms = ROOMS.map(area => ({
 const areaOf = name =>
   ROOMS.find(area => skillsData[area].some(skill => skill.name === name))
 
-// Code and the lens over it, for the classic style
-const review =
-  '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5M9 9l-2.5 3L9 15m4-6 1.5 1.8M20.5 20.5l-2-2M19.3 16.2a3.1 3.1 0 1 1-6.2 0 3.1 3.1 0 0 1 6.2 0"/></svg>'
-const server =
-  '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm3 5h4v4h-4zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg>'
+// Of the drawings, for the CSS
+const sizes = `--room-w:${ROOM.width};--room-h:${ROOM.height};--rooms:${ROOMS.length};--stage-w:${STAGE.width};--stage-h:${STAGE.height};--stages:${STAGES.length};--frames:${STAGE.frames}`
+const stageOf = name => `--i:${STAGES.indexOf(name)}`
+
 // A place with a door, for the classic style
 const building =
   '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V8l8-5 8 5v13zM9 21v-6h6v6M9 10.5h.01M15 10.5h.01"/></svg>'
 ---
 
-<section class='skills' id='skills'>
+<section class='skills' id='skills' style={sizes}>
   <div class='skills__top'>
     <div class='skills__head'>
       <SectionTitle icon='skills'>{t('title.skills')}</SectionTitle>
@@ -154,7 +155,7 @@ const building =
     >
       <button
         type='button'
-        class='stack__key stack__open'
+        class='stack__open'
         data-trip-open
         aria-pressed='true'
       >
@@ -168,32 +169,43 @@ const building =
           →
         </span>
       </button>
-      {main.map(({ id, name, icon, relic }) => (
-        <button
-          type='button'
-          class='stack__key'
-          data-key={id}
-          data-name={name}
-          data-area={areaOf(name)}
-          data-lit={atWork.has(name) ? '' : undefined}
-          aria-pressed='false'
-        >
-          <span class='stack__icon classic-only' set:html={icon} />
-          <span
-            class='relic pixel-only'
-            aria-hidden='true'
-            style={`--n:${relic}`}
-          />
-          {name}
-        </button>
+      {Object.entries(shelves).map(([shelf, names]) => (
+        <div class='shelf' role='group' aria-labelledby={`shelf-${shelf}`}>
+          <p class='shelf__name' id={`shelf-${shelf}`}>
+            {shelfNames[shelf]}
+          </p>
+          {names.map(byName).map(({ id, name, icon, relic }) => (
+            <button
+              type='button'
+              class='stack__key'
+              data-key={id}
+              data-name={name}
+              data-area={areaOf(name)}
+              data-lit={atWork.has(name) ? '' : undefined}
+              aria-pressed='false'
+            >
+              <span class='stack__icon classic-only' set:html={icon} />
+              <span
+                class='relic pixel-only'
+                aria-hidden='true'
+                style={`--n:${relic}`}
+              />
+              <span>{name}</span>
+            </button>
+          ))}
+        </div>
       ))}
     </div>
 
     <div class='stack__panel' data-stack-panel data-reveal='up'>
+      {/* The room of the chosen one: the script says which */}
+      <div class='scene stack__stage' data-stage aria-hidden='true'>
+        <div class='scene__art' />
+      </div>
       <div class='stack__view stack__where' data-view='where'>
         <div class='stack__notes'>
           {main.map(({ id, name, note, where, relic }) => (
-            <p class='stack__note' data-note data-uses={id}>
+            <p class='said stack__note' data-note data-uses={id}>
               <span
                 class='relic pixel-only'
                 aria-hidden='true'
@@ -206,7 +218,7 @@ const building =
             </p>
           ))}
           {/* For the ones of the list below: the script writes it */}
-          <p class='stack__note' data-other>
+          <p class='said stack__note' data-other>
             <span class='relic pixel-only' aria-hidden='true' data-relic />
             <span>
               <strong></strong> <span></span>
@@ -235,13 +247,17 @@ const building =
       </div>
       <div class='stack__view trip' data-view='trip' data-on>
         <p class='trip__head'>
-          <span class='stack__place classic-only' set:html={building} />
-          <PixelIcon rows={GLYPHS.castle} class='stack__place pixel-only' />
-          <span>
-            <strong>NotChatbot</strong>{' '}
-            <span data-trip-note>{tripTexts.note}</span>
-          </span>
+          <strong>NotChatbot</strong>{' '}
+          <span data-trip-note>{tripTexts.note}</span>
         </p>
+        <div
+          class='scene scene--wide trip__scene'
+          style={stageOf('trip')}
+          aria-hidden='true'
+        >
+          <div class='scene__art' />
+          <span class='courier' />
+        </div>
         <ol class='trip__stops' role='list'>
           {stops.map(({ title, technologies }) => (
             <li class='trip__stop'>
@@ -271,8 +287,8 @@ const building =
       {Object.entries(tools).map(([tool, names]) => {
         const { id, note, relic } = byName(tool)
         return (
-          <div class='stack__view trip' data-view={id}>
-            <p class='trip__head'>
+          <div class='stack__view' data-view={id}>
+            <p class='said'>
               <span
                 class='relic pixel-only'
                 aria-hidden='true'
@@ -282,17 +298,18 @@ const building =
                 <strong>{tool}</strong> <span data-trip-note>{note}</span>
               </span>
             </p>
-            <div class='trip__stop'>
-              <span class='trip__title'>{t('skills.tool')}</span>
-              <ul class='feat__list' role='list'>
-                {names.map(byName).map(({ id, name, relic }) => (
+            <div class='stack__with'>
+              <p class='feat__label'>{t('skills.tool')}</p>
+              <ul class='bench' role='list'>
+                {names.map(byName).map(({ id, name, icon, relic }) => (
                   <li>
-                    <button
-                      type='button'
-                      class='chip chip--drawn'
-                      data-go={id}
-                      style={`--n:${relic}`}
-                    >
+                    <button type='button' class='bench__key' data-go={id}>
+                      <span class='stack__icon classic-only' set:html={icon} />
+                      <span
+                        class='relic pixel-only'
+                        aria-hidden='true'
+                        style={`--n:${relic}`}
+                      />
                       {name}
                     </button>
                   </li>
@@ -306,12 +323,15 @@ const building =
     </div>
 
     <div class='feat' data-reveal='up'>
-      <span class='feat__icon classic-only' set:html={review} />
-      <PixelIcon rows={GLYPHS.owl} class='feat__icon pixel-only' />
-      <div>
-        <h3>{featTexts.review.title}</h3>
-        <p>{featTexts.review.text}</p>
+      <div
+        class='scene scene--wide'
+        style={stageOf('review')}
+        aria-hidden='true'
+      >
+        <div class='scene__art' />
       </div>
+      <h3>{featTexts.review.title}</h3>
+      <p class='feat__text'>{featTexts.review.text}</p>
       <div class='feat__more'>
         <p class='feat__label' id='feat-review'>
           {featTexts.review.label}
@@ -335,12 +355,11 @@ const building =
       </div>
     </div>
     <div class='feat' data-reveal='up'>
-      <span class='feat__icon classic-only' set:html={server} />
-      <PixelIcon rows={GLYPHS.pod} class='feat__icon pixel-only' />
-      <div>
-        <h3>{featTexts.pods.title}</h3>
-        <p>{featTexts.pods.text}</p>
+      <div class='scene scene--wide' style={stageOf('pods')} aria-hidden='true'>
+        <div class='scene__art' />
       </div>
+      <h3>{featTexts.pods.title}</h3>
+      <p class='feat__text'>{featTexts.pods.text}</p>
       <div class='feat__more'>
         <p class='feat__label' id='feat-pods'>
           {featTexts.pods.label}
@@ -385,12 +404,7 @@ const building =
         {t('skills.rooms.open')}
       </button>
     </div>
-    <div
-      class='tower'
-      data-tower
-      data-reveal='stagger'
-      style={`--w:${ROOM.width};--h:${ROOM.height};--frames:${ROOM.frames};--rooms:${ROOMS.length}`}
-    >
+    <div class='tower' data-tower data-reveal='stagger'>
       {rooms.map(({ area, label, skills }, i) => (
         <div
           class='room'
@@ -400,8 +414,8 @@ const building =
           }
           style={`--i:${i}`}
         >
-          <div class='room__scene' aria-hidden='true'>
-            <div class='room__art' />
+          <div class='scene' aria-hidden='true'>
+            <div class='scene__art' />
           </div>
           <div class='room__head'>
             <h4>{label}</h4>
@@ -559,16 +573,167 @@ const building =
     image-rendering: pixelated;
   }
 
-  .stack__icon {
-    display: grid;
-    place-items: center;
-    height: 3rem;
+  /* The colors of the walls, as in scripts/pixel/props.mjs, and the drawings */
+  .skills {
+    --tower: url('../assets/tower-light.svg');
+    --stage: url('../assets/stage-light.svg');
+    --courier: url('../assets/courier.svg');
+    --bricks: none;
+    --strip: 1;
+    --wall: #dcebf3;
+    --on-wall: #06283d;
+    --floor: #8fc0d8;
+    --floor-top: #8fc0d8;
+    --plank: #c9784d;
+    --plank-top: #dc9a6f;
   }
 
-  .stack__icon :global(svg) {
-    width: auto;
-    max-width: 3rem;
+  :global([data-theme='dark']) .skills {
+    --tower: url('../assets/tower-dark.svg');
+    --stage: url('../assets/stage-dark.svg');
+    --wall: #18212d;
+    --on-wall: #f1fcfd;
+    --floor: #3d5d73;
+    --floor-top: #3d5d73;
+  }
+
+  :global([data-style='pixel']) .skills {
+    --tower: url('../assets/pixel/tower-night.webp');
+    --stage: url('../assets/pixel/stage-night.webp');
+    --courier: url('../assets/pixel/courier.webp');
+    --bricks: url('../assets/pixel/bricks-night.webp');
+    --strip: var(--frames);
+    --wall: #101844;
+    --stone: #28367c;
+    --on-wall: #f7f3e4;
+    --floor: #28367c;
+    --floor-top: #3c52a6;
+    --plank: #54301c;
+    --plank-top: #94602f;
+  }
+
+  :global([data-style='pixel'][data-moon='blood']) .skills {
+    --tower: url('../assets/pixel/tower-blood.webp');
+    --stage: url('../assets/pixel/stage-blood.webp');
+    --bricks: url('../assets/pixel/bricks-blood.webp');
+    --wall: #1c0a14;
+    --stone: #51182b;
+    --floor: #51182b;
+    --floor-top: #762438;
+  }
+
+  :global([data-style='pixel'][data-theme='light']) .skills {
+    --tower: url('../assets/pixel/tower-dawn.webp');
+    --stage: url('../assets/pixel/stage-dawn.webp');
+    --bricks: url('../assets/pixel/bricks-dawn.webp');
+    --wall: #5d3746;
+    --stone: #c9966e;
+    --floor: #c9966e;
+    --floor-top: #e0b685;
+  }
+
+  /* A drawn scene: the row `--i` of its image, with its frames side by side.
+     `--px`: real pixels for each drawn one. The ones of the tower have their
+     things on the right and leave the wall for a name */
+  .scene {
+    --px: 3px;
+    --w: var(--room-w);
+    --h: var(--room-h);
+    --rows: var(--rooms);
+    --image: var(--tower);
+    /* From its right edge to the end of the drawing */
+    --out: 0px;
+    position: relative;
+    flex: none;
+    height: calc(var(--h) * var(--px));
+    overflow: hidden;
+    background: linear-gradient(
+      0deg,
+      var(--floor) var(--px),
+      var(--floor-top) 0 calc(2 * var(--px)),
+      var(--wall) 0
+    );
+    image-rendering: pixelated;
+  }
+
+  /* No bricks behind the name: they start before the first thing, 52 drawn
+     pixels in */
+  .scene::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 calc(2 * var(--px));
+    background: linear-gradient(
+      270deg,
+      var(--wall) var(--out),
+      transparent calc(var(--out) + 3 * var(--px))
+        var(--clear, calc(var(--out) + 66 * var(--px))),
+      var(--wall) calc(var(--out) + 100 * var(--px))
+    );
+  }
+
+  .scene__art {
+    position: absolute;
+    right: var(--out);
+    bottom: 0;
+    width: calc(var(--w) * var(--px));
     height: 100%;
+    overflow: hidden;
+  }
+
+  .scene__art::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: calc(100% * var(--strip));
+    background: var(--image) 0 calc(var(--i) * var(--h) * var(--px) * -1) / 100%
+      calc(var(--rows) * var(--h) * var(--px)) no-repeat;
+  }
+
+  /* The ones that tell something: the whole width, and on a phone the middle.
+     Where there is room to spare, their ends melt into the wall */
+  .scene--wide {
+    --w: var(--stage-w);
+    --h: var(--stage-h);
+    --rows: var(--stages);
+    --image: var(--stage);
+  }
+
+  .scene--wide .scene__art {
+    right: calc(50% - var(--w) * var(--px) / 2);
+  }
+
+  .scene--wide::after {
+    background: linear-gradient(
+      90deg,
+      var(--wall) calc(50% - 100 * var(--px)),
+      transparent calc(50% - 88 * var(--px)) calc(50% + 88 * var(--px)),
+      var(--wall) calc(50% + 100 * var(--px))
+    );
+  }
+
+  /* They move for a while on arrival, and with the mouse over */
+  @media (prefers-reduced-motion: no-preference) {
+    :global([data-style='pixel'] [data-revealed])
+      .scene--wide
+      .scene__art::before {
+      animation: frames 2.8s steps(4) 2;
+    }
+
+    :global([data-style='pixel'] [data-revealed])
+      .trip[data-on]
+      .scene__art::before {
+      animation: frames-open 1.2s steps(4) 4;
+    }
+
+    :global([data-style='pixel']) .stack__stage[data-burn] .scene__art::before {
+      animation: frames 1.2s steps(4) 3;
+    }
+
+    @media (hover: hover) {
+      :global([data-style='pixel']) .feat:hover .scene__art::before {
+        animation: frames-over 2.8s steps(4) 2;
+      }
+    }
   }
 
   .stack {
@@ -580,15 +745,16 @@ const building =
 
   .stack__keys {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: auto repeat(3, minmax(8.75rem, 1fr));
+    grid-template-rows: auto repeat(3, 1fr);
     gap: 20px;
   }
 
   /* Same surface as the cards of the bento */
-  .stack__key,
+  .stack__open,
+  .shelf,
   .stack__panel,
   .feat {
+    overflow: hidden;
     border: 5px solid var(--dark-background);
     border-radius: var(--border-radius);
     background: linear-gradient(
@@ -599,13 +765,54 @@ const building =
     box-shadow: var(--shadow-elevation-medium);
   }
 
-  .stack__key {
+  /* The nine, on three shelves: the wall, the plank where they stand and, under
+     it, their names */
+  .shelf {
+    --tall: 6.25rem;
     position: relative;
     display: grid;
-    place-content: center;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .shelf::before,
+  .shelf::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--tall);
+    background: var(--bricks) center bottom / 30px var(--wall);
+    image-rendering: pixelated;
+  }
+
+  .shelf::after {
+    top: var(--tall);
+    height: 9px;
+    background: linear-gradient(var(--plank-top) 3px, var(--plank) 0);
+  }
+
+  .shelf__name {
+    position: absolute;
+    top: 0.55rem;
+    left: 1.1rem;
+    z-index: 2;
+    padding-inline: 0.35rem;
+    background: var(--wall);
+    color: var(--on-wall);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .stack__key {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-rows: var(--tall) 1fr;
+    align-items: end;
     justify-items: center;
-    gap: 0.6rem;
-    padding: 0.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
     color: var(--white);
     font-size: var(--step--1);
     font-weight: 600;
@@ -613,58 +820,118 @@ const building =
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
-    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .stack__key > :last-child {
+    align-self: center;
+    padding: 1.05rem 0.25rem 0.6rem;
+  }
+
+  .stack__icon {
+    display: grid;
+    place-items: center;
+    height: 3.5rem;
+    padding-bottom: 0.4rem;
+    color: var(--on-wall);
+  }
+
+  .stack__icon :global(svg) {
+    width: auto;
+    max-width: 3.2rem;
+    height: 100%;
+  }
+
+  .stack__key :is(.relic, .stack__icon) {
+    transition:
+      translate 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+      filter 0.25s ease-out;
+  }
+
+  /* The light behind what goes with the chosen one, here and in the tower. The
+     rest stays in the dark */
+  .stack__key::before {
+    content: '';
+    position: absolute;
+    top: calc(var(--tall) - 5.25rem);
+    left: calc(50% - 3.375rem);
+    z-index: -1;
+    width: 6.75rem;
+    height: 6.75rem;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--ember) 45%, transparent),
+      transparent
+    );
+    clip-path: inset(0 0 1.5rem);
+    opacity: 0;
+    transition: opacity 0.25s ease-out;
+  }
+
+  :global([data-style='pixel']) .stack__key::before {
+    background: url('../assets/pixel/halo.webp') 0 0 / 100% no-repeat;
+    image-rendering: pixelated;
+  }
+
+  .stack__key:is([data-lit], [aria-pressed='true'])::before {
+    opacity: 0.75;
+  }
+
+  .stack__key[aria-pressed='true']::before {
+    opacity: 1;
+  }
+
+  :global(html.js)
+    .stack__key:not([data-lit], [aria-pressed='true'])
+    :is(.relic, .stack__icon) {
+    filter: brightness(0.7) saturate(0.65);
+  }
+
+  :global(html.js:not([data-style='pixel']))
+    .stack__key:not([data-lit], [aria-pressed='true'])
+    .stack__icon {
+    filter: opacity(0.5);
+  }
+
+  .stack__key[aria-pressed='true'] :is(.relic, .stack__icon) {
+    translate: 0 -6px;
   }
 
   /* Ring of the chosen one */
-  .stack__key::after {
+  .stack__key::after,
+  .stack__open::after {
     content: '';
     position: absolute;
-    inset: 0;
+    inset: 4px;
     border: 3px solid var(--ember);
-    border-radius: calc(var(--border-radius) - 5px);
+    border-radius: calc(var(--border-radius) - 9px);
     opacity: 0;
     transition: opacity 0.16s ease-out;
   }
 
-  .stack__key[aria-pressed='true']::after {
+  .stack__open::after {
+    inset: 0;
+    border-radius: calc(var(--border-radius) - 5px);
+  }
+
+  :is(.stack__key, .stack__open)[aria-pressed='true']::after {
     opacity: 1;
   }
 
-  /* What goes with the chosen one: here and in the list */
-  .stack__key[data-lit]::before {
-    content: '';
-    position: absolute;
-    top: 0.75rem;
-    right: 0.75rem;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: var(--ember);
-  }
-
-  :global([data-style='pixel']) .stack__key[data-lit]::before {
-    border-radius: 0;
-  }
-
-  .stack__key .relic {
-    transition: translate 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .stack__key[aria-pressed='true'] .relic {
-    translate: 0 -3px;
-  }
-
   @media (hover: hover) {
-    .stack__key:hover {
-      transform: scale(1.02);
+    .stack__key:hover :is(.relic, .stack__icon) {
+      translate: 0 -6px;
+      filter: none;
     }
 
-    .stack__light:hover {
-      text-decoration: underline;
-      text-underline-offset: 0.2em;
+    .bench__key:hover :is(.relic, .stack__icon) {
+      translate: 0 -6px;
     }
 
+    .stack__open:hover .stack__arrow {
+      translate: 4px 0;
+    }
+
+    .stack__light:hover,
     .trip__key:hover {
       text-decoration: underline;
       text-underline-offset: 0.2em;
@@ -676,20 +943,27 @@ const building =
     }
   }
 
-  .stack__key:active {
-    transform: scale(0.97);
+  .stack__key:active :is(.relic, .stack__icon) {
+    translate: 0 0;
     transition-duration: 0.1s;
   }
 
   /* The first piece: it opens the trip of a message through NotChatbot */
   .stack__open {
-    grid-column: 1 / -1;
+    position: relative;
     display: flex;
     align-items: center;
     gap: 1rem;
     padding: 0.75rem 1.25rem;
+    background: var(--wall);
+    color: var(--on-wall);
     font-size: var(--step-0);
+    font-weight: 600;
+    line-height: 1.15;
     text-align: start;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
   }
 
   /* Global, for the castle: its SVG belongs to another component */
@@ -697,7 +971,6 @@ const building =
     flex: none;
     width: 36px;
     height: 36px;
-    color: var(--ember);
   }
 
   .stack__about {
@@ -710,51 +983,158 @@ const building =
 
   .stack__arrow {
     margin-inline-start: auto;
-    color: var(--ember);
     font-size: 1.5rem;
+    transition: translate 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   /* Where a technology was used and the trip share one cell, like the sentences
      below: the panel is as tall as the tallest */
   .stack__panel {
+    --pad: 1.5rem;
     display: grid;
-    padding: 1.5rem;
   }
 
-  /* What stands out from his work: always in view, one under each column */
-  .feat {
+  .stack__stage,
+  .stack__view {
+    grid-area: 1 / 1;
+  }
+
+  /* The room of the chosen technology. Its name goes over the wall */
+  .stack__stage {
+    --px: 4px;
+    align-self: start;
+  }
+
+  .stack__view {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    min-width: 0;
+    padding-bottom: var(--pad);
+  }
+
+  :is(.stack__view, .stack__stage):not([data-on]) {
+    visibility: hidden;
+  }
+
+  /* A light would show through: its sentence has its own visibility */
+  .stack__view:not([data-on]) .stack__note {
+    visibility: hidden;
+    transition: none;
+  }
+
+  .said {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    align-content: start;
-    gap: 0.75rem 1.25rem;
-    padding: 1.25rem 1.5rem;
+    grid-template-rows: var(--said, 144px) auto;
+    align-items: center;
+    column-gap: 1rem;
+    padding-inline: var(--pad);
     font-size: var(--step--1);
     line-height: 1.4;
   }
 
+  .said .relic {
+    --px: 4px;
+  }
+
+  .said > :last-child {
+    display: contents;
+  }
+
+  .said strong {
+    max-width: 12rem;
+    color: var(--on-wall);
+    font-size: var(--step-2);
+    font-weight: 700;
+    line-height: 1.1;
+    text-shadow:
+      0 0 3px var(--wall),
+      0 0 6px var(--wall);
+  }
+
+  :global(html:not([data-style='pixel'])) .said strong {
+    grid-column: 1 / -1;
+  }
+
+  .said strong + span {
+    grid-column: 1 / -1;
+    padding-top: 1rem;
+  }
+
+  .stack__with {
+    flex: 1;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: 0.75rem;
+    padding-inline: var(--pad);
+    font-size: var(--step--1);
+  }
+
+  /* What he works with in a program, as big as on the shelves */
+  .bench {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+    gap: 0.75rem;
+  }
+
+  .bench > li {
+    max-height: 13rem;
+  }
+
+  .bench > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .bench__key {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: 1rem;
+    background: var(--bricks) center / 30px var(--wall);
+    image-rendering: pixelated;
+    color: var(--on-wall);
+    font-size: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  .bench__key :is(.relic, .stack__icon) {
+    transition: translate 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* What stands out from his work: always in view, one under each column */
+  .feat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    font-size: var(--step--1);
+    line-height: 1.4;
+  }
+
+  .feat > :not(.scene) {
+    margin-inline: 1.5rem;
+  }
+
   .feat h3 {
-    margin-bottom: 0.25rem;
+    margin-top: 0.75rem;
     color: var(--light-blue);
     font-size: var(--step-1);
     font-weight: 700;
     line-height: 1.25;
   }
 
-  /* Global, for the drawings: their SVG belongs to another component */
-  .feat :global(.feat__icon) {
-    flex: none;
-    width: 54px;
-    height: 54px;
-    color: var(--ember);
-  }
-
-  .feat__icon :global(svg) {
-    width: 100%;
-    height: 100%;
-  }
-
   .feat__more {
-    grid-column: 1 / -1;
+    margin-block: auto 1.5rem;
+    padding-top: 0.5rem;
   }
 
   .feat__more .chip {
@@ -773,40 +1153,14 @@ const building =
     gap: 0.5rem;
   }
 
-  .stack__view {
-    grid-area: 1 / 1;
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-    min-width: 0;
-  }
-
-  .stack__view:not([data-on]) {
-    visibility: hidden;
-  }
-
-  /* A light would show through: its sentence has its own visibility */
-  .stack__view:not([data-on]) .stack__note {
-    visibility: hidden;
-    transition: none;
-  }
-
   .trip {
-    justify-content: space-between;
-    gap: 1rem;
+    gap: 0;
   }
 
   .trip__head {
-    display: flex;
-    align-items: center;
-    gap: 1.25rem;
+    padding: 1.25rem var(--pad) 0.75rem;
     font-size: var(--step--1);
     line-height: 1.4;
-  }
-
-  .stack .trip__head :global(.stack__place) {
-    width: 54px;
-    height: 54px;
   }
 
   .trip__head strong {
@@ -817,107 +1171,162 @@ const building =
     line-height: 1.2;
   }
 
-  /* The one of a program has a single stop: it stays by its sentence */
-  .trip:not([data-view='trip']) {
-    justify-content: start;
-    gap: 1.5rem;
+  /* Outdoors. In the classic style the sky is its wall, from the title down; in
+     pixels there is only the card, and the ground goes on */
+  :global(html:not([data-style='pixel'])) .trip__head {
+    background: var(--wall);
   }
 
-  .trip:not([data-view='trip']) .trip__stop {
-    gap: 0.6rem;
-    padding: 0.9rem;
+  .trip__scene {
+    overflow: visible;
   }
 
-  .trip__head .relic {
-    --px: 6px;
+  :global([data-style='pixel']) .trip__scene {
+    background: linear-gradient(
+      0deg,
+      var(--floor) var(--px),
+      var(--floor-top) 0 calc(2 * var(--px)),
+      transparent 0
+    );
   }
 
+  .trip__scene::after {
+    content: none;
+  }
+
+  /* The bird that brings the message. It starts at the loft, the answer is in
+     the castle and it ends over the shops, in drawn pixels from
+     the middle of the scene */
+  .courier {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: calc(20 * var(--px));
+    height: calc(18 * var(--px));
+    overflow: hidden;
+    translate: calc(46 * var(--px)) calc(-4 * var(--px));
+  }
+
+  .courier::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 200%;
+    background: var(--courier) 0 0 / 100% 100% no-repeat;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global([data-revealed]) .trip[data-on] .courier {
+      animation: courier 4.6s ease-in-out backwards;
+    }
+
+    :global([data-revealed]) .trip[data-on] .courier::before {
+      animation: flap 0.36s steps(2) 12;
+    }
+
+    /* Each stop lights up as the bird gets there */
+    :global([data-revealed]) .trip[data-on] .trip__title::before {
+      animation: arrive 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s backwards;
+    }
+
+    :global([data-revealed])
+      .trip[data-on]
+      .trip__stop:nth-child(2)
+      .trip__title::before {
+      animation-delay: 1.9s;
+    }
+
+    :global([data-revealed])
+      .trip[data-on]
+      .trip__stop:nth-child(3)
+      .trip__title::before {
+      animation-delay: 4.2s;
+    }
+  }
+
+  @keyframes courier {
+    0%,
+    6% {
+      translate: calc(-56 * var(--px)) calc(10 * var(--px));
+    }
+
+    24% {
+      translate: calc(-34 * var(--px)) calc(-6 * var(--px));
+    }
+
+    42%,
+    58% {
+      translate: calc(-10 * var(--px)) calc(10 * var(--px));
+    }
+
+    78% {
+      translate: calc(20 * var(--px)) calc(-12 * var(--px));
+    }
+  }
+
+  @keyframes flap {
+    to {
+      transform: translateX(-100%);
+    }
+  }
+
+  @keyframes arrive {
+    from {
+      opacity: 0.25;
+      scale: 0.5;
+    }
+  }
+
+  /* Each stop is under its place, and their lists start together */
   .trip__stops {
+    counter-reset: stop;
     flex: 1;
     display: grid;
-    row-gap: 1.75rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
+    column-gap: 1rem;
+    padding: 1rem var(--pad) 0;
     list-style: none;
   }
 
   .trip__stop {
-    position: relative;
+    counter-increment: stop;
     display: grid;
-    align-content: center;
-    padding: 0.6rem 0.9rem;
-    border: 1px solid color-mix(in srgb, var(--light-blue) 35%, transparent);
-    border-radius: 1rem;
-    font-size: var(--step--1);
-  }
-
-  :global([data-style='pixel']) .trip__stop {
-    border-radius: var(--radius-control);
-  }
-
-  /* The road between two stops, and the message that goes down it */
-  .trip__stop + .trip__stop::before,
-  .trip__stop + .trip__stop::after {
-    content: '';
-    position: absolute;
-    bottom: calc(100% + 1px);
-    left: calc(50% - 2px);
-    width: 4px;
-    height: 1.75rem;
-    background: repeating-linear-gradient(
-      var(--light-blue) 0 4px,
-      transparent 4px 8px
-    );
-  }
-
-  .trip__stop + .trip__stop::after {
-    left: calc(50% - 7px);
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    background: var(--ember);
-  }
-
-  :global([data-style='pixel']) .trip__stop + .trip__stop::after {
-    border-radius: 0;
-  }
-
-  /* Twice down the whole road, one stretch after the other, and it rests */
-  @media (prefers-reduced-motion: no-preference) {
-    .trip[data-on] .trip__stop + .trip__stop::after {
-      animation: travel 2.4s ease-in-out 2 backwards;
-    }
-
-    .trip[data-on] .trip__stop:last-child::after {
-      animation-delay: 1.2s;
-    }
-  }
-
-  @keyframes travel {
-    from {
-      opacity: 0;
-      translate: 0 -0.9rem;
-    }
-
-    10%,
-    40% {
-      opacity: 1;
-    }
-
-    50%,
-    to {
-      translate: 0 0;
-    }
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    row-gap: 0.4rem;
   }
 
   .trip__title {
-    display: block;
+    display: flex;
+    gap: 0.5rem;
     color: var(--light-blue);
+    font-size: 0.9375rem;
     font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .trip__title::before {
+    content: counter(stop);
+    flex: none;
+    width: 1.35rem;
+    height: 1.35rem;
+    border-radius: 50%;
+    background: var(--ember);
+    color: var(--dark-background);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.35rem;
+    text-align: center;
+  }
+
+  :global([data-style='pixel']) .trip__title::before {
+    border-radius: 0;
   }
 
   .trip__list {
-    display: flex;
-    flex-wrap: wrap;
-    column-gap: 0.9rem;
+    align-content: start;
+    display: grid;
     font-size: 0.9375rem;
   }
 
@@ -925,12 +1334,14 @@ const building =
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    min-height: 2.75rem;
+    min-height: 2.5rem;
+    padding: 0;
     border: 0;
     background: none;
     color: var(--white);
     font-size: inherit;
     font-weight: 600;
+    text-align: start;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
@@ -958,11 +1369,7 @@ const building =
 
   .stack__note {
     grid-area: 1 / 1;
-    display: flex;
-    align-items: center;
-    gap: 1.25rem;
-    font-size: var(--step--1);
-    line-height: 1.4;
+    align-content: start;
     opacity: 0;
     visibility: hidden;
     transition:
@@ -975,24 +1382,13 @@ const building =
     visibility: visible;
   }
 
-  .stack__note .relic {
-    --px: 6px;
-  }
-
-  .stack__note strong {
-    display: block;
-    color: var(--light-blue);
-    font-size: var(--step-3);
-    font-weight: 700;
-    line-height: 1.2;
-  }
-
   .stack__lights {
     flex: 1;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-content: space-evenly;
+    align-content: space-between;
     column-gap: 1.25rem;
+    padding-inline: var(--pad);
   }
 
   .stack__light {
@@ -1034,7 +1430,7 @@ const building =
         calc(var(--i) * 28ms) backwards;
     }
 
-    .stack__note[data-on] > span {
+    .stack__note[data-on] > span > * {
       animation: note 0.35s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
@@ -1143,49 +1539,9 @@ const building =
   /* A tower, with a room for each area (scripts/pixel/tower.mjs). Here each one
      is a card; on small screens they are its floors, one over the other */
   .tower {
-    --px: 3px;
-    --scene: url('../assets/tower-light.svg');
-    --strip: 1;
-    --wall: #dcebf3;
-    --on-wall: #06283d;
-    --floor: #8fc0d8 0 calc(2 * var(--px));
-    /* From its right edge to the end of the drawing */
-    --out: 0px;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 20px;
-  }
-
-  :global([data-theme='dark']) .tower {
-    --scene: url('../assets/tower-dark.svg');
-    --wall: #18212d;
-    --on-wall: #f1fcfd;
-    --floor: #3d5d73 0 calc(2 * var(--px));
-  }
-
-  /* The wall and its stones, as in scripts/pixel/props.mjs */
-  :global([data-style='pixel']) .tower {
-    --scene: url('../assets/pixel/tower-night.webp');
-    --strip: var(--frames);
-    --wall: #101844;
-    --stone: #28367c;
-    --on-wall: #f7f3e4;
-    --floor: #28367c 0 var(--px), #3c52a6 0 calc(2 * var(--px));
-    image-rendering: pixelated;
-  }
-
-  :global([data-style='pixel'][data-moon='blood']) .tower {
-    --scene: url('../assets/pixel/tower-blood.webp');
-    --wall: #1c0a14;
-    --stone: #51182b;
-    --floor: #51182b 0 var(--px), #762438 0 calc(2 * var(--px));
-  }
-
-  :global([data-style='pixel'][data-theme='light']) .tower {
-    --scene: url('../assets/pixel/tower-dawn.webp');
-    --wall: #5d3746;
-    --stone: #c9966e;
-    --floor: #c9966e 0 var(--px), #e0b685 0 calc(2 * var(--px));
   }
 
   .room {
@@ -1204,57 +1560,18 @@ const building =
     grid-column: span 2;
   }
 
-  .room__scene {
-    position: relative;
-    flex: none;
-    height: calc(var(--h) * var(--px));
-    overflow: hidden;
-    background: linear-gradient(0deg, var(--floor), var(--wall) 0);
+  .room .scene {
     transition: filter 0.35s ease-out;
   }
 
-  /* The name goes over the wall, and there it has no bricks: they start before
-     the first thing, 52 drawn pixels in */
-  .room__scene::after {
-    content: '';
-    position: absolute;
-    inset: 0 0 calc(2 * var(--px));
-    background: linear-gradient(
-      270deg,
-      var(--wall) var(--out),
-      transparent calc(var(--out) + 3 * var(--px))
-        var(--clear, calc(var(--out) + 66 * var(--px))),
-      var(--wall) calc(var(--out) + 100 * var(--px))
-    );
-  }
-
-  .room__art {
-    position: absolute;
-    right: var(--out);
-    bottom: 0;
-    width: calc(var(--w) * var(--px));
-    height: 100%;
-    overflow: hidden;
-  }
-
-  /* All the rooms come in one image, and the frames of each side by side */
-  .room__art::before {
-    content: '';
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: calc(100% * var(--strip));
-    background: var(--scene) 0 calc(var(--i) * var(--h) * var(--px) * -1) / 100%
-      calc(var(--rooms) * var(--h) * var(--px)) no-repeat;
-  }
-
   /* Its lights go out when nothing in it goes with the chosen one */
-  :global(html.js) .room:not([data-lit]) .room__scene {
+  :global(html.js) .room:not([data-lit]) .scene {
     filter: brightness(0.55) saturate(0.5);
   }
 
   :global(html.js[data-theme='light']:not([data-style='pixel']))
     .room:not([data-lit])
-    .room__scene {
+    .scene {
     filter: saturate(0.35) opacity(0.6);
   }
 
@@ -1262,16 +1579,16 @@ const building =
   @media (prefers-reduced-motion: no-preference) {
     :global([data-style='pixel'] [data-revealed])
       .room[data-lit]
-      .room__art::before {
+      .scene__art::before {
       animation: frames 1.2s steps(4) 3;
     }
 
-    :global([data-style='pixel']) .room[data-open] .room__art::before {
+    :global([data-style='pixel']) .room[data-open] .scene__art::before {
       animation: frames-open 1.2s steps(4) 3;
     }
 
     @media (hover: hover) {
-      :global([data-style='pixel']) .room:hover .room__art::before {
+      :global([data-style='pixel']) .room:hover .scene__art::before {
         animation: frames-over 1.2s steps(4) 4;
       }
     }
@@ -1302,7 +1619,7 @@ const building =
     display: flex;
     align-items: center;
     gap: 0.6rem;
-    height: calc(var(--h) * var(--px));
+    height: calc(var(--room-h) * 3px);
     padding-inline: 1.1rem;
     color: var(--on-wall);
   }
@@ -1378,8 +1695,9 @@ const building =
   }
 
   @media (max-width: 1099px) {
-    .stack {
-      grid-template-columns: minmax(0, 1fr);
+    .stack__keys,
+    .stack__panel {
+      grid-column: 1 / -1;
     }
 
     .stack__lights {
@@ -1411,12 +1729,15 @@ const building =
     }
 
     /* One tower: the floors share its walls */
-    :global(html.js) .tower {
+    .room .scene {
+      --px: 2px;
+    }
+
+    :global(html.js) .room .scene {
       --out: 2.25rem;
     }
 
     .tower {
-      --px: 2px;
       grid-template-columns: minmax(0, 1fr);
       gap: 0;
       margin-top: 0.75rem;
@@ -1467,6 +1788,10 @@ const building =
     }
 
     /* Closed, it shows what is inside in one line; its button covers it all */
+    .room__head {
+      height: calc(var(--room-h) * 2px);
+    }
+
     :global(html.js) .room__head {
       align-items: start;
       padding: 0.75rem 1rem;
@@ -1532,7 +1857,7 @@ const building =
       left: 1rem;
       flex-wrap: nowrap;
       gap: 0.35rem;
-      width: calc(100% - 4.25rem - 66 * var(--px));
+      width: calc(100% - 4.25rem - 132px);
       padding: 0;
       overflow: hidden;
       color: var(--on-wall);
@@ -1631,27 +1956,40 @@ const building =
 
   @media (max-width: 599px) {
     .stack {
+      grid-template-columns: minmax(0, 1fr);
       gap: 1rem;
     }
 
     .stack__keys {
-      grid-template-rows: auto repeat(3, minmax(6.25rem, 1fr));
-      gap: 8px;
+      gap: 0.75rem;
     }
 
-    .stack__key,
+    .stack__open,
+    .shelf,
     .stack__panel,
     .feat {
       border-width: 3px;
       border-radius: 1.25rem;
     }
 
+    .shelf {
+      --tall: 5.15rem;
+    }
+
+    .shelf__name {
+      left: 0.65rem;
+    }
+
     .stack__key {
-      padding: 0.4rem;
       font-size: 0.875rem;
     }
 
-    .stack__key::after {
+    .stack__key > :last-child {
+      padding-block: 0.95rem 0.4rem;
+    }
+
+    .stack__key::after,
+    .stack__open::after {
       border-radius: calc(1.25rem - 3px);
     }
 
@@ -1661,13 +1999,35 @@ const building =
       font-size: 1rem;
     }
 
-    .stack__panel,
-    .feat {
-      padding: 1rem;
+    .stack__panel {
+      --pad: 1rem;
+      --said: 72px;
     }
 
-    .feat {
-      gap: 0.75rem 0.9rem;
+    .stack__stage,
+    .scene--wide {
+      --px: 2px;
+    }
+
+    .said {
+      column-gap: 0.6rem;
+    }
+
+    .said .relic {
+      --px: 2px;
+    }
+
+    .said strong {
+      max-width: 8rem;
+      font-size: 1.125rem;
+    }
+
+    .feat > :not(.scene) {
+      margin-inline: 1rem;
+    }
+
+    .feat__more {
+      margin-bottom: 1rem;
     }
 
     .stack__where {
@@ -1675,23 +2035,28 @@ const building =
     }
 
     .trip__head {
-      gap: 0.9rem;
+      padding-top: 1rem;
+    }
+
+    .trip__stops {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
+      row-gap: 0.75rem;
     }
 
     .trip__stop {
-      padding: 0.5rem 0.75rem;
+      grid-row: auto;
+      grid-template-rows: none;
+      row-gap: 0.15rem;
     }
 
     .trip__list {
-      column-gap: 1rem;
+      grid-template-columns: 55% minmax(0, 1fr);
     }
 
-    .stack__note {
-      gap: 0.9rem;
-    }
-
-    .stack__note .relic {
-      --px: 4px;
+    .trip__key {
+      min-height: 2.35rem;
+      line-height: 1.15;
     }
 
     .stack__lights {
@@ -1707,19 +2072,36 @@ const building =
 
   /* The longest names reach the drawing: it fades a little before */
   @media (max-width: 379px) {
-    .tower {
+    .room .scene {
       --clear: calc(var(--out) + 42 * var(--px));
     }
 
     .room__head h4 {
       font-size: 0.9375rem;
     }
+
+    .trip__list {
+      font-size: 0.875rem;
+    }
+
+    .trip__key {
+      gap: 0.35rem;
+    }
+
+    .trip__key .relic,
+    .scene--wide {
+      --px: 1.5px;
+    }
   }
 
   @media (max-width: 359px) {
-    .stack__key {
-      padding: 0.2rem;
-      font-size: 0.75rem;
+    .stack__key,
+    .trip__list {
+      font-size: 0.8125rem;
+    }
+
+    .stack__panel {
+      --pad: 0.75rem;
     }
   }
 
@@ -1735,7 +2117,7 @@ const building =
   }
 
   @media (forced-colors: active) {
-    :is(.stack__key, .chip)[aria-pressed='true'] {
+    .chip[aria-pressed='true'] {
       border-color: Highlight;
     }
 
@@ -1769,6 +2151,19 @@ const building =
   :global(html:not(.js)) .stack__view {
     grid-area: auto;
     visibility: visible;
+  }
+
+  :global(html:not(.js)) .stack__stage {
+    display: none;
+  }
+
+  :global(html:not(.js)) .said {
+    --said: auto;
+  }
+
+  :global(html:not(.js)) .said strong {
+    color: var(--light-blue);
+    text-shadow: none;
   }
 
   :global(html:not(.js)) .stack__panel {

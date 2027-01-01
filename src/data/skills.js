@@ -42,7 +42,10 @@ export const skillsData = {
   ],
   security: [
     { name: 'Clerk' },
-    { name: 'Spring Security' },
+    {
+      name: 'Spring Security',
+      icon: `<svg aria-hidden="true" class="responsive-svg" viewBox="0 0 24 24" fill="none"><path d="M6 11h12a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1m2 0V8a4 4 0 0 1 8 0v3m-4 3.5v2" stroke="CurrentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+    },
     { name: 'OAuth 2.0' },
     { name: 'JWT' },
     { name: 'Pentest' }
@@ -76,7 +79,10 @@ export const skillsData = {
       name: 'Astro',
       icon: `<svg aria-hidden="true" class="responsive-svg" viewBox="0 0 20 20" fill="none"><path d="M6.97 16.8c-1-.89-1.28-2.76-.87-4.12.71.86 1.7 1.13 2.73 1.28 1.58.24 3.13.15 4.6-.56q.24-.14.5-.3.2.59.13 1.2a3.3 3.3 0 0 1-1.4 2.32q-.49.34-.98.66c-1 .67-1.28 1.45-.9 2.6l.03.12q-.74-.32-1.17-.99-.45-.69-.45-1.51.01-.4-.04-.8-.13-.94-.97-.94a1.13 1.13 0 0 0-1.18.9q0 .07-.04.14M2 13.1s2.7-1.31 5.4-1.31l2.05-6.3c.08-.31.3-.52.55-.52s.48.2.55.51l2.04 6.3c3.21 0 5.41 1.32 5.41 1.32L13.4.6c-.12-.36-.35-.6-.65-.6h-5.5c-.3 0-.51.24-.66.6z" fill="CurrentColor"/></svg>`
     },
-    { name: 'Tailwind CSS' },
+    {
+      name: 'Tailwind CSS',
+      icon: `<svg aria-hidden="true" class="responsive-svg" viewBox="0 0 24 24" fill="none"><path d="M6.5 10.5C7.3 7.5 9.2 6 12 6c4.2 0 4.7 3.2 6.8 3.7 1.4.35 2.6-.15 3.7-1.5-.8 3-2.7 4.5-5.5 4.5-4.2 0-4.7-3.2-6.8-3.7-1.4-.35-2.6.15-3.7 1.5M1.5 16.5c.8-3 2.7-4.5 5.5-4.5 4.2 0 4.7 3.2 6.8 3.7 1.4.35 2.6-.15 3.7-1.5-.8 3-2.7 4.5-5.5 4.5-4.2 0-4.7-3.2-6.8-3.7-1.4-.35-2.6.15-3.7 1.5" stroke="CurrentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+    },
     { name: 'TanStack Query' },
     { name: 'Zustand' },
     { name: 'Three.js' },

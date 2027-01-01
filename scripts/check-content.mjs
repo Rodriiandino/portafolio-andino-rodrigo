@@ -10,6 +10,7 @@ import { skillsData } from '../src/data/skills.js'
 import { ROOMS as TOWER } from '../src/data/tower.js'
 import {
   core,
+  shelves,
   feats,
   job,
   projectUses,
@@ -157,11 +158,16 @@ const used = withImplied([
     .flatMap(project => [...projectUses(project)]),
   ...Object.keys(tools)
 ])
-for (const name of core) {
+for (const shelf of Object.keys(shelves))
+  for (const lang of ['es', 'en'])
+    if (!stack[lang].shelves[shelf])
+      errors.push(`i18n/stack.js ${lang}: the shelf "${shelf}" has no name`)
+// The ones drawn big: the main ones and what he works with in each program
+for (const name of new Set([...core, ...Object.values(tools).flat()]))
   if (!skills.find(skill => skill.name === name)?.icon)
     errors.push(`stack.js "${name}": needs an icon in skills.js`)
+for (const name of core)
   if (!used.has(name)) errors.push(`stack.js "${name}": nothing would light up`)
-}
 for (const name of [
   ...job,
   ...thesis,

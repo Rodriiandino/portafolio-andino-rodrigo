@@ -267,7 +267,7 @@ colores de la paleta. **Rodrigo lo pidió sutil**: acompaña al contenido, no co
 - **Lo que se mueve** (llamas, agua) usa `steps()` y se queda quieto con movimiento
   reducido.
 
-En Tecnologías (`Skills.astro`), cada una de las nueve principales es una reliquia, y
+En Tecnologías (`Skills.astro`), cada una de las nueve principales es una reliquia en un estante, y
 las demás son botones con su dibujo en la torre de abajo; elegir cualquiera enciende, con su `accent`, los proyectos donde la usó. Los íconos de «Mi stack», en el
 bento, dicen su nombre al pasar el mouse y abren su reliquia (`data-tech`).
 
@@ -277,6 +277,12 @@ bento, dicen su nombre al pasar el mouse y abren su reliquia (`data-tech`).
   cuadros con `transform` y por tandas de menos de 5 s. Por debajo de 900 px son pisos
   cerrados: la misma lista, en una línea e `inert`. Al abrir no se anima el alto: los
   pisos de abajo se deslizan desde donde estaban (`slide` en `stack-panel.js`).
+- **Las escenas anchas** (`scripts/pixel/stage.mjs`, 200×46, 4 cuadros) son tres: el viaje, el
+  revisor y los pods. Usan los mismos pinceles que la torre (`brush.mjs`) y la misma clase
+  (`.scene`, más `.scene--wide`). En el celular se ven unas 150 columnas del centro: lo
+  importante va entre la 25 y la 175. Por debajo de 380 px el píxel baja a 1,5.
+- **Un fondo del clásico no puede ser del color de lo que va encima**: la piedra plana es casi
+  `--dark-blue`, el fondo de las cards. Detrás de un dibujo va `--wall`.
 - **Todo sale de los datos** (`stack.js`, `technologies`, `experience_*.json`) en el
   build. `stack-panel.js` mueve `data-on`, escribe la frase de las que no son reliquia y aviva el fuego.
 - **El panel tiene una vista por vez** (`data-view`): la del viaje de un mensaje por NotChatbot
