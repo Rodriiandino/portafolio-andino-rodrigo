@@ -156,9 +156,18 @@ const t = useTranslations(currentLocale)
       <PixelIcon rows={GLYPHS.rocket} class='bento__4-icon' />
       <span>
         {t('bento.availability')}{' '}
-        <span class='classic-only' aria-hidden='true'>
-          🚀
-        </span>
+        <svg
+          class='bento__4-rocket classic-only'
+          viewBox='0 0 24 24'
+          fill='none'
+          stroke='currentColor'
+          stroke-width='1.8'
+          stroke-linecap='round'
+          stroke-linejoin='round'
+          aria-hidden='true'
+        >
+          <path d='M9 15c0-5.5 3.6-10.4 11.5-11.5C19.4 11.4 14.5 15 9 15zM9.6 10.6H5.8L3.5 14l5.5 1m4.4-.6v3.8L10 20.5 9 15m-3 1.5c-1.6.9-2 2.6-2 4 1.4 0 3.1-.4 4-2M15 9h.01'></path>
+        </svg>
       </span>
       <span class='sr-only'>({t('a11y.newTab')})</span>
     </a>
@@ -285,6 +294,13 @@ const t = useTranslations(currentLocale)
   .bento__3-link:focus-visible,
   .bento__4 a:focus-visible {
     outline-offset: -8px;
+  }
+
+  .bento__4-rocket {
+    display: inline-block;
+    width: 1.2em;
+    height: 1.2em;
+    vertical-align: -0.2em;
   }
 
   #main-content:focus {

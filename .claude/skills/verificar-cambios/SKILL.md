@@ -62,8 +62,8 @@ antes y después, sacá las del `main` con `--out=.captures/antes`.
   se activa ahí y las capturas de desktop mienten: sumale `(pointer: coarse)`.
 - **Dev no es producción.** Vite minifica el CSS en el build y puede romper reglas
   que en dev andan. Todo se comprueba sobre el build.
-- **Un cuadradito en lugar de un emoji** en una captura es una fuente que le falta
-  a esa máquina (pasa en la VPS), no un bug del sitio.
+- **Un cuadradito en una captura es un emoji que se coló** (a la VPS le falta esa fuente).
+  El sitio no lleva ninguno, ni `↗`, que en el iPhone se vuelve emoji: `check:site` lo frena.
 - **El contraste sobre fotos o degradados no se calcula**: `check:ui` lo saltea.
   Ahí la única prueba es la captura.
 - **El panel del navegador oculto no pinta frames.** Lo animado se ve vacío sin que

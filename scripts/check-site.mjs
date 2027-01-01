@@ -462,6 +462,16 @@ function scriptGraph(html) {
   return [...seen]
 }
 
+// Never an emoji, nor a symbol that a phone may turn into one (an arrow): it is
+// drawn, with the icon of each style. ©, ® and ™ stay as text
+const EMOJI =
+  /(?![©®™])(?:\p{Extended_Pictographic}|[\u2190-\u21ff\u2300-\u27bf\u2b00-\u2bff]|\ufe0f)/gu
+for (const file of files.filter(file => /\.(html|css|js|md|txt)$/.test(file))) {
+  const found = new Set(read(file).match(EMOJI))
+  if (found.size)
+    error(file, `emoji or symbol, draw it instead: ${[...found].join(' ')}`)
+}
+
 const home = pages.get('/')
 if (home) {
   const total = list =>

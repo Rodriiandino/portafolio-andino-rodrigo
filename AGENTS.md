@@ -39,7 +39,7 @@ Node: `engines.node` = `24.x` (Astro 7 pide >= 22.23.4; Vercel toma esta versió
 - El build y **todo lo que abre Chrome** van con `t3-qa-pesado -- npm run …` (suelto, un pico de memoria mata el hilo).
 - Los chequeos de navegador usan el Chrome de T3 y sin sandbox (la caja bloquea los user namespaces; solo abren el build local): antes, `export CHROME_PATH=$(ls -d ~/.t3/tools/chrome-headless-shell/linux64/*/chrome-headless-shell | tail -1) CHROME_ARGS=--no-sandbox`.
 - `check:browser` y `with:preview` cierran el servidor solos. `astro preview` a mano puede quedar en segundo plano: `npx astro preview stop`.
-- La caja no tiene fuente de emojis: en las capturas salen como un cuadradito. No es un bug del sitio.
+- La caja no tiene fuente de emojis: en las capturas salen como un cuadradito, o como un símbolo común (`↗`).
 
 ## Stack
 
@@ -76,6 +76,7 @@ src/
     Study.astro                           -> la sala de cada estudio y curso: qué se aprendió ahí. En desktop se apilan como un edificio
     Horizon.astro                         -> (pixel) el cielo detrás del bento y el paisaje donde termina la primera pantalla
     Appearance.astro                      -> el panel del botón de sol/luna: claro/oscuro y clásico/pixel fantasy
+    Arrow.astro                           -> una flecha (`out`, `right`, `up`) dibujada en cada estilo
     PixelIcon.astro                       -> un dibujo de scripts/pixel/logos.mjs como SVG en el HTML (solo se ve en el estilo pixel)
     SectionTitle.astro                    -> título de sección, con el ícono y la letra de cada estilo
     SEO.astro                             -> <head>: meta, OG, hreflang, link text/markdown y JSON-LD (usa lib/site.js)
@@ -189,6 +190,7 @@ Claude Code las carga solo. Si usás otro agente (Codex, Gemini), abrí la que c
 - **Dos estilos, cinco apariencias.** El **clásico** es el que ve todo el mundo al entrar (claro y oscuro); el **pixel fantasy** se activa desde el botón de sol/luna (`Appearance.astro` + `dom/appearance.js`) y pone `data-style='pixel'` en `<html>`: amanecer (claro), noche azul (oscuro) y luna de sangre (`data-moon='blood'`, solo ahí). Links directos: `?estilo=pixel`, `?estilo=clasico`, `?luna=roja`, `?luna=normal`. **El CSS base es el clásico**; todo lo pixel va bajo `[data-style='pixel']`. Un color nuevo se define en las cinco.
 - **Los fondos de las escenas** (`ground` en `scripts/pixel/palettes.mjs`) son el `--dark-background` de cada paleta pixel: si cambia uno, cambiar el otro y correr `npm run pixel`, o se ve el borde.
 - **Lo que es de un solo estilo** lleva `classic-only` o `pixel-only`; donde hay dos íconos, el padre lleva `data-icons` y adentro van el SVG clásico y su `PixelIcon`. Así el HTML es uno solo y los fondos de un estilo no se descargan en el otro.
+- **Sin emojis en ningún lado** (Rodrigo: «quedan muy mal»), tampoco símbolos como `↗`: el iPhone los convierte en emoji y en la caja no se nota. Todo ícono se dibuja, uno por estilo; las flechas, con `Arrow.astro`. Lo frena `check:site`.
 - **El header lleva `z-index` por encima de `.home`**: en el estilo pixel `.home` está posicionado y, sin eso, tapa los botones sin que se note a la vista. `check:reveal` mira qué hay encima del botón de apariencia.
 - **Lo pesado del estilo pixel se precarga solo ahí**: la prop `pixelPreload` de `Layout.astro` lo pide desde el script del `<head>`. Un `<link rel="preload">` común lo bajaría también en el clásico.
 - **La función de `blood-moon.js` no puede usar nada de afuera**: `Layout.astro` la imprime como texto en el `<head>`.

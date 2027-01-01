@@ -72,7 +72,7 @@ Me apasiona crear soluciones tecnológicas que realmente aporten valor: platafor
     'contact.paragraph.3': `
 Me gusta enfrentar nuevos desafíos, aprender tecnologías emergentes y trabajar en proyectos con impacto real.`,
     'contact.paragraph.4': `¿Querés charlar, colaborar o tenés alguna idea en mente?
-¡No dudes en escribirme! Estoy siempre abierto a nuevos retos. 🚀`,
+¡No dudes en escribirme! Estoy siempre abierto a nuevos retos.`,
     'contact.btn': 'Ver CV',
     'project.learn': 'Lo que aprendí',
     'project.about': 'Qué es',
@@ -221,7 +221,7 @@ I'm passionate about building technology that delivers real value: AI-powered pl
     'contact.paragraph.3': `I love taking on new challenges, learning emerging technologies, and working on projects with real impact.`,
 
     'contact.paragraph.4': `Want to chat, collaborate, or have an idea in mind?
-Don't hesitate to reach out! I'm always open to new challenges. 🚀`,
+Don't hesitate to reach out! I'm always open to new challenges.`,
     'contact.btn': 'View resume',
     'project.learn': 'What I learned',
     'project.about': 'What it is',
