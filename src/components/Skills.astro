@@ -144,7 +144,7 @@ const building =
   '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V8l8-5 8 5v13zM9 21v-6h6v6M9 10.5h.01M15 10.5h.01"/></svg>'
 ---
 
-<section class='skills' id='skills' style={sizes}>
+<section class='skills walls' id='skills' style={sizes}>
   <div class='skills__top'>
     <div class='skills__head'>
       <SectionTitle icon='skills'>{t('title.skills')}</SectionTitle>
@@ -627,8 +627,9 @@ const building =
     image-rendering: pixelated;
   }
 
-  /* The colors of the walls, as in scripts/pixel/props.mjs, and the drawings */
-  .skills {
+  /* The colors of the walls, as in scripts/pixel/props.mjs, and the drawings. Also
+     for the cards of the bento */
+  :global(.walls) {
     --tower: url('../assets/tower-light.svg');
     --stage: url('../assets/stage-light.svg');
     --courier: url('../assets/courier.svg');
@@ -642,7 +643,7 @@ const building =
     --plank-top: #dc9a6f;
   }
 
-  :global([data-theme='dark']) .skills {
+  :global([data-theme='dark'] .walls) {
     --tower: url('../assets/tower-dark.svg');
     --stage: url('../assets/stage-dark.svg');
     --wall: #18212d;
@@ -651,7 +652,7 @@ const building =
     --floor-top: #3d5d73;
   }
 
-  :global([data-style='pixel']) .skills {
+  :global([data-style='pixel'] .walls) {
     --tower: url('../assets/pixel/tower-night.webp');
     --stage: url('../assets/pixel/stage-night.webp');
     --courier: url('../assets/pixel/courier.webp');
@@ -666,7 +667,7 @@ const building =
     --plank-top: #94602f;
   }
 
-  :global([data-style='pixel'][data-moon='blood']) .skills {
+  :global([data-style='pixel'][data-moon='blood'] .walls) {
     --tower: url('../assets/pixel/tower-blood.webp');
     --stage: url('../assets/pixel/stage-blood.webp');
     --bricks: url('../assets/pixel/bricks-blood.webp');
@@ -676,7 +677,7 @@ const building =
     --floor-top: #762438;
   }
 
-  :global([data-style='pixel'][data-theme='light']) .skills {
+  :global([data-style='pixel'][data-theme='light'] .walls) {
     --tower: url('../assets/pixel/tower-dawn.webp');
     --stage: url('../assets/pixel/stage-dawn.webp');
     --bricks: url('../assets/pixel/bricks-dawn.webp');
@@ -1213,12 +1214,35 @@ const building =
     margin-top: 0.75rem;
   }
 
-  /* The third one takes the whole row: its scene with what it says beside it,
-     and under them what he works with */
-  @media (min-width: 900px) {
+  /* The third one takes the whole row: its scene over what it says and, on wide
+     screens, beside it, with what he works with under both */
+  @media (min-width: 600px) {
     .feat--wide {
       grid-column: 1 / -1;
       scroll-margin-top: 2rem;
+    }
+
+    .feat--wide .feat__more {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 1rem;
+      margin-block: 0 1.25rem;
+    }
+
+    .feat--wide :is(.feat__label, .feat__link) {
+      margin-block: 0;
+    }
+  }
+
+  @media (min-width: 760px) {
+    .feat--wide > .scene {
+      --px: 4px;
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .feat--wide {
       display: grid;
       grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
       grid-template-rows: 1fr auto auto 1fr auto;
@@ -1241,25 +1265,11 @@ const building =
 
     .feat--wide .feat__more {
       grid-area: 5 / 1 / auto / -1;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.5rem 1rem;
-      margin-block: 0.5rem 1.25rem;
+      margin-block-start: 0.5rem;
     }
 
-    .feat--wide :is(.feat__label, .feat__link) {
-      margin-block: 0;
-    }
-  }
-
-  @media (min-width: 1100px) {
     .feat--wide .feat__link {
       margin-inline-start: auto;
-    }
-
-    .feat--wide > .scene {
-      --px: 4px;
     }
   }
 

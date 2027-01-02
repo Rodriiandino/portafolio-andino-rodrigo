@@ -13,7 +13,7 @@ const { scene } = Astro.props
 ---
 
 <div
-  class='study'
+  class='study walls'
   style={`--below: ${ROOMS.length - 1 - ROOMS.indexOf(scene)}`}
   aria-hidden='true'
 >
@@ -33,12 +33,12 @@ const { scene } = Astro.props
     max-width: 100%;
     overflow: hidden;
     border-radius: var(--roof);
-    background: #dcebf3;
+    /* More wall, next to a text that is taller than the room */
+    background: var(--bricks) 0 100% / 22.5px var(--wall);
   }
 
   :global([data-theme='dark']) .study {
     --scene: url('../assets/study-dark.svg');
-    background: #18212d;
   }
 
   :global([data-style='pixel']) .study {
@@ -58,7 +58,7 @@ const { scene } = Astro.props
   /* `--px`: real pixels for each drawn one. All the rooms come in one image: this
      one shows from its floor up, less a pixel, so the next one never shows */
   .study__room {
-    --px: min(3px, (100vw - 5rem) / var(--w));
+    --px: min(3.6px, (100vw - 5rem) / var(--w));
     width: calc(var(--w) * var(--px));
     height: calc(var(--h) * var(--px));
     background: var(--scene) left 0 bottom
@@ -66,7 +66,7 @@ const { scene } = Astro.props
       calc(var(--rooms) * var(--wall) * var(--px)) no-repeat;
   }
 
-  @media (min-width: 1000px) {
+  @media (min-width: 600px) {
     /* A floor of the building, as tall as its text */
     .study {
       height: 100%;
@@ -82,7 +82,7 @@ const { scene } = Astro.props
     }
 
     .study__room {
-      --px: clamp(2.25px, 0.25vw, 3px);
+      --px: clamp(2px, 0.25vw, 3px);
       height: 100%;
       min-height: calc(var(--h) * var(--px));
       max-height: calc(var(--wall) * var(--px));

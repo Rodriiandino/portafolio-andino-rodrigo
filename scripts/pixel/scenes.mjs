@@ -18,7 +18,7 @@ const WINDOW = '#ffcf6b'
 // `horizon`: rows from the top where the sky is brightest. `calm`: rows at the
 // top that stay in the first color, so it can go on as a flat background.
 // `clear`: where a text goes, without stars
-function sky(
+export function sky(
   p,
   { sky: ramp, stars },
   horizon,
@@ -66,7 +66,7 @@ function halo(p, { sky: ramp, halo: tone }, cx, cy, r) {
   })
 }
 
-function moon(p, palette, cx, cy, r) {
+export function moon(p, palette, cx, cy, r) {
   halo(p, palette, cx, cy, r)
   p.disc(cx, cy, r, (x, y, u, v) => {
     const edge = Math.max(0, Math.hypot(u, v) - 0.72) * 0.7
@@ -97,7 +97,7 @@ function station(p, palette, cx, cy, r) {
   })
 }
 
-function ridge(p, base, height, width, seed, color, rim) {
+export function ridge(p, base, height, width, seed, color, rim) {
   for (let x = 0; x < p.width; x++) {
     const top = Math.floor(base - clouds(x / width + seed, seed) * height)
     p.rect(x, top, 1, p.height - top, color)
@@ -105,7 +105,7 @@ function ridge(p, base, height, width, seed, color, rim) {
   }
 }
 
-function pine(p, x, y, height, color) {
+export function pine(p, x, y, height, color) {
   for (let j = 0; j < height; j++) {
     const half = Math.floor((j % 5) * 0.55 + j * 0.27)
     p.rect(x - half, y - height + j, half * 2 + 1, 1, color)
@@ -131,7 +131,7 @@ function tower(p, x, y, w, h, { color, rim, spire = 0, windows = [] }) {
   for (const [a, b] of windows) p.rect(x + a, y - h + b, 1 + (w > 9), 3, WINDOW)
 }
 
-function castle(p, { rim }, color, x, y, k) {
+export function castle(p, { rim }, color, x, y, k) {
   const z = n => Math.round(n * k)
   const build = (dx, w, h, spire, ...windows) =>
     tower(p, x + z(dx), y, z(w), z(h), {

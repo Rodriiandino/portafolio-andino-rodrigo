@@ -17,7 +17,7 @@ const BASE = (
   process.env.CHECK_BASE ||
   'http://localhost:4321'
 ).replace(/\/$/, '')
-const WIDTHS = [320, 390, 768, 1024, 1440, 1920]
+const WIDTHS = [320, 390, 620, 768, 860, 1024, 1440, 1920]
 const MOBILE_MAX = 768
 const THEMES = Object.keys(LOOKS)
 
@@ -83,6 +83,37 @@ const CUT_OFF = run(`
     })
     .map(describe)`)
 
+// The iPhone enlarges some texts when the page is zoomed out, and anybody can
+// ask for larger ones: the cards of the bento grow with what they say
+const SPILLED = run(`
+  document.documentElement.style.fontSize = '120%'
+  const found = [...document.querySelectorAll('.bento-item')].flatMap(card => {
+    const c = card.getBoundingClientRect()
+    return [...card.querySelectorAll('*')]
+      .filter(e => shown(e) && !hiddenOnPurpose(e) &&
+        (ownText(e) || e.matches('a, button')) &&
+        !e.closest('.phrase__panel, .bento__6-name'))
+      .filter(e => {
+        const r = e.getBoundingClientRect()
+        return r.bottom > c.bottom + 1 || r.right > c.right + 1 ||
+          r.top < c.top - 1 || r.left < c.left - 1
+      })
+      .map(describe)
+  })
+  document.documentElement.style.fontSize = ''
+  return found`)
+
+// A last row with a hole in it: one card alone beside nothing
+const HOLES = run(`
+  return ['.projects__gallery', '.skills .stack'].flatMap(name => {
+    const grid = document.querySelector(name)
+    if (!grid) return []
+    const cards = [...grid.children].filter(shown).map(e => e.getBoundingClientRect())
+    const bottom = Math.max(...cards.map(r => r.bottom))
+    const last = Math.max(...cards.filter(r => r.bottom > bottom - 2).map(r => r.right))
+    return last < grid.getBoundingClientRect().right - 2 ? [name] : []
+  })`)
+
 // WCAG 2.5.8: 24x24 px, except links inside a sentence
 const TARGETS = run(`
   return all('a[href], button, [role="switch"], input, select')
@@ -119,7 +150,7 @@ const OTHER_FONT = run(`
     .filter(e => getComputedStyle(e).fontFamily !== site)
     // Titles and code have their own on purpose
     .filter(e => !e.closest(
-      '.section-title, .block__title, .hero__title, .next__name, .intro h1, code'))
+      '.section-title, .block__title, .hero__title, .next__name, .intro h1, .cv, code'))
     .map(describe)`)
 
 const BROKEN_IMAGES = run(`
@@ -248,6 +279,13 @@ try {
         const where = `${path} ${look} ${width}`
         report(errors, 'cut off by the window', where, await evaluate(CUT_OFF))
         report(errors, 'out of reach below', where, await evaluate(CUT_BELOW))
+        report(errors, 'a hole in the last row', where, await evaluate(HOLES))
+        report(
+          errors,
+          'out of its card with a larger text',
+          where,
+          await evaluate(SPILLED)
+        )
         if (width > MOBILE_MAX) continue
         report(errors, 'tap target under 24x24', where, await evaluate(TARGETS))
         report(warnings, 'text under 12 px', where, await evaluate(TINY_TEXT))

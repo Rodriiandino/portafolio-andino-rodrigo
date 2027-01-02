@@ -235,7 +235,7 @@ colores de la paleta. **Rodrigo lo pidió sutil**: acompaña al contenido, no co
   múltiplo entero de su tamaño: a 1,5x los píxeles salen desparejos.
 - **Es decoración**: va como fondo o con `aria-hidden`, nunca con un dato que no esté
   también en texto. Nada de estrellas ni tramado detrás de un párrafo.
-- **Lugares:** el horizonte bajo el bento, la hoguera de Tecnologías, la muralla del
+- **Lugares:** las escenas de las tarjetas del bento (`scripts/pixel/bento.mjs`), el horizonte que tienen debajo, la hoguera de Tecnologías, la muralla del
   footer, la tarjeta de la luna (al tocarla es una estación) y un ícono por título.
   Una sección nueva suma su ícono en `sprites.mjs`; no hace falta otra escena.
 - **La letra gótica es solo para títulos**: secciones (`SectionTitle.astro`), nombre del
@@ -281,6 +281,8 @@ bento, dicen su nombre al pasar el mouse y abren su reliquia (`data-tech`).
   revisor y los pods. Usan los mismos pinceles que la torre (`brush.mjs`) y la misma clase
   (`.scene`, más `.scene--wide`). En el celular se ven unas 150 columnas del centro: lo
   importante va entre la 25 y la 175. Por debajo de 380 px el píxel baja a 1,5.
+- **Las paredes** (`--wall`, `--bricks`, `--plank`…) salen de la clase `walls`, definida en
+  `Skills.astro`. La usan también el bento (Mi Stack, el CV) y las salas de los estudios.
 - **Un fondo del clásico no puede ser del color de lo que va encima**: la piedra plana es casi
   `--dark-blue`, el fondo de las cards. Detrás de un dibujo va `--wall`.
 - **Todo sale de los datos** (`stack.js`, `technologies`, `experience_*.json`) en el

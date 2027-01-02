@@ -160,10 +160,27 @@
   gap: 20px;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1003px) {
   .projects__gallery {
-    grid-template-columns: 1fr;
-    grid-auto-rows: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .projects__gallery .projects__gallery-item.highlight {
+    grid-area: auto;
+  }
+
+  /* No hole at the end: an odd last one takes the whole row */
+  .projects__gallery-item:nth-child(odd of :not([hidden])):nth-last-child(
+      1 of :not([hidden])
+    ) {
+    grid-column: 1 / -1;
+    aspect-ratio: 16 / 9;
+  }
+}
+
+@media (max-width: 559px) {
+  .projects__gallery {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

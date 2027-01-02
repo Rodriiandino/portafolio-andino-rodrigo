@@ -198,13 +198,25 @@
   }
 
   .projects__gallery-item {
-    grid-column: 1;
     min-height: 200px;
   }
+}
 
-  .projects__gallery-item.highlight {
-    grid-column: 1;
-    grid-row: auto;
+/* Two to a row, with the text always in view: only the title and the links, or
+   they cover the picture */
+@media (min-width: 560px) and (max-width: 768px),
+  (min-width: 560px) and (max-width: 1003px) and (hover: none) and (pointer: coarse) {
+  .item__description {
+    display: none;
+  }
+
+  .gallery__item-info {
+    background: linear-gradient(
+      180deg,
+      transparent calc(100% - 9.5rem),
+      var(--black-transparent-08) calc(100% - 6rem),
+      var(--black-transparent-09)
+    );
   }
 }
 

@@ -30,11 +30,12 @@ const { currentLocale = 'es' } = Astro
 const t = useTranslations(currentLocale)
 
 // Where each drawing is in the image of its look (src/data/bento.js)
-const place = ({ x, y, w, h }) => `--x:${x};--y:${y};--w:${w};--h:${h}`
+const place = ({ x, y, w, h }) =>
+  `${x ? `--x:${x};` : ''}--y:${y};--w:${w};--h:${h}`
 ---
 
 <section
-  class='bento'
+  class='bento walls'
   id='main-content'
   tabindex='-1'
   style={`--sheet-w:${SHEET.width};--sheet-h:${SHEET.height}`}
@@ -134,37 +135,12 @@ const place = ({ x, y, w, h }) => `--x:${x};--y:${y};--w:${w};--h:${h}`
   <article class='bento__3 bento-item'>
     <a
       class='bento__3-link'
-      data-icons
       href={CV_URL[currentLocale]}
       target='_blank'
       rel='noopener noreferrer'
     >
-      <svg
-        aria-hidden='true'
-        class='bento__3-icon'
-        viewBox='0 0 21 21'
-        fill='none'
-        xmlns='http://www.w3.org/2000/svg'
-      >
-        <path
-          opacity='0.5'
-          d='M5.67514 15.6194L5.32158 15.2659L16.097 4.49043L16.4506 4.84399L5.67514 15.6194Z'
-          stroke='currentColor'
-          stroke-width='1.5'
-          stroke-linecap='round'
-          stroke-linejoin='round'
-        ></path>
-        <path
-          d='M16.5641 12.8623L16.6274 4.31369L8.0788 4.37701'
-          stroke='currentColor'
-          stroke-width='2'
-          stroke-linecap='round'
-          stroke-linejoin='round'
-        ></path>
-      </svg>
-      <PixelIcon rows={GLYPHS.arrow} class='bento__3-icon' />
-      <span class='art bento__3-art' style={place(ART.scroll)}></span>
-      <span class='bento__3-text'>
+      <span class='art place' style={place(ART.desk)}></span>
+      <span class='art cv' style={place(ART.cv)}>
         <strong>CV</strong>
         <span>{t('bento.download')}</span>
       </span>
@@ -178,6 +154,7 @@ const place = ({ x, y, w, h }) => `--x:${x};--y:${y};--w:${w};--h:${h}`
       <span class='bento__4-text'>{t('bento.jobText')}</span>
     </a>
     <div class='sea' aria-hidden='true'>
+      <span class='art place' style={place(ART.voyage)}></span>
       <span class='art sea__waves' style={place(ART.far)}></span>
       <span class='art sea__ship' style={place(ART.ship)}></span>
       <span
@@ -187,13 +164,9 @@ const place = ({ x, y, w, h }) => `--x:${x};--y:${y};--w:${w};--h:${h}`
     </div>
   </article>
   <article class='bento__5 bento-item'>
-    <div class='bento__5-country'>
-      <strong>{t('bento.country')}</strong>
-      <span class='art' style={place(ART.flag)}></span>
-    </div>
+    <strong>{t('bento.country')}</strong>
     {/* Without JavaScript it says the time zone, which is always true */}
     <p
-      class='bento__5-time'
       data-clock
       data-same={t('bento.clockSame')}
       data-ahead={t('bento.clockAhead')}
@@ -201,8 +174,9 @@ const place = ({ x, y, w, h }) => `--x:${x};--y:${y};--w:${w};--h:${h}`
     >
       GMT-3
     </p>
-    <span class='art bento__5-stars' style={place(ART.stars)}></span>
+    <span class='art' style={place(ART.stars)}></span>
     <div class='andes' aria-hidden='true'>
+      <span class='art place' style={place(ART.heaven)}></span>
       <span
         class='art andes__light'
         data-light='sun'
@@ -214,7 +188,7 @@ const place = ({ x, y, w, h }) => `--x:${x};--y:${y};--w:${w};--h:${h}`
         hidden
         style={place(ART.moon)}
       ></span>
-      <span class='art andes__land' style={place(ART.andes)}></span>
+      <span class='art place' style={place(ART.andes)}></span>
     </div>
   </article>
   <article class='bento__6 bento-item'>
@@ -242,7 +216,7 @@ const place = ({ x, y, w, h }) => `--x:${x};--y:${y};--w:${w};--h:${h}`
       xmlns='http://www.w3.org/2000/svg'
     >
       <path
-        d='M42.3038 3.27005H30.6338C28.2177 3.27005 26.2575 5.46711 26.2575 8.17511V21.2553C26.2575 23.9633 28.2177 26.1603 30.6338 26.1603H37.9276V32.7004C37.9276 36.3077 35.3109 39.2405 32.0926 39.2405H31.3632C30.1506 39.2405 29.175 40.3339 29.175 41.693V46.5981C29.175 47.9572 30.1506 49.0506 31.3632 49.0506H32.0926C40.1522 49.0506 46.6801 41.7339 46.6801 32.7004V8.17511C46.6801 5.46711 44.7199 3.27005 42.3038 3.27005ZM16.0463 3.27005H4.37626C1.9602 3.27005 0 5.46711 0 8.17511V21.2553C0 23.9633 1.9602 26.1603 4.37626 26.1603H11.67V32.7004C11.67 36.3077 9.05338 39.2405 5.83501 39.2405H5.10563C3.89305 39.2405 2.9175 40.3339 2.9175 41.693V46.5981C2.9175 47.9572 3.89305 49.0506 5.10563 49.0506H5.83501C13.8946 49.0506 20.4225 41.7339 20.4225 32.7004V8.17511C20.4225 5.46711 18.4623 3.27005 16.0463 3.27005Z'
+        d='M42.3 3.3H30.6C28.2 3.3 26.3 5.5 26.3 8.2V21.3C26.3 24 28.2 26.2 30.6 26.2H37.9V32.7C37.9 36.3 35.3 39.2 32.1 39.2H31.4C30.2 39.2 29.2 40.3 29.2 41.7V46.6C29.2 48 30.2 49.1 31.4 49.1H32.1C40.2 49.1 46.7 41.7 46.7 32.7V8.2C46.7 5.5 44.7 3.3 42.3 3.3ZM16 3.3H4.4C2 3.3 0 5.5 0 8.2V21.3C0 24 2 26.2 4.4 26.2H11.7V32.7C11.7 36.3 9.1 39.2 5.8 39.2H5.1C3.9 39.2 2.9 40.3 2.9 41.7V46.6C2.9 48 3.9 49.1 5.1 49.1H5.8C13.9 49.1 20.4 41.7 20.4 32.7V8.2C20.4 5.5 18.5 3.3 16 3.3Z'
         fill='currentColor'
       ></path>
     </svg>
@@ -251,6 +225,7 @@ const place = ({ x, y, w, h }) => `--x:${x};--y:${y};--w:${w};--h:${h}`
   <article class='bento__8 bento-item'>
     <a class='bento__8-link' href={reviewerPath(currentLocale)}>
       {stack[currentLocale].feats.review.title}
+      <span class='art place' style={place(ART.perch)}></span>
       <span class='art bento__8-owl' style={place(ART.owl)}></span>
     </a>
   </article>
@@ -297,7 +272,11 @@ const place = ({ x, y, w, h }) => `--x:${x};--y:${y};--w:${w};--h:${h}`
     width: 100%;
     display: grid;
     grid-template-columns: repeat(6, 1fr);
-    grid-template-rows: repeat(6, calc(var(--max-width) / 11 + 5px));
+    /* Never less than what they say: with a larger text they grow */
+    grid-template-rows: repeat(
+      6,
+      minmax(calc(var(--max-width) / 11 + 5px), auto)
+    );
     grid-column-gap: 20px;
     grid-row-gap: 20px;
   }
@@ -315,17 +294,13 @@ const place = ({ x, y, w, h }) => `--x:${x};--y:${y};--w:${w};--h:${h}`
     animation-duration: 1.2s;
   }
 
-  /* Links that fill their whole card draw the focus ring inside the card */
-  .bento__3-link:focus-visible,
-  .bento__8-link:focus-visible {
-    outline-offset: -8px;
-  }
-
-  .bento__4-link:focus-visible {
+  /* Links that fill their whole card draw the focus ring inside the card, over
+     its drawing */
+  :is(.bento__3-link, .bento__4-link, .bento__8-link):focus-visible {
     outline: none;
   }
 
-  .bento__4-link:focus-visible::after {
+  :is(.bento__3-link, .bento__4-link, .bento__8-link):focus-visible::after {
     outline: 2px solid var(--light-blue);
     outline-offset: -8px;
     border-radius: var(--border-radius);
@@ -359,10 +334,35 @@ const place = ({ x, y, w, h }) => `--x:${x};--y:${y};--w:${w};--h:${h}`
     flex: none;
     width: calc(var(--w) * var(--px));
     height: calc(var(--h) * var(--px));
-    background: var(--art) calc(var(--x) * var(--px) * -1)
+    background: var(--art) calc(var(--x, 0) * var(--px) * -1)
       calc(var(--y) * var(--px) * -1) / calc(var(--sheet-w) * var(--px))
       calc(var(--sheet-h) * var(--px));
     image-rendering: pixelated;
+  }
+
+  /* The place of a card, behind what it says. It is wider than any of them: one
+     with more room shows more of it */
+  .place {
+    position: absolute;
+    bottom: 0;
+    left: calc(50% - var(--w) * var(--px) / 2);
+    z-index: -1;
+  }
+
+  .bento :is(.bento__3, .bento__4, .bento__5, .bento__8) {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+
+  .bento :is(.bento__3, .bento__6) {
+    background: var(--bricks) center bottom / 30px var(--wall);
+    image-rendering: pixelated;
+  }
+
+  /* Over the drawing, where the sky goes on in its first color */
+  [data-style='pixel'] .bento :is(.bento__4, .bento__5, .bento__8) {
+    background: var(--sky);
   }
 
   #main-content:focus {
@@ -386,6 +386,7 @@ const place = ({ x, y, w, h }) => `--x:${x};--y:${y};--w:${w};--h:${h}`
   .bento__2 {
     --backdrop: url('../assets/pixel/backdrop-night.webp');
     grid-area: 1 / 5 /4 / 7;
+    position: relative;
     overflow: hidden;
     animation-name: bento__2;
   }
@@ -405,29 +406,23 @@ const place = ({ x, y, w, h }) => `--x:${x};--y:${y};--w:${w};--h:${h}`
 
   .bento__4 {
     grid-area: 3 / 3 / 5 / 5;
-    position: relative;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
     animation-name: bento__4;
   }
 
   .bento__5 {
     grid-area: 4 / 5 / 5 / 7;
-    position: relative;
-    overflow: hidden;
-    padding: 0.5rem 1rem;
+    padding: 0.6rem 1rem;
     display: flex;
     flex-direction: column;
-    justify-content: center;
     gap: 0.2rem;
     animation-name: bento__5;
   }
 
   .bento__6 {
     grid-area: 5 / 5 / 7 / 7;
-    position: relative;
-    padding: 1rem 1rem 3.5rem 1rem;
+    display: flex;
+    flex-direction: column;
+    padding: 0.8rem 0 1.4rem;
     animation-name: bento__6;
   }
 
@@ -443,7 +438,6 @@ const place = ({ x, y, w, h }) => `--x:${x};--y:${y};--w:${w};--h:${h}`
   }
   .bento__8 {
     grid-area: 5 / 4 / 6 / 5;
-    overflow: hidden;
     animation-name: bento__8;
   }
 
@@ -569,6 +563,7 @@ const place = ({ x, y, w, h }) => `--x:${x};--y:${y};--w:${w};--h:${h}`
     font-weight: 600;
     color: var(--light-blue);
     line-height: 1.1;
+    text-wrap: balance;
   }
 
   .bento__1 p {
@@ -685,7 +680,10 @@ const place = ({ x, y, w, h }) => `--x:${x};--y:${y};--w:${w};--h:${h}`
     color: var(--light-blue);
   }
 
+  /* It takes the room there is, and never asks for more */
   .bento__2-img {
+    position: absolute;
+    inset: 0;
     object-fit: cover;
     width: 100%;
     height: 100%;
@@ -693,83 +691,85 @@ const place = ({ x, y, w, h }) => `--x:${x};--y:${y};--w:${w};--h:${h}`
     filter: drop-shadow(0 0 2px var(--light-blue));
   }
 
-  .bento__3-link {
-    cursor: pointer;
-    width: 100%;
-    height: 100%;
-    background: transparent;
-    border: none;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 1.5rem;
-    position: relative;
-    text-decoration: none;
-  }
-
-  .bento__3-art {
-    --px: 3px;
-    transition: translate 0.3s ease;
-  }
-
-  .bento__3-link:is(:hover, :focus-visible) .bento__3-art {
-    translate: 0 -6px;
-  }
-
-  .bento__3-text {
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-  }
-
-  .bento__3-icon {
-    width: 2rem;
-    height: 2rem;
-    margin-right: 0.5rem;
-    position: absolute;
-    top: 1rem;
-    right: 1rem;
-
-    color: var(--light-blue);
-    transition: all 0.3s ease-in-out;
-  }
-
-  .bento__3-link:hover .bento__3-icon {
-    transform: translateX(3px) translateY(-3px);
-  }
-
-  .bento__3 strong {
-    font-size: calc(var(--step-5) * 1.5);
-    font-weight: 800;
-    color: var(--light-blue);
-    line-height: 1;
-  }
-
-  .bento__3-text span {
-    font-size: var(--step-1);
-    font-weight: 600;
-    color: var(--white);
-    line-height: 1;
-  }
-
-  .bento__4-link {
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
-    padding: 1rem 1.1rem 0;
+  .bento__3-link,
+  .bento__4-link,
+  .bento__8-link {
     color: var(--white);
     text-decoration: none;
   }
 
   /* The whole card is the link */
-  .bento__4-link::after {
+  :is(.bento__3-link, .bento__4-link, .bento__8-link)::after {
     content: '';
     position: absolute;
     inset: 0;
     z-index: 1;
   }
 
+  /* The CV is the drawing: what it says is written on it, and everything has the
+     size of its pixels */
+  .cv {
+    position: absolute;
+    bottom: calc(8 * var(--px));
+    left: calc(50% - var(--w) * var(--px) / 2);
+    color: #06283d;
+    line-height: 1;
+    text-align: center;
+    transition: translate 0.3s ease;
+  }
+
+  .bento__3-link:is(:hover, :focus-visible) .cv {
+    translate: 0 calc(-3 * var(--px));
+  }
+
+  .cv strong {
+    position: absolute;
+    inset: calc(14 * var(--px)) 0 auto;
+    font-size: calc(36 * var(--px));
+    font-weight: 800;
+  }
+
+  .cv span {
+    position: absolute;
+    inset: calc(86 * var(--px)) 0 auto;
+    color: #ffffff;
+    font-size: calc(9.5 * var(--px));
+    font-weight: 700;
+    line-height: calc(18 * var(--px));
+  }
+
+  [data-style='pixel'] {
+    .cv {
+      color: #6b1f2e;
+    }
+
+    .cv strong {
+      inset-block-start: calc(10 * var(--px));
+      font-family: var(--font-title);
+      font-size: calc(48 * var(--px));
+      font-weight: 400;
+    }
+
+    .cv span {
+      line-height: calc(15.5 * var(--px));
+    }
+  }
+
+  .bento__4-link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    align-items: flex-start;
+    height: 100%;
+    /* Down to the sail */
+    padding: 0.8rem 1.1rem calc(78 * var(--px));
+  }
+
   .bento__4-now {
+    margin-bottom: 0.15rem;
+    padding: 0.1rem 0.6rem;
+    border-radius: var(--radius-control);
+    background: var(--black);
     color: var(--ember);
     font-size: var(--step--2);
     font-weight: 700;
@@ -789,8 +789,8 @@ const place = ({ x, y, w, h }) => `--x:${x};--y:${y};--w:${w};--h:${h}`
   /* He steers, and it moves forward */
   .sea {
     position: absolute;
-    inset: auto 0 0;
-    height: calc(76 * var(--px));
+    inset: 0;
+    z-index: -1;
   }
 
   .sea__ship {
@@ -874,19 +874,6 @@ const place = ({ x, y, w, h }) => `--x:${x};--y:${y};--w:${w};--h:${h}`
     }
   }
 
-  .bento__5-country {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .bento__5-country,
-  .bento__5-time,
-  .bento__5-stars {
-    position: relative;
-    z-index: 1;
-  }
-
   .bento__5 strong {
     font-size: var(--step-1);
     font-weight: 600;
@@ -894,7 +881,7 @@ const place = ({ x, y, w, h }) => `--x:${x};--y:${y};--w:${w};--h:${h}`
     color: var(--white);
   }
 
-  .bento__5-time {
+  .bento__5 p {
     color: var(--white);
     font-size: 0.875rem;
     font-weight: 500;
@@ -903,34 +890,43 @@ const place = ({ x, y, w, h }) => `--x:${x};--y:${y};--w:${w};--h:${h}`
   .andes {
     position: absolute;
     inset: 0;
-    overflow: hidden;
-    border-radius: calc(var(--border-radius) - 5px);
+    z-index: -1;
+    --px: 1.333px;
   }
 
-  .andes__land {
-    position: absolute;
+  .andes .place {
     right: 0;
-    bottom: 0;
+    left: auto;
   }
 
-  /* Over the mountains, where it is at this hour there: `--at` goes from its
+  /* It fills the card, however far the mountains go */
+  .andes .place:first-child {
+    --px: 2px;
+  }
+
+  /* Behind the mountains, where it is at this hour there: `--at` goes from its
      rise, 0, to its set, 1 (dom/bento.js) */
   .andes__light {
     position: absolute;
     top: calc(0.4rem + 1.6rem * var(--low, 0));
-    right: calc(4% + 30% * (1 - var(--at, 0.5)));
+    right: calc(4% + 22% * (1 - var(--at, 0.5)));
+    z-index: -1;
   }
 
+  /* The same shelves as in Tecnologías: three stand on each plank */
   .bento__6-list {
-    width: 100%;
-    max-width: 13rem;
-    margin: 0 auto;
-    height: 100%;
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .bento__6-list li {
     display: flex;
     justify-content: center;
-    align-content: center;
-    flex-wrap: wrap;
-    gap: 0.5rem;
+    align-items: flex-end;
+    min-height: 5.2rem;
+    border-bottom: 3px solid var(--plank-top);
+    box-shadow: 0 6px var(--plank);
   }
 
   .bento__6-item {
@@ -938,13 +934,13 @@ const place = ({ x, y, w, h }) => `--x:${x};--y:${y};--w:${w};--h:${h}`
     width: 58px;
     display: grid;
     place-items: center;
-    color: var(--white);
-    transition: scale 0.3s ease-in-out;
+    color: var(--on-wall);
+    transition: translate 0.2s ease-out;
   }
 
   .bento__6-item:is(:hover, :focus-visible) {
     z-index: 1;
-    scale: 1.1;
+    translate: 0 -6px;
   }
 
   /* The name of the icon, for the mouse and the keyboard. It is always there
@@ -968,12 +964,6 @@ const place = ({ x, y, w, h }) => `--x:${x};--y:${y};--w:${w};--h:${h}`
       translate 0.2s ease;
   }
 
-  /* The second row says it below, not over the icon above */
-  .bento__6-list li:nth-child(n + 4) .bento__6-name {
-    top: calc(100% + 0.35rem);
-    bottom: auto;
-  }
-
   [data-style='pixel'] .bento__6-name {
     border-radius: 0.3rem;
   }
@@ -986,12 +976,16 @@ const place = ({ x, y, w, h }) => `--x:${x};--y:${y};--w:${w};--h:${h}`
   }
 
   .bento__6 strong {
+    order: -1;
+    padding-inline: 1.1rem;
+    color: var(--on-wall);
     font-size: var(--step-1);
     font-weight: 700;
-    color: var(--white);
-    position: absolute;
-    bottom: 1rem;
-    left: 1rem;
+    line-height: 1.2;
+  }
+
+  .bento__7 blockquote p {
+    text-wrap: balance;
   }
 
   .bento__7 blockquote {
@@ -1026,28 +1020,33 @@ const place = ({ x, y, w, h }) => `--x:${x};--y:${y};--w:${w};--h:${h}`
   }
 
   .bento__8-link {
-    position: relative;
     display: block;
-    width: 100%;
     height: 100%;
     padding: 0.7rem 0.8rem;
-    color: var(--white);
     font-size: var(--step--2);
     font-weight: 600;
     line-height: 1.25;
-    text-decoration: none;
   }
 
-  /* It looks out from below, and comes up when called */
+  .bento__8 {
+    --px: 1.667px;
+  }
+
+  .bento__8 .place {
+    right: 0;
+    left: auto;
+  }
+
+  /* On its branch. It hops when called */
   .bento__8-owl {
     position: absolute;
-    right: 0.3rem;
-    bottom: -14px;
-    transition: translate 0.3s ease;
+    right: calc(14 * var(--px));
+    bottom: calc(12 * var(--px));
+    transition: translate 0.2s ease-out;
   }
 
   .bento__8-link:is(:hover, :focus-visible) .bento__8-owl {
-    translate: 0 -10px;
+    translate: 0 calc(-4 * var(--px));
   }
 
   .bento__9-moon {
@@ -1126,40 +1125,17 @@ const place = ({ x, y, w, h }) => `--x:${x};--y:${y};--w:${w};--h:${h}`
 
   /* Narrower cards: smaller drawings */
   @media screen and (min-width: 851px) and (max-width: 1150px) {
-    .bento__3-link {
-      gap: 0.8rem;
-    }
-
-    .bento__3-art {
-      --px: 2px;
-    }
-
-    .bento__3 strong {
-      font-size: var(--step-5);
-    }
-
-    .sea {
-      --px: 1.333px;
-    }
-
-    .bento__4-link {
-      padding: 0.8rem 0.9rem 0;
-    }
-
-    .andes {
-      --px: 1.333px;
-    }
-
-    .bento__8 {
+    .bento__4 {
       --px: 1.667px;
     }
 
-    .andes__light {
-      right: 4%;
+    .bento__5,
+    .bento__8 {
+      --px: 1.333px;
     }
 
-    .andes__land {
-      bottom: -8px;
+    .andes .place:last-child {
+      right: -12px;
     }
   }
 
@@ -1182,8 +1158,16 @@ const place = ({ x, y, w, h }) => `--x:${x};--y:${y};--w:${w};--h:${h}`
       gap: 0;
     }
 
-    .bento__8 {
+    .bento__4 {
       --px: 1.333px;
+    }
+
+    .bento__8-link {
+      padding-inline: 0.55rem;
+    }
+
+    .bento__8 :is(.place, .bento__8-owl) {
+      margin-bottom: -6px;
     }
   }
 
@@ -1198,14 +1182,14 @@ const place = ({ x, y, w, h }) => `--x:${x};--y:${y};--w:${w};--h:${h}`
     }
     .bento__2 {
       grid-area: 2 / 1 / 3 / 3;
-      min-height: 200px;
-      max-height: 280px;
     }
     .bento__3 {
       grid-area: 2 / 3 / 3 / 6;
+      min-height: 270px;
     }
     .bento__4 {
       grid-area: 3 / 1 / 4 / 4;
+      --px: 1.667px;
     }
     .bento__5 {
       grid-area: 3 / 4 / 4 / 6;
@@ -1227,26 +1211,19 @@ const place = ({ x, y, w, h }) => `--x:${x};--y:${y};--w:${w};--h:${h}`
       background-size: 480px auto;
     }
 
-    /* The words on the left and the ship on the right */
-    .bento__4 {
-      min-height: 11rem;
-    }
-
-    .bento__4-link {
-      max-width: 54%;
-      /* The sea */
-      padding-bottom: 2.6rem;
-    }
-
-    .sea__ship {
-      right: 0.4rem;
-      left: auto;
+    /* A tall card: under the words, and over the mountains */
+    .andes__light {
+      top: calc(4.5rem + 1.2rem * var(--low, 0));
     }
   }
 
   @media screen and (max-width: 600px) {
     .orbit {
       background-size: 320px auto;
+    }
+
+    .andes__light {
+      top: calc(0.4rem + 1.6rem * var(--low, 0));
     }
 
     .bento {
@@ -1293,17 +1270,19 @@ const place = ({ x, y, w, h }) => `--x:${x};--y:${y};--w:${w};--h:${h}`
       grid-area: 1 / 1 / 2 / 7;
     }
     .bento__2 {
-      grid-area: 2 / 1 / 4 / 5;
+      grid-area: 2 / 1 / 4 / 4;
     }
     .bento__3 {
-      grid-area: 2 / 5 / 4 / 7;
+      grid-area: 2 / 4 / 4 / 7;
+      min-height: 13rem;
+      --px: 1.667px;
     }
     .bento__4 {
       grid-area: 4 / 1 / 5 / 7;
     }
     .bento__5 {
       grid-area: 5 / 1 / 6 / 7;
-      min-height: 7rem;
+      min-height: 8rem;
     }
     .bento__6 {
       grid-area: 6 / 1 / 7 / 7;
@@ -1313,6 +1292,7 @@ const place = ({ x, y, w, h }) => `--x:${x};--y:${y};--w:${w};--h:${h}`
     }
     .bento__8 {
       grid-area: 8 / 1 / 9 / 4;
+      min-height: 8.25rem;
     }
     .bento__9 {
       grid-area: 8 / 4 / 9 / 7;
@@ -1326,98 +1306,38 @@ const place = ({ x, y, w, h }) => `--x:${x};--y:${y};--w:${w};--h:${h}`
       gap: 0.25rem;
     }
 
-    /* The scroll over the two letters: the card is narrow */
-    .bento__3-link {
-      flex-direction: column;
-      gap: 0.6rem;
-    }
-
-    .bento__3-art {
-      --px: 1.667px;
-    }
-
-    .bento__3-text {
-      align-items: center;
-    }
-
     /* Four or five real pixels for each drawn one on most phones */
-    .sea {
+    .bento__4 {
       --px: 1.333px;
     }
 
-    .andes,
-    .bento__8 {
-      --px: 1.667px;
-    }
-
-    /* Under the hour */
-    .andes__land {
-      bottom: -8px;
-    }
-
-    .bento__4-link {
-      padding-bottom: 1.9rem;
-    }
-
-    /* The six in one row */
-    .bento__6 {
-      padding: 0.9rem 0.8rem;
-      display: flex;
-      flex-direction: column-reverse;
-      gap: 0.6rem;
-    }
-
-    .bento__6 strong {
-      position: static;
-    }
-
+    /* The six on one plank */
     .bento__6-list {
-      max-width: none;
-      flex-wrap: nowrap;
-      justify-content: space-between;
-      gap: 0;
+      grid-template-columns: repeat(6, 1fr);
     }
 
     .bento__6-list li {
-      flex: 0 1 42px;
+      min-height: 3.6rem;
     }
 
     .bento__6-item {
-      width: 100%;
+      width: 42px;
     }
 
     .bento__6-item svg {
       max-width: 100%;
     }
-
-    .bento__3-icon {
-      width: 1.8rem;
-      height: 1.8rem;
-      top: 0.5rem;
-      right: 0.1rem;
-    }
-
-    .bento__3 strong {
-      font-size: var(--step-5);
-    }
-
-    .bento__3-text span {
-      font-size: var(--step-0);
-    }
-  }
-
-  @media screen and (max-width: 450px) {
-    .bento__3 strong {
-      font-size: var(--step-4);
-    }
-
-    .bento__3-text span {
-      font-size: var(--step--1);
-    }
   }
 
   /* The grid of the 550 px block still applies: photo and CV share a row, so
      the CV shows up without scrolling */
+  @media screen and (max-width: 420px) {
+    .bento__3 {
+      min-height: 12rem;
+      --px: 1.333px;
+    }
+  }
+
   @media screen and (max-width: 400px) {
     .bento {
       grid-column-gap: 12px;
@@ -1426,13 +1346,12 @@ const place = ({ x, y, w, h }) => `--x:${x};--y:${y};--w:${w};--h:${h}`
   }
 
   @media screen and (max-width: 360px) {
-    .sea,
-    .andes {
-      --px: 1px;
+    .andes .place:last-child {
+      right: -24px;
     }
 
-    .bento__8 {
-      min-height: 8.5rem;
+    .bento__7 {
+      padding-bottom: 3.5rem;
     }
   }
 
@@ -1462,31 +1381,13 @@ const place = ({ x, y, w, h }) => `--x:${x};--y:${y};--w:${w};--h:${h}`
       filter: drop-shadow(-3px 0 0 var(--light-blue));
     }
 
-    .bento__3-icon {
-      width: 39px;
-      height: 39px;
-      margin-right: 0;
-    }
-
     .connect__rocket {
       width: 27px;
       height: 27px;
     }
 
-    .bento__6-list {
-      max-width: 15rem;
-      margin: 0 auto;
-      gap: 0.75rem;
-    }
-
     .bento__6-item {
-      width: auto;
-      transition: translate 0.2s steps(3);
-    }
-
-    .bento__6-item:hover {
-      scale: none;
-      translate: 0 -6px;
+      transition-timing-function: steps(3);
     }
 
     .bento__6-item .pixel-icon {
@@ -1500,20 +1401,9 @@ const place = ({ x, y, w, h }) => `--x:${x};--y:${y};--w:${w};--h:${h}`
     }
 
     @media screen and (max-width: 550px) {
-      .bento__6-list {
-        max-width: none;
-        gap: 0;
-      }
-
       .bento__6-item .pixel-icon {
         width: 42px;
         height: 42px;
-      }
-
-      .bento__3-icon {
-        width: 26px;
-        height: 26px;
-        right: 0.5rem;
       }
     }
   }

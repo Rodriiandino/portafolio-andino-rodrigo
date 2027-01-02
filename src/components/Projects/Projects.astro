@@ -25,8 +25,11 @@ const COVER_WIDTHS = [480, 720, 960, 1440]
 // took the original, and decoding it stalled the scroll
 const HIGHLIGHT_COVER_WIDTHS = [...COVER_WIDTHS, 1760]
 const MAX_WIDTH = 1920
-const COVER_SIZES = '(max-width: 768px) calc(100vw - 4rem), 480px'
-const HIGHLIGHT_COVER_SIZES = '(max-width: 768px) calc(100vw - 4rem), 860px'
+// One column, two, or three (projects-gallery.css)
+const NARROW =
+  '(max-width: 559px) calc(100vw - 4rem), (max-width: 1003px) calc(50vw - 2.6rem)'
+const COVER_SIZES = `${NARROW}, 480px`
+const HIGHLIGHT_COVER_SIZES = `${NARROW}, 860px`
 
 async function getCover(src, highlight) {
   const meta = covers[`/src/assets${src}`]?.default

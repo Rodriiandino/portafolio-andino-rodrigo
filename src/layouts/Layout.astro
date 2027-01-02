@@ -359,6 +359,10 @@ const styleScript = `(function(){var d=document.documentElement.dataset,s;try{s=
         scroll-behavior: smooth;
         overflow-x: hidden;
         font-size: 16px;
+        /* Zoomed out, the iPhone enlarges only some texts, and they no longer
+           fit where they are */
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
         /* The bottom nav covers this strip: a control that receives focus
            stops above it (WCAG 2.4.11) */
         scroll-padding-bottom: 5.5rem;
