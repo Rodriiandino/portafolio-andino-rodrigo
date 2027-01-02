@@ -76,6 +76,15 @@ export const projectSlug = project => convertTitleToURL(project.title)
 export const projectPath = (locale, index) =>
   `${locale === DEFAULT_LOCALE ? '' : '/en'}/projects/${projectSlug(projects[locale][index])}/`
 
+/** The page about the AI code reviewer (texts in i18n/reviewer.js). */
+export const reviewerPath = locale =>
+  locale === DEFAULT_LOCALE
+    ? '/revisor-de-codigo-con-ia/'
+    : '/en/ai-code-reviewer/'
+
+export const reviewerMarkdownPath = locale =>
+  reviewerPath(locale).replace(/\/$/, '.md')
+
 export const homeMarkdownPath = locale =>
   locale === DEFAULT_LOCALE ? '/index.md' : '/en/index.md'
 
@@ -85,7 +94,7 @@ export const projectMarkdownPath = (locale, index) =>
 /**
  * Identify a rendered page from its pathname. Projects are matched by index
  * because the es and en slugs differ (titles are translated).
- * @returns {{ type: 'home' | 'project' | 'other', locale: string, index?: number }}
+ * @returns {{ type: 'home' | 'project' | 'reviewer' | 'other', locale: string, index?: number }}
  */
 export function resolvePage(pathname) {
   const clean = pathname.replace(/\/index\.html$/, '/').replace(/\/+$/, '')
@@ -93,6 +102,7 @@ export function resolvePage(pathname) {
   const rest = locale === 'en' ? clean.slice(3) : clean
 
   if (rest === '') return { type: 'home', locale }
+  if (`${clean}/` === reviewerPath(locale)) return { type: 'reviewer', locale }
 
   const match = rest.match(/^\/projects\/([^/]+)$/)
   if (match) {
@@ -106,21 +116,23 @@ export function resolvePage(pathname) {
 
 /** Canonical + alternates (absolute) for a resolved page. */
 export function getPageUrls(page, pathname) {
-  if (page.type === 'home' || page.type === 'project') {
-    const pathFor = locale =>
-      page.type === 'home' ? homePath(locale) : projectPath(locale, page.index)
-    const markdown =
-      page.type === 'home'
-        ? homeMarkdownPath(page.locale)
-        : projectMarkdownPath(page.locale, page.index)
+  const paths = {
+    home: [homePath, homeMarkdownPath],
+    reviewer: [reviewerPath, reviewerMarkdownPath],
+    project: [projectPath, projectMarkdownPath]
+  }[page.type]
+  if (paths) {
+    const [pathFor, markdownFor] = paths.map(
+      build => locale => absoluteUrl(build(locale, page.index))
+    )
     return {
-      canonical: absoluteUrl(pathFor(page.locale)),
+      canonical: pathFor(page.locale),
       alternates: {
-        es: absoluteUrl(pathFor('es')),
-        en: absoluteUrl(pathFor('en')),
-        'x-default': absoluteUrl(pathFor(DEFAULT_LOCALE))
+        es: pathFor('es'),
+        en: pathFor('en'),
+        'x-default': pathFor(DEFAULT_LOCALE)
       },
-      markdown: absoluteUrl(markdown)
+      markdown: markdownFor(page.locale)
     }
   }
   const path = pathname.endsWith('/') ? pathname : `${pathname}/`
@@ -138,6 +150,7 @@ export function getSitemapAlternates() {
     for (const lang of LOCALES) map.set(absoluteUrl(pathFor(lang)), links)
   }
   add(homePath)
+  add(reviewerPath)
   projectsEs.forEach((_, index) => add(locale => projectPath(locale, index)))
   return map
 }
@@ -294,10 +307,35 @@ export function homeSchema(locale, { title, description }) {
   }
 }
 
+/** What every page under the home ends with: where it is and whose it is. */
+const innerPageNodes = (locale, name, pageUrl) => [
+  {
+    '@type': 'BreadcrumbList',
+    '@id': `${pageUrl}#breadcrumb`,
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: PERSON_SHORT_NAME,
+        item: absoluteUrl(homePath(locale))
+      },
+      { '@type': 'ListItem', position: 2, name, item: pageUrl }
+    ]
+  },
+  {
+    '@type': 'Person',
+    '@id': PERSON_ID,
+    name: PERSON_NAME,
+    url: absoluteUrl(homePath(locale)),
+    jobTitle: getCurrentJob(locale).title,
+    sameAs: Object.values(SOCIAL)
+  },
+  websiteNode()
+]
+
 export function projectSchema(locale, index, { title, description }) {
   const project = projects[locale][index]
   const pageUrl = absoluteUrl(projectPath(locale, index))
-  const homeUrl = absoluteUrl(homePath(locale))
   const year = firstYear(project.date)
   const work = {
     '@type': project.github ? 'SoftwareSourceCode' : 'CreativeWork',
@@ -334,33 +372,32 @@ export function projectSchema(locale, index, { title, description }) {
         breadcrumb: { '@id': `${pageUrl}#breadcrumb` }
       },
       work,
+      ...innerPageNodes(locale, project.title, pageUrl)
+    ]
+  }
+}
+
+/**
+ * It says what the reviewer is, with no software fields: it is an internal
+ * tool, there is nothing to download or open.
+ */
+export function reviewerSchema(locale, { title, description }) {
+  const pageUrl = absoluteUrl(reviewerPath(locale))
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
       {
-        '@type': 'BreadcrumbList',
-        '@id': `${pageUrl}#breadcrumb`,
-        itemListElement: [
-          {
-            '@type': 'ListItem',
-            position: 1,
-            name: PERSON_SHORT_NAME,
-            item: homeUrl
-          },
-          {
-            '@type': 'ListItem',
-            position: 2,
-            name: project.title,
-            item: pageUrl
-          }
-        ]
+        '@type': 'WebPage',
+        '@id': pageUrl,
+        url: pageUrl,
+        name: title,
+        description,
+        inLanguage: locale,
+        isPartOf: { '@id': WEBSITE_ID },
+        author: personRef,
+        breadcrumb: { '@id': `${pageUrl}#breadcrumb` }
       },
-      {
-        '@type': 'Person',
-        '@id': PERSON_ID,
-        name: PERSON_NAME,
-        url: homeUrl,
-        jobTitle: getCurrentJob(locale).title,
-        sameAs: Object.values(SOCIAL)
-      },
-      websiteNode()
+      ...innerPageNodes(locale, title.split(' | ')[0], pageUrl)
     ]
   }
 }

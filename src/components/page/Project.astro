@@ -2,16 +2,11 @@
 import { useTranslations } from '../../i18n/utils'
 import Layout from '../../layouts/Layout.astro'
 import convertTitleToURL from '../utils/convert_title_to_url'
-import {
-  IconCode,
-  IconDemo,
-  IconLanguage,
-  IconMoon,
-  IconSun
-} from '../../components/icons/icons'
+import { IconCode, IconDemo } from '../../components/icons/icons'
 import { skillsData } from '../../data/skills.js'
 import titleFont from '../../assets/fonts/jacquard-24.woff2?url'
 import Appearance from '../Appearance.astro'
+import Bar from '../project/Bar.astro'
 import BlockTitle from '../project/BlockTitle.astro'
 import Toy from '../project/Toy.astro'
 import PixelIcon from '../PixelIcon.astro'
@@ -180,52 +175,10 @@ const seoDescription = fitSentences(project.description)
     data-art={art ? '' : undefined}
     style={`--accent-solid: ${project.accent}; --ratio: ${ratio.toFixed(4)}`}
   >
-    <div class='project__bar'>
-      <a
-        href={`${homePath(currentLocale)}#projects`}
-        class='project__pill'
-        data-icons
-      >
-        <svg
-          aria-hidden='true'
-          viewBox='0 0 24 24'
-          fill='none'
-          stroke='currentColor'
-          stroke-width='2'
-          stroke-linecap='round'
-          stroke-linejoin='round'
-        >
-          <path d='M10.5 19.5 3 12l7.5-7.5M3 12h18'></path>
-        </svg>
-        <PixelIcon rows={GLYPHS.back} class='project__back' />
-        {t('project.back')}
-      </a>
-      <a
-        href={projectPath(otherLocale, index)}
-        hreflang={otherLocale}
-        class='project__pill project__pill--icon'
-        aria-label={t('aria.changeLang')}
-        data-icons
-      >
-        <IconLanguage />
-        <PixelIcon rows={GLYPHS.globe} />
-      </a>
-      <button
-        type='button'
-        popovertarget='appearance'
-        class='project__pill project__pill--icon'
-        aria-label={t('appearance.title')}
-        title={t('appearance.hint')}
-        data-appearance
-        data-icons
-      >
-        <IconMoon />
-        <IconSun />
-        <PixelIcon rows={GLYPHS.moon} class='icon-moon' />
-        <PixelIcon rows={GLYPHS.sun} class='icon-sun' />
-        <PixelIcon rows={GLYPHS.sword} class='pixel-hint' />
-      </button>
-    </div>
+    <Bar
+      back={`${homePath(currentLocale)}#projects`}
+      translation={projectPath(otherLocale, index)}
+    />
 
     {/* Decoration: the same image, with its text, is in the viewer */}
     <div class='cover' data-cover aria-hidden='true'>
@@ -657,68 +610,6 @@ const seoDescription = fitSentences(project.description)
       transparent
     );
     pointer-events: none;
-  }
-
-  /* Back and language */
-  .project__bar {
-    position: absolute;
-    inset: 1.25rem var(--gutter) auto;
-    z-index: 5;
-    display: flex;
-    justify-content: space-between;
-    gap: 0.75rem;
-    view-transition-name: project-bar;
-  }
-
-  .project__pill {
-    min-width: 2.75rem;
-    min-height: 2.75rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    padding: 0.5rem 1rem;
-    border: 1px solid var(--accent-solid);
-    border-radius: var(--radius-control);
-    background: var(--black);
-    color: var(--white);
-    font-weight: 600;
-    text-decoration: none;
-  }
-
-  .project__pill svg {
-    width: 1.2rem;
-    height: 1.2rem;
-  }
-
-  .project__pill:first-child {
-    margin-right: auto;
-  }
-
-  .project__pill--icon {
-    padding: 0.4rem;
-    cursor: pointer;
-  }
-
-  .project__pill--icon :global(svg:not(.pixel-hint)) {
-    width: 1.8rem;
-    height: 1.8rem;
-  }
-
-  :global([data-style='pixel']) .project__pill {
-    border: 3px solid var(--accent-solid);
-    background: linear-gradient(180deg, var(--dark-blue), var(--black));
-  }
-
-  .project__pill :global(.project__back) {
-    width: 32px;
-    height: 26px;
-  }
-
-  .project__pill--icon :global(.pixel-icon) {
-    width: 36px;
-    height: 36px;
-    margin: -0.25rem;
   }
 
   /* Cover. On phones it stays behind and the sheet slides over it; on wide
@@ -1524,11 +1415,6 @@ const seoDescription = fitSentences(project.description)
       --panel: clamp(28rem, 38vw, 40rem);
     }
 
-    .project__bar {
-      position: fixed;
-      inset: 1.5rem auto auto 1.5rem;
-    }
-
     .hero {
       --below: 4rem;
     }
@@ -1758,8 +1644,7 @@ const seoDescription = fitSentences(project.description)
 
   @media print {
     .cover,
-    .next,
-    .project__bar {
+    .next {
       display: none;
     }
 
@@ -1794,8 +1679,7 @@ const seoDescription = fitSentences(project.description)
     object-fit: cover;
   }
 
-  ::view-transition-new(project-hero),
-  ::view-transition-new(project-bar) {
+  ::view-transition-new(project-hero) {
     animation-delay: 0.2s;
     animation-fill-mode: both;
   }

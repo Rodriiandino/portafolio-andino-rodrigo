@@ -6,6 +6,7 @@ import {
   homeSchema,
   projectSchema,
   resolvePage,
+  reviewerSchema,
   serializeJsonLd
 } from '../lib/site.js'
 
@@ -62,7 +63,9 @@ const jsonLd =
     ? homeSchema(locale, { title, description })
     : page.type === 'project'
       ? projectSchema(locale, page.index, { title, description })
-      : null
+      : page.type === 'reviewer'
+        ? reviewerSchema(locale, { title, description })
+        : null
 ---
 
 <title>{title}</title>

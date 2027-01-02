@@ -61,6 +61,7 @@ src/
     index.astro, en/index.astro           -> ambos renderizan components/page/Page.astro
     projects/[title].astro                -> detalle es (getStaticPaths sobre projects_es.json)
     en/projects/[title].astro             -> detalle en (getStaticPaths sobre projects_en.json)
+    revisor-de-codigo-con-ia.astro        -> qué es el revisor de código con IA (+ en/ai-code-reviewer.astro y sus .md)
     404.astro                             -> error, bilingüe y con noindex
     llms.txt.ts, llms-full.txt.ts         -> /llms.txt y /llms-full.txt (GEO, generados de los JSON)
     index.md.ts, en/index.md.ts           -> /index.md y /en/index.md (perfil completo en Markdown)
@@ -82,6 +83,8 @@ src/
     SEO.astro                             -> <head>: meta, OG, hreflang, link text/markdown y JSON-LD (usa lib/site.js)
     page/Page.astro                       -> home + <title>/<meta description> por idioma (hardcodeados)
     page/Project.astro                    -> página de proyecto: portada a pantalla completa, visor + panel, "Continuará…"
+    page/Reviewer.astro                   -> la página del revisor de código: qué hace y un ejemplo inventado para tocar
+    project/Bar.astro                     -> volver, idioma y apariencia, arriba de toda página que no es la home
     project/BlockTitle.astro              -> título de un bloque de la página de proyecto: ícono + letra gótica
     project/Toy.astro, project/toys/*     -> el bloque interactivo propio de cada proyecto (uno por `toy`)
     Bento, Experience, Skills, Contact, Nav, Header, Footer (.astro)
@@ -104,6 +107,7 @@ src/
   i18n/ui.js, i18n/utils.js               -> strings de UI + useTranslations(lang)
   i18n/stack.js                           -> Tecnologías: nombre de cada área, la frase de cada una y el viaje, misma forma en es y en
   i18n/phrase.js                          -> los paneles de la frase del bento, misma forma en es y en
+  i18n/reviewer.js                        -> textos del revisor de código, misma forma en es y en
   i18n/toys.js                            -> textos de los bloques interactivos, misma forma en es y en
   assets/                                 -> imágenes optimizadas (bento, contacto, projects/*)
 public/                                   -> favicons, og-image, portadas de proyectos, manifest, robots
@@ -147,6 +151,8 @@ scripts/lib/chrome.mjs                    -> control de Chrome por CDP, sin depe
 **La frase del bento** (`src/i18n/phrase.js`): cada verbo entre corchetes abre su panel. `favorites` es para lo que Rodrigo elija contar (un libro, un disco, un juego): vacío no se ve, y no se inventa.
 
 **Tecnologías** (`src/data/skills.js` + `src/data/stack.js`): se puede elegir cualquier tecnología de `skills.js` que encienda algo: los proyectos no archivados cuyo `technologies` incluye ese nombre exacto (o uno que lo implica: `implies`; su código público enciende Git y GitHub), el trabajo (`job`, lo que dice `experience_*.json`), este portafolio (`portfolio`, lo que usa este repo) y la tesis (`thesis`, lo que usa su repo). Una tecnología de un proyecto que falta en `skills.js` hace avisar a `check:content`. Sin niveles, porcentajes ni años. Un proyecto nuevo suma su luz solo. Lo que las luces no cuentan es una frase de `src/i18n/stack.js`: para qué está, nunca el detalle de lo que hizo Rodrigo en cada una (no lo quiere: siempre se queda corto). Lo que se destaca (`feats`: el revisor de código que creó, los pods con GPU, el desarrollo con agentes de IA) va en tarjetas bajo el panel, cada una con su escena; la de los agentes enlaza a `.claude/` de este repo, que es la prueba. Las nueve principales van en tres estantes (`shelves`, con su nombre en `i18n/stack.js`). Detrás de la tecnología elegida se ve la sala de su área. La pieza **NotChatbot** es la primera y está abierta al entrar: muestra el viaje de un mensaje (`trip`, con un pájaro que lo lleva del palomar al castillo y a las tiendas) y enciende lo que usa ahí. Un programa que ningún dato ubica (VSCode, Figma) va en `tools`, con lo que hace en él: toda tecnología se puede tocar. El resto de la lista es **la torre** (`src/data/tower.js`): cada área tiene su sala dibujada, encendida mientras algo de adentro va con lo elegido. En el celular son los pisos de una sola torre y arrancan cerrados (Rodrigo: había que bajar mucho), con sus íconos a la vista; al tocar una tecnología, lo que hay para decir sale ahí mismo. Un área nueva necesita su sala en `scripts/pixel/tower.mjs`. Sumar varias del trabajo de una vez: skill `update-profile`.
+
+**El revisor de código con IA** (`src/i18n/reviewer.js`): es una herramienta **interna** del trabajo. Se cuenta qué hace, nunca cómo está hecha, con qué corre, números, capturas ni nada de un cliente. El ejemplo es inventado y lo dice. Todo texto nuevo lo aprueba Rodrigo **antes de subirlo**: el repo es público.
 
 **Strings de UI** (`src/i18n/ui.js`): toda key existe en `es` y en `en`. `t(key)` hace fallback silencioso al español, así que una key que falta en en muestra texto en español en el sitio en inglés sin dar ningún error.
 

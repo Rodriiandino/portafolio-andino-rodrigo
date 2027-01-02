@@ -144,6 +144,29 @@ try {
     await goto('/404')
     await walk('404')
 
+    // The example of the reviewer: every button leads to its answer, one answer
+    // and no button of another state at a time, and nothing moves
+    await goto('/revisor-de-codigo-con-ia/')
+    await walk('reviewer')
+    const answers = await evaluate(`(() => {
+      const root = document.querySelector('[data-review]')
+      const shown = selector =>
+        [...root.querySelectorAll(selector)].filter(
+          part => getComputedStyle(part).visibility === 'visible'
+        )
+      const height = root.offsetHeight
+      return ['fixed', 'approved', 'found', 'forced', 'found'].filter(state => {
+        shown('button').find(button => button.dataset.to === state).click()
+        return (
+          shown('[data-verdict] > *').length === 1 &&
+          shown('[data-verdict] > *')[0].dataset.when === state &&
+          root.offsetHeight === height &&
+          document.activeElement.matches('[data-verdict]')
+        )
+      }).length
+    })()`)
+    check(answers === 5, `the example of the reviewer answers (${answers}/5)`)
+
     // The picture of the next project comes closer as the page ends
     await goto(path)
     const near = await evaluate(`(async () => {

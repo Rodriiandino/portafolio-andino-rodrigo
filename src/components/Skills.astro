@@ -18,6 +18,8 @@ import {
 } from '../data/stack.js'
 import { ROOM, ROOMS, STAGE, STAGES } from '../data/tower.js'
 import { stack } from '../i18n/stack.js'
+import { reviewer } from '../i18n/reviewer.js'
+import { reviewerPath } from '../lib/site.js'
 import { GLYPHS, relicIndex } from '../../scripts/pixel/logos.mjs'
 import projectsEs from '../data/projects_es.json'
 import projectsEn from '../data/projects_en.json'
@@ -361,6 +363,9 @@ const building =
             </li>
           ))}
         </ul>
+        <a class='chip feat__link' href={reviewerPath(currentLocale)}>
+          {reviewer[currentLocale].card}
+        </a>
       </div>
     </div>
     <div class='feat' data-reveal='up'>

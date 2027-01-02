@@ -1,6 +1,7 @@
 // Markdown/plain-text renderings of the site for LLMs and agents
 // (llms.txt, llms-full.txt, /index.md, /projects/<slug>.md). Built at build
 // time from the same data as the HTML pages.
+import { reviewer } from '../i18n/reviewer.js'
 import {
   CV_URL,
   EMAIL,
@@ -18,6 +19,7 @@ import {
   homePath,
   projectMarkdownPath,
   projectPath,
+  reviewerPath,
   t
 } from './site.js'
 
@@ -194,6 +196,30 @@ export function projectMarkdown(locale, index, { level = 1 } = {}) {
   ].join('\n')
 }
 
+/** What the AI code reviewer is, without the made-up example. */
+export function reviewerMarkdown(locale, { level = 1 } = {}) {
+  const L = LABELS[locale]
+  const { title, tagline, lead, does, limits } = reviewer[locale]
+  return [
+    heading(level, title),
+    '',
+    `> ${tagline}. ${lead}`,
+    '',
+    `- ${L.author}: ${link(PERSON_NAME, absoluteUrl(homePath(locale)))} (${t(locale, 'bento.subtitle')})`,
+    `- ${L.page}: ${absoluteUrl(reviewerPath(locale))}`,
+    `- ${L.otherLanguage}: ${absoluteUrl(reviewerPath(other(locale)))}`,
+    '',
+    heading(level + 1, does.title),
+    '',
+    ...does.items.map(item => `- ${item.title}: ${item.text}`),
+    '',
+    heading(level + 1, limits.title),
+    '',
+    limits.text,
+    ''
+  ].join('\n')
+}
+
 /** /llms.txt following https://llmstxt.org (English, with es links). */
 export function llmsTxt() {
   const projectsEn = getProjects('en')
@@ -212,6 +238,7 @@ export function llmsTxt() {
       `- ${link(`Portfolio home (${LABELS[locale].language})`, absoluteUrl(homePath(locale)))}: bio, experience, education, skills and projects`,
       `- ${link(`Full profile in Markdown (${LABELS[locale].language})`, absoluteUrl(homeMarkdownPath(locale)))}: same content as plain Markdown`
     ]),
+    `- ${link(reviewer.en.title, absoluteUrl(reviewerPath('en')))}: ${reviewer.en.lead} Spanish: ${link(reviewer.es.title, absoluteUrl(reviewerPath('es')))}`,
     `- ${link('Resume (CV) in English', CV_URL.en)}: PDF`,
     `- ${link('Resume (CV) in Spanish', CV_URL.es)}: PDF`,
     '',
@@ -244,6 +271,7 @@ export function llmsFullTxt() {
     `# ${PERSON_NAME} (${LABELS[locale].language})`,
     '',
     homeMarkdown(locale, { level: 2 }),
+    reviewerMarkdown(locale, { level: 2 }),
     `## ${LABELS[locale].projectDetails}`,
     '',
     ...getProjects(locale).map((_, index) =>

@@ -117,9 +117,9 @@ const OTHER_FONT = run(`
   const site = getComputedStyle(document.documentElement).fontFamily
   return all('body *').filter(ownText)
     .filter(e => getComputedStyle(e).fontFamily !== site)
-    // Titles have their own on purpose
+    // Titles and code have their own on purpose
     .filter(e => !e.closest(
-      '.section-title, .block__title, .hero__title, .next__name'))
+      '.section-title, .block__title, .hero__title, .next__name, .intro h1, code'))
     .map(describe)`)
 
 const BROKEN_IMAGES = run(`
@@ -221,6 +221,9 @@ try {
       )
     )
   }
+
+  // reviewerPath in src/lib/site.js
+  paths.push('/revisor-de-codigo-con-ia/', '/en/ai-code-reviewer/')
 
   for (const path of paths) {
     for (const theme of THEMES) {

@@ -6,6 +6,7 @@ import { readFileSync, existsSync } from 'node:fs'
 import { ui } from '../src/i18n/ui.js'
 import { phrase } from '../src/i18n/phrase.js'
 import { toys } from '../src/i18n/toys.js'
+import { reviewer } from '../src/i18n/reviewer.js'
 import { skillsData } from '../src/data/skills.js'
 import { ROOMS as TOWER } from '../src/data/tower.js'
 import {
@@ -62,6 +63,8 @@ const shape = value =>
       : typeof value
 if (JSON.stringify(shape(toys.es)) !== JSON.stringify(shape(toys.en)))
   errors.push('toys.js: es and en do not have the same shape')
+if (JSON.stringify(shape(reviewer.es)) !== JSON.stringify(shape(reviewer.en)))
+  errors.push('reviewer.js: es and en do not have the same shape')
 
 // The phrase of the bento: a panel for each verb
 if (JSON.stringify(shape(phrase.es)) !== JSON.stringify(shape(phrase.en)))
