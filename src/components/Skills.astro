@@ -93,7 +93,6 @@ const technologies = names.map((name, id) => {
   return {
     id,
     name,
-    icon: allSkills.find(skill => skill.name === name).icon,
     relic: relicIndex(name),
     note: [
       at.length > 0 && `${t('skills.where')} ${list.format(at)}.`,
@@ -139,9 +138,9 @@ const areaOf = name =>
 const sizes = `--room-w:${ROOM.width};--room-h:${ROOM.height};--rooms:${ROOMS.length};--stage-w:${STAGE.width};--stage-h:${STAGE.height};--stages:${STAGES.length};--frames:${STAGE.frames}`
 const stageOf = name => `--i:${STAGES.indexOf(name)}`
 
-// A place with a door, for the classic style
-const building =
-  '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V8l8-5 8 5v13zM9 21v-6h6v6M9 10.5h.01M15 10.5h.01"/></svg>'
+// What the drawings show on its tower, for the classic style
+const chat =
+  '<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h12a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-6l-5 4v-4H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3m2 5a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3m4 0a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3m4 0a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3"/></svg>'
 ---
 
 <section class='skills walls' id='skills' style={sizes}>
@@ -170,7 +169,7 @@ const building =
         data-trip-open
         aria-pressed='true'
       >
-        <span class='stack__place classic-only' set:html={building} />
+        <span class='stack__place classic-only' set:html={chat} />
         <PixelIcon rows={GLYPHS.castle} class='stack__place pixel-only' />
         <span>
           NotChatbot
@@ -185,7 +184,7 @@ const building =
           <p class='shelf__name' id={`shelf-${shelf}`}>
             {shelfNames[shelf]}
           </p>
-          {names.map(byName).map(({ id, name, icon, relic }) => (
+          {names.map(byName).map(({ id, name, relic }) => (
             <button
               type='button'
               class='stack__key'
@@ -195,12 +194,7 @@ const building =
               data-lit={atWork.has(name) ? '' : undefined}
               aria-pressed='false'
             >
-              <span class='stack__icon classic-only' set:html={icon} />
-              <span
-                class='relic pixel-only'
-                aria-hidden='true'
-                style={`--n:${relic}`}
-              />
+              <span class='relic' aria-hidden='true' style={`--n:${relic}`} />
               <span>{name}</span>
             </button>
           ))}
@@ -217,11 +211,7 @@ const building =
         <div class='stack__notes'>
           {main.map(({ id, name, note, where, relic }) => (
             <p class='said stack__note' data-note data-uses={id}>
-              <span
-                class='relic pixel-only'
-                aria-hidden='true'
-                style={`--n:${relic}`}
-              />
+              <span class='relic' aria-hidden='true' style={`--n:${relic}`} />
               <span>
                 <strong>{name}</strong> <span>{note}</span>{' '}
                 <span class='sr-only'>{where}.</span>
@@ -230,7 +220,7 @@ const building =
           ))}
           {/* For the ones of the list below: the script writes it */}
           <p class='said stack__note' data-other>
-            <span class='relic pixel-only' aria-hidden='true' data-relic />
+            <span class='relic' aria-hidden='true' data-relic />
             <span>
               <strong></strong> <span></span>
             </span>
@@ -274,14 +264,11 @@ const building =
             <li class='trip__stop'>
               <span class='trip__title'>{title}</span>
               <ul class='trip__list' role='list'>
-                {technologies.map(({ id, name, icon, relic }) => (
+                {technologies.map(({ id, name, relic }) => (
                   <li>
                     <button type='button' class='trip__key' data-go={id}>
-                      {icon && (
-                        <span class='trip__icon classic-only' set:html={icon} />
-                      )}
                       <span
-                        class='relic pixel-only'
+                        class='relic'
                         aria-hidden='true'
                         style={`--n:${relic}`}
                       />
@@ -300,11 +287,7 @@ const building =
         return (
           <div class='stack__view' data-view={id}>
             <p class='said'>
-              <span
-                class='relic pixel-only'
-                aria-hidden='true'
-                style={`--n:${relic}`}
-              />
+              <span class='relic' aria-hidden='true' style={`--n:${relic}`} />
               <span>
                 <strong>{tool}</strong> <span data-trip-note>{note}</span>
               </span>
@@ -312,12 +295,11 @@ const building =
             <div class='stack__with'>
               <p class='feat__label'>{t('skills.tool')}</p>
               <ul class='bench' role='list'>
-                {names.map(byName).map(({ id, name, icon, relic }) => (
+                {names.map(byName).map(({ id, name, relic }) => (
                   <li>
                     <button type='button' class='bench__key' data-go={id}>
-                      <span class='stack__icon classic-only' set:html={icon} />
                       <span
-                        class='relic pixel-only'
+                        class='relic'
                         aria-hidden='true'
                         style={`--n:${relic}`}
                       />
@@ -616,14 +598,35 @@ const building =
     }
   }
 
-  /* 18 drawn pixels per relic, in a row (`relics` of scripts/pixel/logos.mjs) */
+  /* The logo of a technology: the one `--n` of a row. In the classic style, a
+     tile like those of the apps of a phone (scripts/logos/tiles.mjs) */
   .relic {
+    --side: 3.5rem;
     --px: 3px;
     flex: none;
+    width: var(--side);
+    height: var(--side);
+    border-radius: 24%;
+    background: url('../assets/logos-small.webp')
+      calc(var(--n) * -1 * var(--side)) 0 / auto 100% no-repeat;
+    box-shadow:
+      inset 0 0 0 1px rgb(0 0 0 / 0.1),
+      0 1px 3px rgb(0 0 0 / 0.18);
+  }
+
+  /* The ones that are shown big come first, and have a sharper row */
+  :is(.stack__key, .bench__key) .relic {
+    background-image: url('../assets/logos.webp');
+  }
+
+  /* 18 drawn pixels for each (`relics` of scripts/pixel/logos.mjs) */
+  :global([data-style='pixel']) :is(.stack, .tower) .relic {
     width: calc(18 * var(--px));
     height: calc(18 * var(--px));
+    border-radius: 0;
     background: url('../assets/pixel/relics.webp')
       calc(var(--n) * -18 * var(--px)) 0 / auto 100% no-repeat;
+    box-shadow: none;
     image-rendering: pixelated;
   }
 
@@ -820,38 +823,17 @@ const building =
     box-shadow: var(--shadow-elevation-medium);
   }
 
-  /* The nine, on three shelves: the wall, the plank where they stand and, under
-     it, their names */
+  /* The nine, in three groups of three */
   .shelf {
-    --tall: 6.25rem;
-    position: relative;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .shelf::before,
-  .shelf::after {
-    content: '';
-    position: absolute;
-    inset: 0 0 auto;
-    height: var(--tall);
-    background: var(--bricks) center bottom / 30px var(--wall);
-    image-rendering: pixelated;
-  }
-
-  .shelf::after {
-    top: var(--tall);
-    height: 9px;
-    background: linear-gradient(var(--plank-top) 3px, var(--plank) 0);
+    grid-template-rows: auto 1fr;
+    gap: 0.5rem;
+    padding: 0.6rem 0.8rem 0.8rem;
   }
 
   .shelf__name {
-    position: absolute;
-    top: 0.55rem;
-    left: 1.1rem;
-    z-index: 2;
-    padding-inline: 0.35rem;
-    background: var(--wall);
+    grid-column: 1 / -1;
     color: var(--on-wall);
     font-size: 0.875rem;
     font-weight: 600;
@@ -862,12 +844,11 @@ const building =
     position: relative;
     z-index: 1;
     display: grid;
-    grid-template-rows: var(--tall) 1fr;
-    align-items: end;
+    align-content: center;
     justify-items: center;
-    padding: 0;
+    gap: 0.5rem;
+    padding: 0.7rem 0.25rem 0.6rem;
     border: 0;
-    background: none;
     color: var(--white);
     font-size: var(--step--1);
     font-weight: 600;
@@ -877,82 +858,133 @@ const building =
     touch-action: manipulation;
   }
 
-  .stack__key > :last-child {
-    align-self: center;
-    padding: 1.05rem 0.25rem 0.6rem;
+  /* What can be chosen, in the classic style: a clean surface over the sky of
+     the card, that takes the color of the light when it goes with the chosen
+     one. The logos always keep their colors */
+  :global(html:not([data-style='pixel'])) :is(.stack__key, .bench__key, .chip) {
+    --edge: color-mix(in srgb, var(--light-blue) 16%, transparent);
+    border: 1px solid var(--edge);
+    background: color-mix(in srgb, var(--black) 62%, transparent);
+    transition:
+      border-color 0.2s ease-out,
+      background-color 0.2s ease-out,
+      translate 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .stack__icon {
-    display: grid;
-    place-items: center;
-    height: 3.5rem;
-    padding-bottom: 0.4rem;
-    color: var(--on-wall);
+  :global(html:not([data-style='pixel'])) :is(.stack__key, .bench__key) {
+    border-radius: 1rem;
   }
 
-  .stack__icon :global(svg) {
-    width: auto;
-    max-width: 3.2rem;
-    height: 100%;
+  :global(html:not([data-style='pixel'])) :is(.stack__key, .chip)[data-lit] {
+    --edge: color-mix(in srgb, var(--ember) 60%, transparent);
+    background: color-mix(in srgb, var(--ember) 7%, var(--black));
   }
 
-  .stack__key :is(.relic, .stack__icon) {
+  :global(html:not([data-style='pixel']))
+    :is(.stack__key, .chip)[aria-pressed='true'] {
+    --edge: var(--ember);
+    background: color-mix(in srgb, var(--ember) 18%, var(--black));
+    box-shadow: inset 0 0 0 1px var(--ember);
+  }
+
+  .stack__key .relic {
     transition:
       translate 0.2s cubic-bezier(0.16, 1, 0.3, 1),
       filter 0.25s ease-out;
   }
 
-  /* The light behind what goes with the chosen one, here and in the tower. The
-     rest stays in the dark */
-  .stack__key::before {
-    content: '';
-    position: absolute;
-    top: calc(var(--tall) - 5.25rem);
-    left: calc(50% - 3.375rem);
-    z-index: -1;
-    width: 6.75rem;
-    height: 6.75rem;
-    background: radial-gradient(
-      closest-side,
-      color-mix(in srgb, var(--ember) 45%, transparent),
-      transparent
-    );
-    clip-path: inset(0 0 1.5rem);
-    opacity: 0;
-    transition: opacity 0.25s ease-out;
+  .stack__key[aria-pressed='true'] .relic {
+    translate: 0 -3px;
   }
 
-  :global([data-style='pixel']) .stack__key::before {
-    background: url('../assets/pixel/halo.webp') 0 0 / 100% no-repeat;
-    image-rendering: pixelated;
+  /* In the pixel style they are shelves: the wall, the plank where the three
+     stand and, under it, their names */
+  :global([data-style='pixel']) {
+    & .shelf {
+      --tall: 6.25rem;
+      position: relative;
+      grid-template-rows: none;
+      gap: 0;
+      padding: 0;
+    }
+
+    & .shelf::before,
+    & .shelf::after {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto;
+      height: var(--tall);
+      background: var(--bricks) center bottom / 30px var(--wall);
+      image-rendering: pixelated;
+    }
+
+    & .shelf::after {
+      top: var(--tall);
+      height: 9px;
+      background: linear-gradient(var(--plank-top) 3px, var(--plank) 0);
+    }
+
+    & .shelf__name {
+      position: absolute;
+      top: 0.55rem;
+      left: 1.1rem;
+      z-index: 2;
+      padding-inline: 0.35rem;
+      background: var(--wall);
+    }
+
+    & .stack__key {
+      grid-template-rows: var(--tall) 1fr;
+      align-content: normal;
+      align-items: end;
+      gap: 0;
+      padding: 0;
+      background: none;
+    }
+
+    & .stack__key > :last-child {
+      align-self: center;
+      padding: 1.05rem 0.25rem 0.6rem;
+    }
+
+    /* The light behind what goes with the chosen one. The rest stays in the
+       dark */
+    & .stack__key::before {
+      content: '';
+      position: absolute;
+      top: calc(var(--tall) - 5.25rem);
+      left: calc(50% - 3.375rem);
+      z-index: -1;
+      width: 6.75rem;
+      height: 6.75rem;
+      background: url('../assets/pixel/halo.webp') 0 0 / 100% no-repeat;
+      image-rendering: pixelated;
+      clip-path: inset(0 0 1.5rem);
+      opacity: 0;
+      transition: opacity 0.25s ease-out;
+    }
+
+    & .stack__key:is([data-lit], [aria-pressed='true'])::before {
+      opacity: 0.75;
+    }
+
+    & .stack__key[aria-pressed='true']::before {
+      opacity: 1;
+    }
+
+    & .stack__key[aria-pressed='true'] .relic {
+      translate: 0 -6px;
+    }
   }
 
-  .stack__key:is([data-lit], [aria-pressed='true'])::before {
-    opacity: 0.75;
-  }
-
-  .stack__key[aria-pressed='true']::before {
-    opacity: 1;
-  }
-
-  :global(html.js)
+  :global(html.js[data-style='pixel'])
     .stack__key:not([data-lit], [aria-pressed='true'])
-    :is(.relic, .stack__icon) {
+    .relic {
     filter: brightness(0.7) saturate(0.65);
   }
 
-  :global(html.js:not([data-style='pixel']))
-    .stack__key:not([data-lit], [aria-pressed='true'])
-    .stack__icon {
-    filter: opacity(0.5);
-  }
-
-  .stack__key[aria-pressed='true'] :is(.relic, .stack__icon) {
-    translate: 0 -6px;
-  }
-
   /* Ring of the chosen one */
-  .stack__key::after,
+  :global([data-style='pixel']) .stack__key::after,
   .stack__open::after {
     content: '';
     position: absolute;
@@ -968,18 +1000,28 @@ const building =
     border-radius: calc(var(--border-radius) - 5px);
   }
 
-  :is(.stack__key, .stack__open)[aria-pressed='true']::after {
+  :global([data-style='pixel']) .stack__key[aria-pressed='true']::after,
+  .stack__open[aria-pressed='true']::after {
     opacity: 1;
   }
 
   @media (hover: hover) {
-    .stack__key:hover :is(.relic, .stack__icon) {
+    .stack__key:hover .relic {
+      translate: 0 -3px;
+    }
+
+    .bench__key:hover .relic {
+      translate: 0 -6px;
+    }
+
+    :global([data-style='pixel']) .stack__key:hover .relic {
       translate: 0 -6px;
       filter: none;
     }
 
-    .bench__key:hover :is(.relic, .stack__icon) {
-      translate: 0 -6px;
+    :global(html:not([data-style='pixel']))
+      :is(.stack__key, .bench__key, .chip):hover {
+      --edge: var(--ember);
     }
 
     .stack__open:hover .stack__arrow {
@@ -998,7 +1040,7 @@ const building =
     }
   }
 
-  .stack__key:active :is(.relic, .stack__icon) {
+  .stack__key:active .relic {
     translate: 0 0;
     transition-duration: 0.1s;
   }
@@ -1009,8 +1051,7 @@ const building =
     display: flex;
     align-items: center;
     gap: 1rem;
-    padding: 0.75rem 1.25rem;
-    background: var(--wall);
+    padding: 0.75rem 1.25rem 0.75rem 0.9rem;
     color: var(--on-wall);
     font-size: var(--step-0);
     font-weight: 600;
@@ -1021,8 +1062,30 @@ const building =
     touch-action: manipulation;
   }
 
+  :global([data-style='pixel']) .stack__open {
+    padding-left: 1.25rem;
+    background: var(--wall);
+  }
+
+  .stack__place {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 24%;
+    background: linear-gradient(165deg, #1f6f95, #0b3a55);
+    color: #ffffff;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+  }
+
+  .stack__place :global(svg) {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+
   /* Global, for the castle: its SVG belongs to another component */
-  .stack :global(.stack__place) {
+  .stack :global(.stack__place.pixel-icon) {
     flex: none;
     width: 36px;
     height: 36px;
@@ -1111,10 +1174,6 @@ const building =
       0 0 6px var(--wall);
   }
 
-  :global(html:not([data-style='pixel'])) .said strong {
-    grid-column: 1 / -1;
-  }
-
   .said strong + span {
     grid-column: 1 / -1;
     padding-top: 1rem;
@@ -1164,7 +1223,7 @@ const building =
     touch-action: manipulation;
   }
 
-  .bench__key :is(.relic, .stack__icon) {
+  .bench__key .relic {
     transition: translate 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
@@ -1226,7 +1285,7 @@ const building =
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 0.5rem 1rem;
+      gap: 0.5rem 0.6rem;
       margin-block: 0 1.25rem;
     }
 
@@ -1270,6 +1329,10 @@ const building =
 
     .feat--wide .feat__link {
       margin-inline-start: auto;
+    }
+
+    .feat--wide .feat__list {
+      gap: 0.3rem;
     }
   }
 
@@ -1468,17 +1531,8 @@ const building =
   }
 
   .trip__key .relic {
+    --side: 1.625rem;
     --px: 2px;
-  }
-
-  .trip__icon {
-    width: 1.5rem;
-    height: 1.5rem;
-  }
-
-  .trip__icon :global(svg) {
-    width: 100%;
-    height: 100%;
   }
 
   /* Every sentence shares one cell: the panel is always as tall as the longest,
@@ -1789,18 +1843,36 @@ const building =
       translate 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  /* Its drawing, at one pixel per pixel */
-  :global([data-style='pixel']) .chip--drawn::before {
-    content: '';
-    width: 18px;
-    height: 18px;
-    background: url('../assets/pixel/relics.webp') calc(var(--n) * -18px) 0 /
-      auto 100% no-repeat;
-    image-rendering: pixelated;
+  .chip--drawn {
+    gap: 0.35rem;
+    padding-inline: 0.4rem 0.7rem;
   }
 
+  .chip--drawn::before {
+    content: '';
+    flex: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 24%;
+    background: url('../assets/logos-small.webp') calc(var(--n) * -22px) 0 /
+      auto 100% no-repeat;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08);
+  }
+
+  /* Its drawing, at one pixel per pixel */
   :global([data-style='pixel']) .chip--drawn {
-    padding-inline-start: 0.6rem;
+    gap: 0.45rem;
+    padding-inline: 0.6rem 0.85rem;
+  }
+
+  :global([data-style='pixel']) .chip--drawn::before {
+    width: 18px;
+    height: 18px;
+    border-radius: 0;
+    background: url('../assets/pixel/relics.webp') calc(var(--n) * -18px) 0 /
+      auto 100% no-repeat;
+    box-shadow: none;
+    image-rendering: pixelated;
   }
 
   .chip[data-lit] {
@@ -1980,8 +2052,6 @@ const building =
       width: calc(100% - 4.25rem - 132px);
       padding: 0;
       overflow: hidden;
-      color: var(--on-wall);
-      font-size: 0.8125rem;
       mask-image: linear-gradient(90deg, #000 80%, transparent);
     }
 
@@ -1992,15 +2062,6 @@ const building =
       border: 0;
       background: none;
       box-shadow: none;
-      color: inherit;
-      white-space: nowrap;
-    }
-
-    :global(html.js) .room:not([data-open]) li:not(:last-child) .chip::after {
-      content: ',';
-    }
-
-    :global(html.js[data-style='pixel']) .room:not([data-open]) .chip {
       font-size: 0;
     }
 
@@ -2093,30 +2154,66 @@ const building =
     }
 
     .shelf {
-      --tall: 5.15rem;
+      gap: 0.4rem;
+      padding: 0.55rem 0.6rem 0.6rem;
     }
 
     .shelf__name {
-      left: 0.65rem;
+      padding-left: 0.15rem;
     }
 
     .stack__key {
+      gap: 0.4rem;
+      padding-block: 0.6rem 0.5rem;
       font-size: 0.875rem;
     }
 
-    .stack__key > :last-child {
-      padding-block: 0.95rem 0.4rem;
+    .stack__key .relic {
+      --side: 3rem;
     }
 
-    .stack__key::after,
+    :global([data-style='pixel']) {
+      & .shelf {
+        --tall: 5.15rem;
+        gap: 0;
+        padding: 0;
+      }
+
+      & .stack__key {
+        gap: 0;
+        padding: 0;
+      }
+
+      & .shelf__name {
+        left: 0.65rem;
+      }
+
+      & .stack__key > :last-child {
+        padding-block: 0.95rem 0.4rem;
+      }
+
+      & .stack__key::after {
+        border-radius: calc(1.25rem - 3px);
+      }
+    }
+
     .stack__open::after {
       border-radius: calc(1.25rem - 3px);
     }
 
     .stack__open {
       gap: 0.65rem;
-      padding: 0.6rem 0.9rem;
+      padding: 0.6rem 0.9rem 0.6rem 0.6rem;
       font-size: 1rem;
+    }
+
+    .stack__place {
+      width: 2.75rem;
+      height: 2.75rem;
+    }
+
+    .stack__about {
+      font-size: 0.9375rem;
     }
 
     .stack__arrow {
@@ -2139,6 +2236,7 @@ const building =
     }
 
     .said .relic {
+      --side: 2.75rem;
       --px: 2px;
     }
 
@@ -2220,6 +2318,11 @@ const building =
   }
 
   @media (max-width: 359px) {
+    :global(html:not([data-style='pixel'])) .shelf {
+      gap: 0.3rem;
+      padding-inline: 0.35rem;
+    }
+
     .stack__key,
     .trip__list {
       font-size: 0.8125rem;

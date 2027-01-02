@@ -8,6 +8,8 @@ import { phrase } from '../src/i18n/phrase.js'
 import { toys } from '../src/i18n/toys.js'
 import { reviewer } from '../src/i18n/reviewer.js'
 import { skillsData } from '../src/data/skills.js'
+import { hasTile } from './logos/tiles.mjs'
+import { BIG, relicIndex } from './pixel/logos.mjs'
 import { ROOMS as TOWER } from '../src/data/tower.js'
 import {
   core,
@@ -150,7 +152,7 @@ for (const [expected, ...date] of [
   if (isBloodMoon(new Date(...date)) !== expected)
     errors.push(`blood-moon.js: ${new Date(...date)} should be ${expected}`)
 
-// Skills panel: every main technology has its icon, its sentence and somewhere
+// Skills panel: every technology has its logo in both styles, its sentence and somewhere
 // to light up, and each name is written like in skills.js
 const skills = Object.values(skillsData).flat()
 const known = new Set(skills.map(({ name }) => name))
@@ -167,10 +169,18 @@ for (const shelf of Object.keys(shelves))
   for (const lang of ['es', 'en'])
     if (!stack[lang].shelves[shelf])
       errors.push(`i18n/stack.js ${lang}: the shelf "${shelf}" has no name`)
-// The ones drawn big: the main ones and what he works with in each program
+for (const { name } of skills) {
+  if (!hasTile(name))
+    errors.push(`skills.js "${name}": has no tile in scripts/logos/tiles.mjs`)
+  if (!relicIndex(name))
+    errors.push(`skills.js "${name}": has no drawing in pixel/logos.mjs`)
+}
+// The ones shown big: the main ones and what he works with in each program
 for (const name of new Set([...core, ...Object.values(tools).flat()]))
-  if (!skills.find(skill => skill.name === name)?.icon)
-    errors.push(`stack.js "${name}": needs an icon in skills.js`)
+  if (relicIndex(name) >= BIG)
+    errors.push(
+      `stack.js "${name}": goes with the big ones, in pixel/logos.mjs`
+    )
 for (const name of core)
   if (!used.has(name)) errors.push(`stack.js "${name}": nothing would light up`)
 for (const name of [

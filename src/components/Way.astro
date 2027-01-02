@@ -40,7 +40,7 @@ const box = ([x, y, w, h]) => `--x: ${x}; --y: ${y}; --w: ${w}; --h: ${h}`
     style={`--world: ${WORLD.width}; --high: ${WORLD.height}; --road: ${WORLD.road}; --world-t: ${TALL.width}; --high-t: ${TALL.height}; --shaft: ${TALL.shaft}; --base: ${TALL.base}`}
   >
     <div class='way__scene' aria-hidden='true'></div>
-    <div class='way__walker pixel-only' aria-hidden='true'></div>
+    <div class='way__walker' aria-hidden='true'></div>
     <div class='way__years' aria-hidden='true'>
       {years.map(year => (
         <span style={when(year)}>{year}</span>
@@ -87,6 +87,7 @@ const box = ([x, y, w, h]) => `--x: ${x}; --y: ${y}; --w: ${w}; --h: ${h}`
   .way {
     --scene: url('../assets/way-light.svg');
     --scene-t: url('../assets/way-light-tall.svg');
+    --walker: url('../assets/walker.svg');
     --mark: var(--light-blue);
     container: way / inline-size;
   }
@@ -236,7 +237,7 @@ const box = ([x, y, w, h]) => `--x: ${x}; --y: ${y}; --w: ${w}; --h: ${h}`
   }
 
   /* 18 x 24. Its image has two steps of its walk and two of its climb, side by
-     side: `walker` in scripts/pixel/way.mjs */
+     side: `walker` in scripts/pixel/way.mjs and `walkerClassic`, its flat one */
   .way__walker {
     --one: calc(18 * var(--px));
     position: absolute;
@@ -268,7 +269,7 @@ const box = ([x, y, w, h]) => `--x: ${x}; --y: ${y}; --w: ${w}; --h: ${h}`
         }
 
         & .way__walker {
-          animation: way-walk var(--time) steps(80) backwards;
+          animation: way-walk var(--time) linear backwards;
         }
 
         & .way__walker::before {
@@ -280,7 +281,7 @@ const box = ([x, y, w, h]) => `--x: ${x}; --y: ${y}; --w: ${w}; --h: ${h}`
           html.js[data-style='pixel']
             [data-revealed]:not([data-revealed='instant'])
         )
-        :is(.way__scene, .way__years) {
+        :is(.way__scene, .way__years, .way__walker) {
         animation-timing-function: steps(80);
       }
     }

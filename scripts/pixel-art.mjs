@@ -7,11 +7,13 @@
 // Writes src/assets/pixel/*, which are versioned: run it only after
 // touching something in scripts/pixel/. The result is always the same for the
 // same code, so git shows exactly what changed.
-import { GLYPHS, relics } from './pixel/logos.mjs'
+import { tiles } from './logos/tiles.mjs'
+import { BIG, GLYPHS, relicNames, relics } from './pixel/logos.mjs'
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 import { bento, bentoClassic } from './pixel/bento.mjs'
+import { shoreClassic } from './pixel/shore.mjs'
 import { Canvas, clamp } from './pixel/canvas.mjs'
 import { palettes } from './pixel/palettes.mjs'
 import { portrait } from './pixel/portrait.mjs'
@@ -38,7 +40,7 @@ import {
 import { study } from './pixel/study.mjs'
 import { studyClassic } from './pixel/study-classic.mjs'
 import { tower, towerClassic } from './pixel/tower.mjs'
-import { wayClassic } from './pixel/way-classic.mjs'
+import { walkerClassic, wayClassic } from './pixel/way-classic.mjs'
 import { wayTall } from './pixel/way-tall.mjs'
 import { wayTallClassic } from './pixel/way-tall-classic.mjs'
 
@@ -235,8 +237,20 @@ for (const theme of ['light', 'dark']) {
   asset(`tower-${theme}`, towerClassic(theme))
   asset(`stage-${theme}`, stageClassic(theme))
   asset(`bento-${theme}`, bentoClassic(theme))
+  asset(`shore-${theme}`, shoreClassic(theme))
 }
 asset('courier', courierClassic())
+asset('walker', walkerClassic())
+// The logos, as an image and not as an SVG: they are shown some eighty times
+for (const [name, names, side] of [
+  ['logos', relicNames.slice(0, BIG), 180],
+  ['logos-small', relicNames, 72]
+])
+  await sharp(Buffer.from(tiles(names, side)))
+    .webp({ quality: side > 99 ? 88 : 80, effort: 6 })
+    .toFile(
+      fileURLToPath(new URL(`../src/assets/${name}.webp`, import.meta.url))
+    )
 for (const side of ['left', 'right', 'bottom'])
   asset(`halftone-${side}`, halftone(side))
 await covers(readdirSync(COVERS).map(file => file.replace('.mjs', '')))

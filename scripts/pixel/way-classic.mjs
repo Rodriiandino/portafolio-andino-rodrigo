@@ -237,3 +237,87 @@ export function wayClassic(name) {
 
   return own.svg()
 }
+
+// Rodrigo today: a hoodie and a backpack
+const HOODIE = ['#48b382', '#2f8a62']
+const JEANS = ['#6aa3bf', '#4b829e']
+const [SKIN, HAIR, BAG, POCKET, SHOE] = [
+  '#e0b48f',
+  '#1b1620',
+  '#f2a65a',
+  '#c9784d',
+  '#e8524a'
+]
+
+/** The one who goes through it: two steps of its walk and two of its climb,
+    each of 18 x 24, as `walker` in way.mjs. The same for the two themes: its
+    colors stand out over the landscape and over the ladder. */
+export function walkerClassic() {
+  const own = pen(72, 24)
+  const { fill, stroke } = own
+  for (const step of [0, 1]) {
+    const x = step * 18
+    const y = step * 0.6
+    const feet = step
+      ? [
+          [9.8, 22.6],
+          [6.6, 21.4]
+        ]
+      : [
+          [12.4, 22.6],
+          [4.6, 22.2]
+        ]
+    feet.forEach(([foot, floor], i) => {
+      const knee = (9 + foot) / 2 + (i ? 0.4 : 1)
+      stroke(
+        JEANS[i],
+        2.8,
+        `M${x + 9} ${15.5 + y}Q${n(x + knee)} 18.500 ${n(x + foot)} ${n(floor - 1)}`
+      )
+      stroke(SHOE, 1.8, `M${n(x + foot - 0.3)} ${floor}h1.800`)
+    })
+    fill(BAG, box(x + 2.6, 8.8 + y, 5, 7.4, 2))
+    fill(POCKET, box(x + 2.6, 12.4 + y, 3, 3, 1))
+    fill(HOODIE[0], box(x + 5.6, 8 + y, 6.6, 8.8, 2.6))
+    stroke(
+      HOODIE[1],
+      2.2,
+      `M${x + 8.6} ${10.6 + y}q${step ? '.4 2.600 2.400 4' : '1 2.400 3.600 3.200'}`
+    )
+    fill(SKIN, oval(x + (step ? 11.4 : 12.8), (step ? 15 : 14.2) + y, 1.1))
+    fill(SKIN, box(x + 8.2, 6.4 + y, 2.4, 2.4, 0.8))
+    fill(SKIN, oval(x + 9.9, 4.6 + y, 3.1, 3.2))
+    fill(
+      HAIR,
+      `M${x + 6.4} ${5.6 + y}Q${x + 5.4} ${0.8 + y} ${x + 10} ${0.7 + y}Q${x + 13.4} ${0.8 + y} ${x + 13} ${3.4 + y}L${x + 9} ${3.5 + y}L${x + 8.4} ${5.8 + y}z`
+    )
+    fill(HAIR, oval(x + 11.6, 4.8 + y, 0.6))
+  }
+  // From behind, an arm and a leg higher than the others
+  for (const step of [0, 1]) {
+    const x = (step + 2) * 18 + 9
+    for (const side of [-1, 1]) {
+      const up = side < 0 === !step
+      stroke(
+        JEANS[0],
+        2.8,
+        `M${x + side * 1.8} 15.500L${n(x + side * (up ? 3.4 : 2.3))} ${up ? 17.4 : 19}L${x + side * 2.2} ${up ? 19.4 : 21.8}`
+      )
+      stroke(SHOE, 1.9, `M${n(x + side * 2.2 - 0.6)} ${up ? 20.6 : 22.9}h1.200`)
+      stroke(
+        HOODIE[0],
+        2.3,
+        `M${n(x + side * 3.2)} 10L${n(x + side * 5.4)} ${up ? 8.2 : 11}L${n(x + side * 4.8)} ${up ? 4 : 7.6}`
+      )
+      fill(SKIN, oval(n(x + side * 4.7), up ? 2.9 : 6.5, 1.15))
+    }
+    fill(HOODIE[0], box(x - 4.2, 8, 8.4, 8.8, 2.8))
+    fill(BAG, box(x - 3, 8.6, 6, 7.6, 2))
+    fill(POCKET, box(x - 2, 12.2, 4, 2.8, 0.9))
+    stroke(POCKET, 0.7, `M${x - 1} 8.400q1 -1.600 2 0`)
+    fill(SKIN, box(x - 1.2, 6.4, 2.4, 1.8, 0.6), oval(x - 3, 5, 0.7, 0.9))
+    fill(SKIN, oval(x + 3, 5, 0.7, 0.9))
+    fill(HAIR, oval(x, 4.2, 3.1, 3.3))
+  }
+  return own.svg()
+}

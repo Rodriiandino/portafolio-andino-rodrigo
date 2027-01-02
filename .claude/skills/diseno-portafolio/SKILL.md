@@ -236,7 +236,7 @@ colores de la paleta. **Rodrigo lo pidió sutil**: acompaña al contenido, no co
 - **Es decoración**: va como fondo o con `aria-hidden`, nunca con un dato que no esté
   también en texto. Nada de estrellas ni tramado detrás de un párrafo.
 - **Lugares:** las escenas de las tarjetas del bento (`scripts/pixel/bento.mjs`), el horizonte que tienen debajo, la hoguera de Tecnologías, la muralla del
-  footer, la tarjeta de la luna (al tocarla es una estación) y un ícono por título.
+  footer (en el clásico, el puerto de `shore.mjs`), la tarjeta de la luna (al tocarla es una estación) y un ícono por título.
   Una sección nueva suma su ícono en `sprites.mjs`; no hace falta otra escena.
 - **La letra gótica es solo para títulos**: secciones (`SectionTitle.astro`), nombre del
   proyecto y sus bloques (`BlockTitle.astro`). Nunca texto corrido ni botones.
@@ -267,9 +267,9 @@ colores de la paleta. **Rodrigo lo pidió sutil**: acompaña al contenido, no co
 - **Lo que se mueve** (llamas, agua) usa `steps()` y se queda quieto con movimiento
   reducido.
 
-En Tecnologías (`Skills.astro`), cada una de las nueve principales es una reliquia en un estante, y
-las demás son botones con su dibujo en la torre de abajo; elegir cualquiera enciende, con su `accent`, los proyectos donde la usó. Los íconos de «Mi stack», en el
-bento, dicen su nombre al pasar el mouse y abren su reliquia (`data-tech`).
+En Tecnologías (`Skills.astro`), cada una de las nueve principales es una reliquia en un estante (en
+el clásico, la ficha de una app sobre una superficie limpia), y las demás son botones con su dibujo en la torre de abajo; elegir cualquiera enciende, con su `accent`, los proyectos donde la usó. Los íconos de «Mi stack», en el
+bento, abren su reliquia (`data-tech`).
 
 - **La torre:** cada área tiene su sala en `scripts/pixel/tower.mjs`, dibujada una sola
   vez con dos pinceles (pixel con 4 cuadros, y plano para el clásico). Las cosas van
@@ -297,6 +297,10 @@ bento, dicen su nombre al pasar el mouse y abren su reliquia (`data-tech`).
   de código, con enlaces a los productos del mismo tipo, y los pods con GPU.
 - **Los logos van con los colores vivos de `K`** (`v u U i I a y z q Q j J`). Los suaves son para
   las escenas: en un logo se ven pálidos.
+- **En el clásico, los logos son fichas** (`scripts/logos/tiles.mjs`): `logos.webp` (180 px) para las
+  primeras `BIG` de la hoja, que se ven grandes, y `logos-small.webp` (72 px) para todas. Van como
+  imagen y no como SVG en el HTML, que está en su tope de peso. Siempre con su color: lo elegido se
+  marca con el borde y el fondo de su superficie, nunca apagando el logo.
 - **`relics.webp`** trae todos los dibujos de `logos.mjs`, la runa primero: el lugar de cada
   uno lo da `relicIndex(name)`, nunca un número a mano.
 - **Nada cambia de alto ni de lugar al elegir.** Las frases comparten una celda, y las vistas

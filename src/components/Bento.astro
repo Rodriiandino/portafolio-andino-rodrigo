@@ -3,8 +3,11 @@ import { Image } from 'astro:assets'
 import { IconGitHub, IconInstagram, IconTwitter } from './icons/icons'
 import bentoImg from '/src/assets/main/bento-img.webp'
 import { ART, SHEET } from '../data/bento.js'
-import { skillsData } from '../data/skills.js'
-import { GLYPHS, technologyIcon } from '../../scripts/pixel/logos.mjs'
+import {
+  GLYPHS,
+  relicIndex,
+  technologyIcon
+} from '../../scripts/pixel/logos.mjs'
 import { stack } from '../i18n/stack.js'
 import { useTranslations } from '../i18n/utils'
 import portrait from '../assets/pixel/portrait.webp'
@@ -19,12 +22,7 @@ const STACK = [
   'Java',
   'Spring Boot',
   'Convex'
-].map(name => ({
-  name,
-  icon: Object.values(skillsData)
-    .flat()
-    .find(skill => skill.name === name).icon
-}))
+]
 const { currentLocale = 'es' } = Astro
 
 const t = useTranslations(currentLocale)
@@ -193,10 +191,13 @@ const place = ({ x, y, w, h }) =>
   </article>
   <article class='bento__6 bento-item'>
     <ul class='bento__6-list' aria-labelledby='stack-title'>
-      {STACK.map(({ name, icon }) => (
+      {STACK.map(name => (
         <li>
           <a class='bento__6-item' href='#stack' data-tech={name} data-icons>
-            <Fragment set:html={icon} />
+            <span
+              class='bento__6-logo classic-only'
+              style={`--n:${relicIndex(name)}`}
+            />
             <PixelIcon rows={technologyIcon(name)} />
             <span class='bento__6-name'>{name}</span>
             <span class='sr-only'>: {t('skills.see')}</span>
@@ -355,7 +356,8 @@ const place = ({ x, y, w, h }) =>
     overflow: hidden;
   }
 
-  .bento :is(.bento__3, .bento__6) {
+  .bento .bento__3,
+  [data-style='pixel'] .bento .bento__6 {
     background: var(--bricks) center bottom / 30px var(--wall);
     image-rendering: pixelated;
   }
@@ -913,62 +915,101 @@ const place = ({ x, y, w, h }) =>
     z-index: -1;
   }
 
-  /* The same shelves as in Tecnologías: three stand on each plank */
+  /* Like the apps of a phone: each one with its logo and its name */
   .bento__6-list {
     flex: 1;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-  }
-
-  .bento__6-list li {
-    display: flex;
-    justify-content: center;
-    align-items: flex-end;
-    min-height: 5.2rem;
-    border-bottom: 3px solid var(--plank-top);
-    box-shadow: 0 6px var(--plank);
+    padding-inline: 0.75rem;
   }
 
   .bento__6-item {
-    position: relative;
-    width: 58px;
     display: grid;
-    place-items: center;
+    align-content: center;
+    justify-items: center;
+    gap: 0.45rem;
+    height: 100%;
     color: var(--on-wall);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+  }
+
+  /* The same row of logos as in Skills.astro */
+  .bento__6-logo {
+    --side: 3.5rem;
+    width: var(--side);
+    height: var(--side);
+    border-radius: 24%;
+    background: url('../assets/logos.webp') calc(var(--n) * -1 * var(--side))
+      0 / auto 100% no-repeat;
+    box-shadow:
+      inset 0 0 0 1px rgb(0 0 0 / 0.1),
+      0 2px 6px rgb(0 0 0 / 0.22);
     transition: translate 0.2s ease-out;
   }
 
-  .bento__6-item:is(:hover, :focus-visible) {
-    z-index: 1;
-    translate: 0 -6px;
+  .bento__6-item:is(:hover, :focus-visible) .bento__6-logo {
+    translate: 0 -4px;
   }
 
-  /* The name of the icon, for the mouse and the keyboard. It is always there
+  .bento__6-item:is(:hover, :focus-visible) .bento__6-name {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  /* In the pixel style, the shelves of Tecnologías: three stand on each plank,
+     and the name shows up for the mouse and the keyboard. It is always there
      for screen readers, as the text of the link */
-  .bento__6-name {
-    position: absolute;
-    bottom: calc(100% + 0.35rem);
-    left: 50%;
-    translate: -50% 0.4rem;
-    padding: 0.25rem 0.65rem;
-    border-radius: 0.6rem;
-    background: var(--light-background);
-    color: var(--black);
-    font-size: var(--step--2);
-    font-weight: 600;
-    white-space: nowrap;
-    opacity: 0;
-    pointer-events: none;
-    transition:
-      opacity 0.2s ease,
-      translate 0.2s ease;
+  [data-style='pixel'] {
+    .bento__6-list {
+      padding-inline: 0;
+    }
+
+    .bento__6-list li {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      min-height: 5.2rem;
+      border-bottom: 3px solid var(--plank-top);
+      box-shadow: 0 6px var(--plank);
+    }
+
+    .bento__6-item {
+      position: relative;
+      width: 58px;
+      height: auto;
+      transition: translate 0.2s steps(3);
+    }
+
+    .bento__6-item:is(:hover, :focus-visible) {
+      z-index: 1;
+      translate: 0 -6px;
+    }
+
+    .bento__6-item .bento__6-name {
+      position: absolute;
+      bottom: calc(100% + 0.35rem);
+      left: 50%;
+      translate: -50% 0.4rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 0.3rem;
+      background: var(--light-background);
+      color: var(--black);
+      font-size: var(--step--2);
+      text-decoration: none;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition:
+        opacity 0.2s ease,
+        translate 0.2s ease;
+    }
   }
 
-  [data-style='pixel'] .bento__6-name {
-    border-radius: 0.3rem;
-  }
-
-  html:not([data-tips-off])
+  html[data-style='pixel']:not([data-tips-off])
     .bento__6-item:is(:hover, :focus-visible)
     .bento__6-name {
     translate: -50% 0;
@@ -1311,21 +1352,25 @@ const place = ({ x, y, w, h }) =>
       --px: 1.333px;
     }
 
-    /* The six on one plank */
     .bento__6-list {
-      grid-template-columns: repeat(6, 1fr);
+      row-gap: 1rem;
+      padding-top: 0.9rem;
     }
 
-    .bento__6-list li {
-      min-height: 3.6rem;
-    }
+    /* The six on one plank */
+    [data-style='pixel'] {
+      .bento__6-list {
+        grid-template-columns: repeat(6, 1fr);
+        padding-top: 0;
+      }
 
-    .bento__6-item {
-      width: 42px;
-    }
+      .bento__6-list li {
+        min-height: 3.6rem;
+      }
 
-    .bento__6-item svg {
-      max-width: 100%;
+      .bento__6-item {
+        width: 42px;
+      }
     }
   }
 
@@ -1384,10 +1429,6 @@ const place = ({ x, y, w, h }) =>
     .connect__rocket {
       width: 27px;
       height: 27px;
-    }
-
-    .bento__6-item {
-      transition-timing-function: steps(3);
     }
 
     .bento__6-item .pixel-icon {

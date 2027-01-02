@@ -1436,13 +1436,27 @@ const LOGOS = {
 export const technologyIcon = name => LOGOS[name] ?? RUNE
 
 // The sheet of the Skills section (relics.webp): the rune first, for the ones
-// without a drawing, and the nine main ones as relics
-const SHEET = { rune: RUNE, ...LOGOS, ...RELICS }
+// without a drawing, the nine main ones as relics, and then the ones that are
+// also shown big (`tools` of src/data/stack.js): the classic style has those in
+// an image of its own
+const SHEET = { rune: RUNE, ...RELICS }
+for (const name of [
+  'CSS',
+  'Astro',
+  'Tailwind CSS',
+  'Spring Security',
+  'AGENTS.md',
+  'Agent Skills'
+])
+  SHEET[name] = LOGOS[name]
+export const BIG = Object.keys(SHEET).length
+for (const [name, rows] of Object.entries(LOGOS)) SHEET[name] ??= rows
+export const relicNames = Object.keys(SHEET)
 // An image has no color of the text to take: `x` goes in white
 export const relics = Object.values(SHEET).map(rows =>
   rows.map(row => row.replaceAll('x', 'w'))
 )
-export const relicIndex = name => Math.max(0, Object.keys(SHEET).indexOf(name))
+export const relicIndex = name => Math.max(0, relicNames.indexOf(name))
 
 // Small things of the interface
 export const GLYPHS = {

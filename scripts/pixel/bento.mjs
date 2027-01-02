@@ -36,7 +36,7 @@ function waves(b, colors, y, long, tall, shift) {
     b.box(x - 4, y + 3, 9, 1, colors[1])
 }
 
-const draw = {
+export const draw = {
   // Tech Lead: someone at the helm, a crew of agents and the wind of a sail
   // with a conversation on it
   ship(b, m) {
@@ -734,14 +734,14 @@ function windowTo(p, palette, m, x, y, w, h) {
 
 /* Only in the classic style */
 
-function cloud(b, m, x, y, k) {
+export function cloud(b, m, x, y, k) {
   b.oval(x, y, 15 * k, 4 * k, m.cloud)
   b.oval(x - 5 * k, y - 3 * k, 6 * k, 5 * k, m.cloud)
   b.oval(x + 4 * k, y - 4 * k, 7 * k, 7 * k, m.cloud)
 }
 
 // It tells the ships where to go
-function lighthouse(b, m, x, y) {
+export function lighthouse(b, m, x, y) {
   b.poly(
     [
       [x, y - 33],
@@ -804,7 +804,7 @@ const pixelColors = {
     leaf: ['#24563c', '#3c8a55']
   }
 }
-const flatColors = {
+export const flatColors = {
   light: {
     sea: ['#8fc0d8', '#6fa9c6', '#c9e4f0'],
     peaks: ['#7fb0c8', '#4f86a3', '#6a9db8'],

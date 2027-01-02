@@ -733,8 +733,9 @@ try {
     )
     // On a phone, someone climbs its ladder at the height one is reading
     await viewport(390, 844, true)
-    await goto('/?estilo=pixel')
-    const climb = await evaluate(`(async () => {
+    for (const style of ['clasico', 'pixel']) {
+      await goto(`/?estilo=${style}`)
+      const climb = await evaluate(`(async () => {
       const walker = document.querySelector('.way__walker')
       const ladder = walker.getBoundingClientRect().height
       const steps = new Set()
@@ -746,10 +747,11 @@ try {
       }
       return { ladder: Math.round(ladder), steps: steps.size, position: getComputedStyle(walker, '::before').position }
     })()`)
-    check(
-      climb.ladder > 300 && climb.steps === 2 && climb.position === 'sticky',
-      `on a phone the traveler climbs with the scroll (${JSON.stringify(climb)})`
-    )
+      check(
+        climb.ladder > 300 && climb.steps === 2 && climb.position === 'sticky',
+        `on a phone someone climbs with the scroll, ${style} (${JSON.stringify(climb)})`
+      )
+    }
     await evaluate(`localStorage.clear()`)
     await viewport(1440, 900)
     await evaluate(`localStorage.removeItem('darkMode-portafolio-andino')`)
