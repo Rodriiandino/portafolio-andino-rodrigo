@@ -1691,34 +1691,6 @@ export const GLYPHS = {
     '.xxx....xxx.',
     '.xx.....xx..'
   ],
-  star: [
-    '.....gg.....',
-    '....gwgg....',
-    '....gwgg....',
-    'gggwwggggggg',
-    'gggggggggggg',
-    '.gggggggggg.',
-    '..gggggggG..',
-    '..gggggggG..',
-    '.gggGGGGggG.',
-    '.gGG....GGG.'
-  ],
-  flag: [
-    'CCCCCCCCCC..........',
-    'cccccccccccccccccccc',
-    'cccccccccccccccccccc',
-    'cccccccccccccccccccc',
-    'wwwwwwwwwwcccccccccc',
-    'wwwwwwwwwggwwwwwwwww',
-    'wwwwwwwwggggwwwwwwww',
-    'wwwwwwwwggggwwwwwwww',
-    'wwwwwwwwwggwwwwwwwww',
-    'ccccccccccwwwwwwwwww',
-    'cccccccccccccccccccc',
-    'cccccccccccccccccccc',
-    'cccccccccccccccccccc',
-    '..........CCCCCCCCCC'
-  ],
   rocket: [
     '............rrr.',
     '..........rrrrr.',

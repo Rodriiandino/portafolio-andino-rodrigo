@@ -11,6 +11,7 @@
 // - its rooms open, close and say what is in them on a phone
 // - each verb of the bento phrase opens its panel, and the way over Experience
 //   leads to its item, unfolded
+// - the clock of the bento tells the distance from the visitor's hour
 // - the header hides and the bottom nav shows on scroll (issue fixed in #15)
 //
 // Usage: npm run build && npm run check:browser, which serves the build. Against
@@ -531,6 +532,33 @@ try {
     check(quote.on && !quote.off, 'the moon of the bento answers and goes back')
     await evaluate(`sessionStorage.removeItem('luna')`)
     await evaluate(`localStorage.removeItem('estilo-portafolio-andino')`)
+
+    // The hour in Argentina and how far it is, from places without daylight
+    // saving: the answer is the same all year
+    const far = []
+    for (const zone of [
+      'America/Argentina/Buenos_Aires',
+      'Asia/Tokyo',
+      'Asia/Kolkata',
+      'Pacific/Honolulu'
+    ]) {
+      await send('Emulation.setTimezoneOverride', { timezoneId: zone })
+      await goto('/')
+      far.push(
+        await evaluate(`(() => {
+    const light = [...document.querySelectorAll('[data-light]')]
+      .filter(one => one.checkVisibility())
+    return document.querySelector('[data-clock]').textContent
+      .replace(/^.*?m\\.,/, '').trim() + (light.length === 1 ? '' : ' (sky)')
+  })()`)
+      )
+    }
+    await send('Emulation.setTimezoneOverride', { timezoneId: '' })
+    check(
+      far.join('; ') ===
+        'la misma hora que vos; 12 h menos que vos; 8,5 h menos que vos; 7 h más que vos',
+      `the clock of the bento tells how far Argentina is (${far.join('; ')})`
+    )
 
     // The appearance panel: opens from the button, inside the window, and what is
     // chosen is painted, remembered and kept by a navigation

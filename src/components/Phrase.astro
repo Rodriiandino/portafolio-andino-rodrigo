@@ -8,6 +8,8 @@ const { currentLocale = 'es' } = Astro
 const { quote, author, hint, rooms } = phrase[currentLocale]
 // Even: text. Odd: a verb
 const parts = quote.split(/[[\]]/)
+// What follows a verb without a space stays on its line
+const tail = text => text.match(/^\S*/)[0]
 
 const href = ({ to, project }) =>
   to ??
@@ -21,16 +23,22 @@ const href = ({ to, project }) =>
   <p>
     {parts.map((part, i) =>
       i % 2 ? (
-        <button
-          type='button'
-          class='phrase__verb'
-          popovertarget={`phrase-${rooms[(i - 1) / 2].id}`}
-          aria-describedby='phrase-hint'
-          style={`--n:${(i - 1) / 2}`}
-          set:text={part}
-        />
+        <span class='phrase__word'>
+          {/* In a list: between tags, a line break would be a space */}
+          {[
+            <button
+              type='button'
+              class='phrase__verb'
+              popovertarget={`phrase-${rooms[(i - 1) / 2].id}`}
+              aria-describedby='phrase-hint'
+              style={`--n:${(i - 1) / 2}`}
+              set:text={part}
+            />,
+            tail(parts[i + 1])
+          ]}
+        </span>
       ) : (
-        <Fragment set:text={part} />
+        <Fragment set:text={i ? part.slice(tail(part).length) : part} />
       )
     )}
   </p>
@@ -91,6 +99,10 @@ const href = ({ to, project }) =>
 </script>
 
 <style>
+  .phrase__word {
+    white-space: nowrap;
+  }
+
   .phrase__verb {
     position: relative;
     padding: 0 0.05em;

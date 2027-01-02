@@ -13,33 +13,48 @@ export default function bento() {
 
   let timeInterval
 
-  const handleClock = () => {
-    const $hour = document.getElementById('hour')
-    const $day = document.getElementById('day')
-    const $date = document.getElementById('date')
+  // What time it is where Rodrigo is, and how far from the visitor's. Argentina
+  // has no daylight saving: always three hours behind UTC
+  const ZONE = 'America/Argentina/Buenos_Aires'
+  const ZONE_MINUTES = 180
+  const [SUNRISE, SUNSET] = [6.5, 19.5]
 
-    if (!$hour || !$day || !$date) return
+  const handleClock = () => {
+    const $clock = document.querySelector('[data-clock]')
+    if (!$clock) return
 
     const locale = document.documentElement.lang === 'es' ? 'es-AR' : 'en-US'
+    const $lights = document.querySelectorAll('[data-light]')
 
     const show = () => {
       const now = new Date()
       // Midnight may come with the page open
       window.__syncMoon()
-      $hour.textContent = now.toLocaleTimeString(locale, {
-        hour: 'numeric',
-        minute: 'numeric',
-        hourCycle: 'h12'
-      })
-      $day.textContent = now.toLocaleDateString(locale, { weekday: 'long' })
-      $date.textContent = now.toLocaleDateString(locale, {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric'
-      })
-      // Machine-readable value: the visible text is localized
-      for (const $time of [$hour, $day, $date])
-        $time.dateTime = now.toISOString()
+      const ahead = (now.getTimezoneOffset() - ZONE_MINUTES) / 60
+      const { same, ahead: more, behind: less } = $clock.dataset
+      $clock.textContent = (!ahead ? same : ahead > 0 ? more : less)
+        .replace(
+          '{time}',
+          now.toLocaleTimeString(locale, {
+            hour: 'numeric',
+            minute: 'numeric',
+            hourCycle: 'h12',
+            timeZone: ZONE
+          })
+        )
+        .replace('{n}', Math.abs(ahead).toLocaleString(locale))
+
+      const hour = (now.getTime() / 36e5 - ZONE_MINUTES / 60) % 24
+      const day = hour >= SUNRISE && hour < SUNSET
+      const length = SUNSET - SUNRISE
+      const at = day
+        ? (hour - SUNRISE) / length
+        : ((hour - SUNSET + 24) % 24) / (24 - length)
+      for (const $light of $lights) {
+        $light.hidden = ($light.dataset.light === 'sun') !== day
+        $light.style.setProperty('--at', at.toFixed(3))
+        $light.style.setProperty('--low', Math.abs(at * 2 - 1).toFixed(3))
+      }
     }
 
     clearInterval(timeInterval)

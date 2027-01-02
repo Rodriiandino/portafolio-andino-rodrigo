@@ -11,6 +11,7 @@ import { GLYPHS, relics } from './pixel/logos.mjs'
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
+import { bento, bentoClassic } from './pixel/bento.mjs'
 import { Canvas, clamp } from './pixel/canvas.mjs'
 import { palettes } from './pixel/palettes.mjs'
 import { portrait } from './pixel/portrait.mjs'
@@ -192,6 +193,7 @@ for (const [name, palette] of Object.entries(palettes)) {
   images[`study-${name}`] = study(palette, name)
   images[`tower-${name}`] = tower(name)
   images[`stage-${name}`] = stage(name)
+  images[`bento-${name}`] = bento(name)
   images[`bricks-${name}`] = bricks(name)
   images[`walker-${name}`] = walker(palette, name)
   images[`walls-${name}`] = walls(palette, { width: 640, height: 66 })
@@ -232,6 +234,7 @@ for (const theme of ['light', 'dark']) {
   asset(`study-${theme}`, studyClassic(theme))
   asset(`tower-${theme}`, towerClassic(theme))
   asset(`stage-${theme}`, stageClassic(theme))
+  asset(`bento-${theme}`, bentoClassic(theme))
 }
 asset('courier', courierClassic())
 for (const side of ['left', 'right', 'bottom'])

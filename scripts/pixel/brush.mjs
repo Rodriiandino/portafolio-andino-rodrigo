@@ -240,6 +240,50 @@ export function robot(b, m, x, y, body, lamp, look = 0) {
   for (const a of [2, 7]) b.box(x + a, y + 15, 2, 3, m.metal[0])
 }
 
+// The one that reviews the code. `look` moves its eyes up or down
+export function owl(b, m, x, y, look = 0) {
+  b.poly(
+    [
+      [x + 1, y],
+      [x + 8, y + 4],
+      [x + 2, y + 9]
+    ],
+    m.wood[1]
+  )
+  b.poly(
+    [
+      [x + 20, y],
+      [x + 20, y + 9],
+      [x + 13, y + 4]
+    ],
+    m.wood[1]
+  )
+  b.oval(x + 10, y + 16, 10, 12, m.wood)
+  b.oval(x + 10, y + 21, 6, 7, '#e8c48e')
+  for (const [a, c] of [
+    [7, 19],
+    [11, 19],
+    [9, 22],
+    [13, 22],
+    [7, 25],
+    [11, 25]
+  ])
+    b.box(x + a, y + c, 2, 1, m.wood[1])
+  for (const a of [6, 15]) {
+    b.oval(x + a, y + 10, 4.4, 4.4, LIGHT)
+    b.oval(x + a, y + 10, 3.2, 3.2, '#ffffff')
+    b.oval(x + a + 1, y + 10 + look, 1.5, 1.5, '#120d18')
+  }
+  b.poly(
+    [
+      [x + 9, y + 12],
+      [x + 13, y + 12],
+      [x + 11, y + 16]
+    ],
+    ORANGE
+  )
+}
+
 // Something that is fine
 export function tick(b, m, x, y) {
   b.oval(x, y, 3.4, 3.4, GREEN)

@@ -17,6 +17,7 @@ import {
   flat,
   flatStuff,
   letter,
+  owl,
   pixelStuff,
   pixels,
   robot,
@@ -213,47 +214,7 @@ const draw = {
       b.box(102 + a, y + 3 + i * 3, w, 1, color)
     )
     // The owl, its eyes on the line
-    const look = f === 1 ? -1 : f === 2 ? 1 : 0
-    b.poly(
-      [
-        [77, 6],
-        [84, 10],
-        [78, 15]
-      ],
-      m.wood[1]
-    )
-    b.poly(
-      [
-        [96, 6],
-        [96, 15],
-        [89, 10]
-      ],
-      m.wood[1]
-    )
-    b.oval(86, 22, 10, 12, m.wood)
-    b.oval(86, 27, 6, 7, '#e8c48e')
-    for (const [a, c] of [
-      [83, 25],
-      [87, 25],
-      [85, 28],
-      [89, 28],
-      [83, 31],
-      [87, 31]
-    ])
-      b.box(a, c, 2, 1, m.wood[1])
-    for (const x of [82, 91]) {
-      b.oval(x, 16, 4.4, 4.4, LIGHT)
-      b.oval(x, 16, 3.2, 3.2, '#ffffff')
-      b.oval(x + 1, 16 + look, 1.5, 1.5, '#120d18')
-    }
-    b.poly(
-      [
-        [85, 18],
-        [89, 18],
-        [87, 22]
-      ],
-      ORANGE
-    )
+    owl(b, m, 76, 6, f === 1 ? -1 : f === 2 ? 1 : 0)
     // Its lens goes down the code and stops where it hurts
     const [lx, ly] = [
       [110, 20],

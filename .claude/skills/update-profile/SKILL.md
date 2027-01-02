@@ -12,6 +12,7 @@ El perfil está repartido en varios archivos y cada texto existe en dos idiomas.
 | Dato | Archivos |
 | --- | --- |
 | Nombre, cargo, bio corta | `src/i18n/ui.js` → `bento.title`, `bento.subtitle`, `bento.description` |
+| La tarjeta «Hoy» del bento (trabajo actual) | `src/i18n/ui.js` → `bento.job`, `bento.jobText` |
 | Bio larga de Experiencia | `src/i18n/ui.js` → `experience.description` |
 | Texto de Contacto | `src/i18n/ui.js` → `contact.paragraph.1..4`, `contact.btn` |
 | Trabajos y estudios | `src/data/experience_{es,en}.json` → `[0].workExperience`, `[0].education` |

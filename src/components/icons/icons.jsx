@@ -453,34 +453,3 @@ export function IconDemo() {
     </svg>
   )
 }
-
-export function IconArgentina() {
-  return (
-    <svg
-      aria-hidden='true'
-      focusable='false'
-      className='icon-argentina'
-      xmlns='http://www.w3.org/2000/svg'
-      fill='none'
-      viewBox='0 0 65 41'
-    >
-      <path fill='#1E50A0' d='M1.5 1.5h62v38h-62z' />
-      <path fill='#fff' d='M1.5 1.5h62v38h-62z' />
-      <path fill='#61B2E4' d='M1.5 26.5h62v13h-62zm0-25h62v13h-62z' />
-      <path
-        fill='#F1B31C'
-        stroke='#F1B31C'
-        strokeLinecap='round'
-        strokeLinejoin='round'
-        d='m32.5 18.4 1.24-1.9-.06 2.3 2.06-.77-1.34 1.82 2.1.65-2.1.65 1.34 1.82-2.06-.77.06 2.3-1.24-1.9-1.24 1.9.06-2.3-2.06.77 1.34-1.82-2.1-.65 2.1-.65-1.34-1.82 2.06.77-.06-2.3z'
-      />
-      <path
-        stroke='#000'
-        strokeLinecap='round'
-        strokeLinejoin='round'
-        strokeWidth='2'
-        d='M1.5 1.5h62v38h-62z'
-      />
-    </svg>
-  )
-}

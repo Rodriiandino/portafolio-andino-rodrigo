@@ -21,8 +21,10 @@ Cuando dos ideas compiten, gana la que ayuda a la primera fila en el celular.
 
 ## Qué tiene que lograr cada parte
 
-- **Bento (primera pantalla):** quién es, qué hace y el CV, sin scrollear. Es lo
-  único que ve todo el mundo.
+- **Bento (primera pantalla):** quién es, qué hace, cómo contactarlo y el CV, sin
+  scrollear. Es lo único que ve todo el mundo: cada tarjeta dice algo de Rodrigo
+  (salvo la luna, que es un guiño). No hay una «ficha» aparte para quien contrata:
+  Rodrigo la descartó, la información va acá.
 - **Experiencia:** que se pueda recorrer salteando: cargo, empresa y fechas se leen
   de un vistazo; el detalle es para quien quiere más.
 - **Proyectos:** saber **qué es** cada uno. En desktop la portada se ve limpia y el
