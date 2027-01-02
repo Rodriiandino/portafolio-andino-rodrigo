@@ -207,8 +207,6 @@
    square corners that light up like embers */
 [data-style='pixel'] {
   .projects__toolbar {
-    border: 5px solid var(--dark-background);
-    border-radius: 1.25rem;
     background: linear-gradient(
       180deg,
       var(--dark-blue) 32.81%,

@@ -223,10 +223,6 @@
 /* Pixel style. This is Preact, without PixelIcon.astro: the drawings are masks
    (`npm run pixel`) that take the color of the text */
 [data-style='pixel'] {
-  .item__badge {
-    border-radius: 0.3rem;
-  }
-
   .item__title-icon,
   .footer__links a svg {
     --glyph: url('../../../assets/pixel/glyph-arrow.svg');

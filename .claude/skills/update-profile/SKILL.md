@@ -17,7 +17,7 @@ El perfil está repartido en varios archivos y cada texto existe en dos idiomas.
 | Texto de Contacto | `src/i18n/ui.js` → `contact.paragraph.1..4`, `contact.btn` |
 | Trabajos y estudios | `src/data/experience_{es,en}.json` → `[0].workExperience`, `[0].education` |
 | Cursos | `src/data/experience_{es,en}.json` → `[1].professionalCourses` |
-| La sala dibujada al lado de un estudio o curso (qué se aprendió ahí) | `scene` en su ítem de `experience_*.json` (igual en es y en) y `src/data/study.js`; se dibuja en `scripts/pixel/study.mjs` y `study-classic.mjs`. Sin `scene`, el ítem va sin dibujo |
+| La sala dibujada al lado de un trabajo, un estudio o un curso (qué se hizo o se aprendió ahí) | `scene` en su ítem de `experience_*.json` (igual en es y en) y `src/data/study.js`; se dibuja en `scripts/pixel/study.mjs` y `study-classic.mjs`; las de los trabajos, una sola vez para los dos estilos, en `jobs.mjs`. Sin `scene`, el ítem va sin dibujo |
 | El camino sobre Experiencia (qué pasó a la par de qué) | `src/data/way.js` y `way.*` en `ui.js`; el trabajo actual lleva `id: notchatbot` en `experience_*.json`: si cambia, mover el `id` |
 | Lo que cuenta cada verbo de la frase del bento, y sus favoritos | `src/i18n/phrase.js` |
 | Tecnologías (sección Skills) | `src/data/skills.js`: una lista por área (`{ name, icon }`, SVG inline con `stroke="CurrentColor"`; `icon` lo usan las páginas de proyecto). Las nueve de los estantes, en `shelves` de `src/data/stack.js`. Su logo: `scripts/pixel/logos.mjs` y `scripts/logos/tiles.mjs` |

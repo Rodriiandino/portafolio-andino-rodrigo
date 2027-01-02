@@ -1,0 +1,335 @@
+/* Pixel style: what frames everything. Square corners with a step, in drawn
+   pixels of `--p`, like the drawings inside: a round line of 1 px next to them
+   looks like two different sites.
+
+   It is all `box-shadow`, copies of the box moved to each side: first `--inner`,
+   a line around the card; then `--ring`, which shows in the corners of that line
+   and one step further out on the sides; then `--low`, the side in the shade.
+   Nothing has to be clipped (a polygon over what moves inside would cost a layer
+   each) and a project page uses its own color. Those of each look are in
+   Layout.astro. */
+
+/* Cards and panels: the frame, the side in the shade below and a dark line */
+:root[data-style='pixel']
+  :is(
+    .bento-item,
+    .stack__open,
+    .shelf,
+    .stack__panel,
+    .feat,
+    .projects__toolbar,
+    .projects__gallery-item,
+    .contact__img img,
+    .nav__container,
+    .appearance
+  ),
+:root[data-style='pixel'] body .contact__img img,
+:root[data-style='pixel'] .tower > .room,
+:root[data-style='pixel'] .room[popover],
+:root[data-style='pixel'] .reviewer :is(.does li, .case, .contact),
+:root[data-style='pixel'] .project .contact-card {
+  --p: 3px;
+  --ring: var(--frame);
+  --low: var(--frame-low);
+  --inner: var(--frame-line);
+  border: 0;
+  border-radius: 0;
+  box-shadow:
+    0 calc(-1 * var(--p)) var(--inner),
+    calc(-1 * var(--p)) 0 var(--inner),
+    var(--p) 0 var(--inner),
+    0 var(--p) var(--inner),
+    calc(-1 * var(--p)) calc(-1 * var(--p)) var(--ring),
+    var(--p) calc(-1 * var(--p)) var(--ring),
+    calc(-1 * var(--p)) var(--p) var(--ring),
+    var(--p) var(--p) var(--ring),
+    0 calc(-2 * var(--p)) var(--ring),
+    calc(-2 * var(--p)) 0 var(--ring),
+    calc(2 * var(--p)) 0 var(--ring),
+    0 calc(2 * var(--p)) var(--ring),
+    calc(-1 * var(--p)) calc(2 * var(--p)) var(--low),
+    var(--p) calc(2 * var(--p)) var(--low),
+    0 calc(3 * var(--p)) var(--low);
+}
+
+/* As much room as the border they have in the classic style */
+:root[data-style='pixel']
+  :is(.bento-item, .stack__open, .shelf, .stack__panel, .feat) {
+  margin: 5px;
+}
+
+@media (max-width: 599px) {
+  :root[data-style='pixel'] :is(.stack__open, .shelf, .stack__panel, .feat) {
+    margin: 3px;
+  }
+}
+
+/* The rooms of Experience (Study.astro), floors of a tower on wider screens */
+@media (max-width: 599px) {
+  :root[data-style='pixel'] .study {
+    --p: 3px;
+    border-radius: 0;
+    box-shadow:
+      0 calc(-1 * var(--p)) var(--frame),
+      calc(-1 * var(--p)) 0 var(--frame),
+      var(--p) 0 var(--frame),
+      0 var(--p) var(--frame-low);
+  }
+}
+
+/* Floors of one tower there, which has its own walls */
+@media (max-width: 899px) {
+  :root[data-style='pixel'] .tower > .room {
+    box-shadow: none;
+  }
+}
+
+/* Buttons: they stand out of the page, and sink when pressed */
+:root[data-style='pixel']
+  :is(
+    .connect,
+    .bento__1-mail,
+    .contact__link,
+    .contact__link-btn,
+    .timeline__link,
+    .projects__btn,
+    .project__pill,
+    .toy__button,
+    .toy__chip
+  ),
+:root[data-style='pixel'] .not-found .not-found__links a,
+:root[data-style='pixel'] .room .room__links > *,
+:root[data-style='pixel'] :is(.project, .reviewer) .button {
+  --p: 3px;
+  --ring: var(--frame);
+  --low: var(--frame-low);
+  --inner: var(--black);
+  margin: 3px;
+  border: 0;
+  border-radius: 0;
+  background: var(--inner);
+  box-shadow:
+    0 calc(-1 * var(--p)) var(--inner),
+    calc(-1 * var(--p)) 0 var(--inner),
+    var(--p) 0 var(--inner),
+    0 var(--p) var(--inner),
+    calc(-1 * var(--p)) calc(-1 * var(--p)) var(--ring),
+    var(--p) calc(-1 * var(--p)) var(--ring),
+    calc(-1 * var(--p)) var(--p) var(--ring),
+    var(--p) var(--p) var(--ring),
+    0 calc(-2 * var(--p)) var(--ring),
+    calc(-2 * var(--p)) 0 var(--ring),
+    calc(2 * var(--p)) 0 var(--ring),
+    0 calc(2 * var(--p)) var(--ring),
+    calc(-1 * var(--p)) calc(2 * var(--p)) var(--low),
+    var(--p) calc(2 * var(--p)) var(--low),
+    0 calc(3 * var(--p)) var(--low);
+}
+
+:root[data-style='pixel']
+  :is(
+    .connect,
+    .bento__1-mail,
+    .contact__link,
+    .contact__link-btn,
+    .timeline__link,
+    .projects__btn,
+    .project__pill,
+    .toy__button,
+    .toy__chip,
+    .button
+  ):active {
+  --low: transparent;
+  transform: translateY(3px);
+}
+
+/* Chips and slots: the same, smaller */
+:root[data-style='pixel']
+  :is(
+    .chip,
+    .bench__key,
+    .projects__chip,
+    .projects__switch-track,
+    .appearance__option
+  ),
+:root[data-style='pixel'] .project ul.stack li,
+:root[data-style='pixel'] .nav :is(.item, .utils__button) {
+  --p: 2px;
+  --ring: var(--frame);
+  margin: 2px;
+  border: 0;
+  border-radius: 0;
+  box-shadow:
+    0 calc(-1 * var(--p)) var(--ring),
+    calc(-1 * var(--p)) 0 var(--ring),
+    var(--p) 0 var(--ring),
+    0 var(--p) var(--ring);
+}
+
+/* What they hold keeps the corners of its frame */
+:root[data-style='pixel']
+  :is(
+    .gallery__img,
+    .gallery__item-info,
+    .item__badge,
+    .orbit,
+    .preview,
+    .connect__label,
+    .projects__chip-count,
+    .bento__4-now,
+    .tooltip__text,
+    .bento__6-name,
+    .toy__field :is(input:not([type='range']), select),
+    .viewer__shot,
+    .case__code
+  ),
+:root[data-style='pixel']
+  .toy
+  :is(
+    .admin__store,
+    .admin input,
+    .cube__face,
+    .deck img,
+    .finder li,
+    .interview button,
+    .kana__side,
+    .pokedex,
+    .pokedex__screen,
+    .routes details,
+    .routes b,
+    .theme,
+    .theme__track
+  ),
+:root[data-style='pixel'] .viewer .viewer__thumbs :is(button, img),
+:root[data-style='pixel'] .toy .admin input::after,
+:root[data-style='pixel'] .toy .theme__track::after {
+  border-radius: 0;
+}
+
+/* The one that is chosen, or that is called to be */
+:root[data-style='pixel']
+  :is(
+    .connect,
+    .projects__btn,
+    .appearance,
+    .room[popover],
+    .stack__open[aria-pressed='true'],
+    .chip[aria-pressed='true'],
+    .projects__chip[aria-pressed='true'],
+    .projects__switch[aria-checked='true'] .projects__switch-track,
+    .appearance__option:has(:checked)
+  ) {
+  --ring: var(--ember);
+}
+
+:root[data-style='pixel'] .stack__open[aria-pressed='true'],
+:root[data-style='pixel'] :is(.appearance, .room[popover]) {
+  --low: color-mix(in oklab, var(--ember) 55%, #000);
+}
+
+:root[data-style='pixel'] .chip[data-lit]:not([aria-pressed='true']) {
+  --ring: color-mix(in oklab, var(--ember) 62%, var(--black));
+}
+
+@media (hover: hover) {
+  :root[data-style='pixel']
+    :is(
+      .chip,
+      .bench__key,
+      .projects__chip,
+      .appearance__option,
+      .nav :is(.item, .utils__button)
+    ):hover {
+    --ring: var(--ember);
+  }
+}
+
+/* A filled one is its own frame */
+:root[data-style='pixel']
+  :is(a.contact__link, a.timeline__link, .room__links > *) {
+  --ring: var(--white);
+  --inner: var(--white);
+  --low: var(--grey);
+}
+
+/* What he would like to happen: the only one filled with fire */
+:root[data-style='pixel'] a.connect {
+  --inner: var(--ember);
+  --low: color-mix(in oklab, var(--ember) 60%, #000);
+  overflow: visible;
+  color: var(--dark-background);
+}
+
+/* With the color of the project */
+:root[data-style='pixel'] :is(.project, .reviewer) :is(.button, .toy__button),
+:root[data-style='pixel'] .toy__chip[aria-pressed='true'],
+:root[data-style='pixel'] .project__pill,
+:root[data-style='pixel'] .reviewer .case,
+:root[data-style='pixel'] .project .contact-card {
+  --ring: var(--accent-solid);
+  --low: color-mix(in oklab, var(--accent-solid) 55%, #000);
+}
+
+:root[data-style='pixel'] .project :is(ul.stack li, .toy__chip) {
+  --ring: color-mix(in oklab, var(--accent-solid) 50%, var(--black));
+}
+
+:root[data-style='pixel']
+  :is(.project, .reviewer)
+  .button:not(.button--quiet, .button--round),
+:root[data-style='pixel'] .toy .toy__button,
+:root[data-style='pixel'] .toy .toy__chip[aria-pressed='true'] {
+  --inner: var(--accent-solid);
+}
+
+/* A project: the image on show, the sheet and the panel of its text */
+:root[data-style='pixel'] .project .details {
+  border-top-width: 4px;
+  border-radius: 0;
+}
+
+@media (min-width: 1101px) {
+  :root[data-style='pixel'] .project .details {
+    border: 0;
+  }
+
+  :root[data-style='pixel'] .project .panel {
+    border-left-width: 4px;
+    border-radius: 0;
+  }
+
+  :root[data-style='pixel'] .project .viewer__shots {
+    --p: 4px;
+    --ring: var(--accent-solid);
+    border-radius: 0;
+    box-shadow:
+      0 calc(-1 * var(--p)) var(--ring),
+      calc(-1 * var(--p)) 0 var(--ring),
+      var(--p) 0 var(--ring),
+      0 var(--p) var(--ring),
+      0 calc(2 * var(--p)) color-mix(in oklab, var(--ring) 55%, #000);
+  }
+}
+
+/* High contrast takes the shadows away */
+@media (forced-colors: active) {
+  :root[data-style='pixel']
+    :is(
+      .bento-item,
+      .stack__panel,
+      .feat,
+      .chip,
+      .projects__chip,
+      .nav__container,
+      .appearance,
+      .room[popover],
+      .button,
+      .toy__button,
+      .toy__chip,
+      .project__pill,
+      .contact__link,
+      .contact__link-btn
+    ) {
+    border: 1px solid;
+  }
+}

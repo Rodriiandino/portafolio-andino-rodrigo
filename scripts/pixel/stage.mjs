@@ -54,6 +54,80 @@ function flag(b, x, y, color, f) {
   )
 }
 
+// Where the messages arrive, with a hole for each network
+export function loft(b, m) {
+  b.poly(
+    [
+      [25, 15],
+      [40, 4],
+      [55, 15]
+    ],
+    m.cloth
+  )
+  b.box(28, 15, 24, 21, m.stone)
+  b.box(26, 14, 28, 2, m.wood)
+  for (const [x, y, color] of [
+    [31, 18, GREEN],
+    [42, 18, PINK],
+    [31, 27, BLUE],
+    [42, 27, PURPLE]
+  ]) {
+    b.box(x, y, 7, 7, m.dark, 2)
+    b.oval(x + 3, y + 4, 2, 2, color)
+    b.box(x + 4, y + 3, 1, 1, m.dark)
+    b.box(x + 5, y + 4, 2, 1, LIGHT)
+    b.box(x - 1, y + 7, 9, 1, m.wood[2])
+  }
+  for (const x of [31, 47]) b.box(x, 36, 2, 8, m.wood[0])
+  b.line(
+    [
+      [32, 43],
+      [48, 37]
+    ],
+    m.wood[0]
+  )
+}
+
+// In its heart, the one that thinks the answer
+export function fortress(b, m, f) {
+  keep(b, m, 74, 20, 11, [
+    [4, 25],
+    [4, 34]
+  ])
+  keep(b, m, 116, 20, 11, [
+    [5, 25],
+    [5, 34]
+  ])
+  b.box(83, 26, 34, 18, m.stone)
+  for (let a = 0; a < 34; a += 4) b.box(83 + a, 24, 2, 2, m.stone[2])
+  keep(b, m, 91, 9, 19)
+  flag(b, 100, 0, RED, f)
+  b.glow(100, 18, 14 + up[f] * 2, 13 + up[f] * 2, m.screen, 0.55)
+  b.oval(100, 18, 6, 6, m.dark)
+  b.oval(100, 18, 4.5, 4.5, MINT)
+  b.poly(
+    [
+      [100.5, 13],
+      [102, 17],
+      [106, 18.5],
+      [102, 20],
+      [100.5, 24],
+      [99, 20],
+      [95, 18.5],
+      [99, 17]
+    ],
+    m.paper
+  )
+  b.oval(100, 35, 5, 5, m.dark)
+  b.box(95, 35, 11, 9, m.dark)
+  for (const x of [97, 100, 103]) b.box(x, 32, 1, 12, m.wood[2])
+  b.box(95, 37, 11, 1, m.wood[2])
+  for (const x of [88, 111]) {
+    b.box(x, 33, 1, 4, m.wood[1])
+    flame(b, x, 33, 3, f)
+  }
+}
+
 const draw = {
   // Someone writes, the castle answers, and the shops are next door
   trip(b, m, f) {
@@ -64,74 +138,8 @@ const draw = {
       [192, 30, 14]
     ])
       b.oval(x, FLOOR + 2, rx, ry, m.hill)
-    // The loft where the messages arrive, with a hole for each network
-    b.poly(
-      [
-        [25, 15],
-        [40, 4],
-        [55, 15]
-      ],
-      m.cloth
-    )
-    b.box(28, 15, 24, 21, m.stone)
-    b.box(26, 14, 28, 2, m.wood)
-    for (const [x, y, color] of [
-      [31, 18, GREEN],
-      [42, 18, PINK],
-      [31, 27, BLUE],
-      [42, 27, PURPLE]
-    ]) {
-      b.box(x, y, 7, 7, m.dark, 2)
-      b.oval(x + 3, y + 4, 2, 2, color)
-      b.box(x + 4, y + 3, 1, 1, m.dark)
-      b.box(x + 5, y + 4, 2, 1, LIGHT)
-      b.box(x - 1, y + 7, 9, 1, m.wood[2])
-    }
-    for (const x of [31, 47]) b.box(x, 36, 2, 8, m.wood[0])
-    b.line(
-      [
-        [32, 43],
-        [48, 37]
-      ],
-      m.wood[0]
-    )
-    // The castle. In its heart, the one that thinks the answer
-    keep(b, m, 74, 20, 11, [
-      [4, 25],
-      [4, 34]
-    ])
-    keep(b, m, 116, 20, 11, [
-      [5, 25],
-      [5, 34]
-    ])
-    b.box(83, 26, 34, 18, m.stone)
-    for (let a = 0; a < 34; a += 4) b.box(83 + a, 24, 2, 2, m.stone[2])
-    keep(b, m, 91, 9, 19)
-    flag(b, 100, 0, RED, f)
-    b.glow(100, 18, 14 + up[f] * 2, 13 + up[f] * 2, m.screen, 0.55)
-    b.oval(100, 18, 6, 6, m.dark)
-    b.oval(100, 18, 4.5, 4.5, MINT)
-    b.poly(
-      [
-        [100.5, 13],
-        [102, 17],
-        [106, 18.5],
-        [102, 20],
-        [100.5, 24],
-        [99, 20],
-        [95, 18.5],
-        [99, 17]
-      ],
-      m.paper
-    )
-    b.oval(100, 35, 5, 5, m.dark)
-    b.box(95, 35, 11, 9, m.dark)
-    for (const x of [97, 100, 103]) b.box(x, 32, 1, 12, m.wood[2])
-    b.box(95, 37, 11, 1, m.wood[2])
-    for (const x of [88, 111]) {
-      b.box(x, 33, 1, 4, m.wood[1])
-      flame(b, x, 33, 3, f)
-    }
+    loft(b, m)
+    fortress(b, m, f)
     // The shops, each with its colors
     for (const [i, [x, color]] of [
       [133, '#16b1f0'],

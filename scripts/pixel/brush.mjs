@@ -56,6 +56,15 @@ export const flatStuff = {
 /* The two brushes. A color can be a ramp: pixels shade it, and flat shapes take
    the one in the middle */
 
+// The same canvas, with its 0 somewhere else
+export const moved = (p, dx, dy) =>
+  Object.create(p, {
+    set: { value: (x, y, color) => p.set(x + dx, y + dy, color) },
+    shade: {
+      value: (x, y, ...rest) => p.shade(x + dx, y + dy, ...rest)
+    }
+  })
+
 export const pixels = p => {
   const shaded = (colors, value) =>
     Array.isArray(colors) ? (...at) => p.shade(...value(...at)) : colors

@@ -87,6 +87,48 @@ const { scene } = Astro.props
       min-height: calc(var(--h) * var(--px));
       max-height: calc(var(--wall) * var(--px));
     }
+
+    /* Pixel style: a tower, as the one of the areas on a phone (Skills.astro) */
+    :global([data-style='pixel']) .study {
+      --p: 4px;
+      position: relative;
+      margin-right: var(--p);
+      overflow: visible;
+      border-radius: 0;
+      box-shadow:
+        calc(-1 * var(--p)) 0 var(--stone),
+        var(--p) 0 var(--stone);
+    }
+
+    :global([data-style='pixel'] li:first-child) > .study {
+      --crown: 1.25rem;
+      height: calc(100% - var(--crown));
+      margin-top: var(--crown);
+    }
+
+    :global([data-style='pixel'] li:first-child) > .study::before {
+      content: '';
+      position: absolute;
+      inset: -16px calc(-1 * var(--p)) auto;
+      height: 16px;
+      background:
+        linear-gradient(var(--stone), var(--stone)) bottom / 100% 6px no-repeat,
+        linear-gradient(
+            90deg,
+            transparent 20%,
+            var(--stone) 20% 80%,
+            transparent 80%
+          )
+          0 0 / 24px 100% round;
+    }
+
+    :global([data-style='pixel'] li:last-child) > .study {
+      box-shadow:
+        calc(-1 * var(--p)) 0 var(--stone),
+        var(--p) 0 var(--stone),
+        calc(-1 * var(--p)) var(--p) var(--stone),
+        var(--p) var(--p) var(--stone);
+    }
   }
 
   /* The light goes on as one arrives */

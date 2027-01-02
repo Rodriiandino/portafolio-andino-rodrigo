@@ -31,7 +31,7 @@ const HELPERS = `
       (typeof e.className === 'string' && e.className.trim()
         ? '.' + e.className.trim().split(/\\s+/)[0] : '')
     const text = (e.getAttribute('aria-label') || e.textContent || '')
-      .replace(/\\s+/g, ' ').trim().slice(0, 40)
+      .replace(/\\s+/g, ' ').trim().slice(0, 12)
     return text ? name + ' "' + text + '"' : name
   }
   const shown = e => {
@@ -111,7 +111,9 @@ const HOLES = run(`
     const cards = [...grid.children].filter(shown).map(e => e.getBoundingClientRect())
     const bottom = Math.max(...cards.map(r => r.bottom))
     const last = Math.max(...cards.filter(r => r.bottom > bottom - 2).map(r => r.right))
-    return last < grid.getBoundingClientRect().right - 2 ? [name] : []
+    // The frame of the pixel style goes in the margin (styles/frames.css)
+    const frame = parseFloat(getComputedStyle(grid.lastElementChild).marginRight)
+    return last + frame < grid.getBoundingClientRect().right - 2 ? [name] : []
   })`)
 
 // WCAG 2.5.8: 24x24 px, except links inside a sentence

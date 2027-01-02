@@ -80,8 +80,9 @@ const t = useTranslations(currentLocale)
     flex-direction: column;
     gap: 1.25rem;
     padding-top: 2rem;
-    padding-bottom: 2rem;
-    margin-bottom: 4.4rem;
+    /* The bar of the phone goes over it */
+    padding-bottom: 4.4rem;
+    background: linear-gradient(var(--sea), var(--deep));
   }
 
   /* Where the page ends: the ship of the first screen gets to port
@@ -101,13 +102,6 @@ const t = useTranslations(currentLocale)
     background-image: url('../assets/shore-dark.svg');
   }
 
-  :global(html:not([data-style='pixel'])) .footer {
-    margin-bottom: 0;
-    /* The bar of the phone goes over it */
-    padding-bottom: 4.4rem;
-    background: linear-gradient(var(--sea), var(--deep));
-  }
-
   /* `--sea`, that of the front waves */
   .footer {
     --sea: #6fa9c6;
@@ -119,33 +113,48 @@ const t = useTranslations(currentLocale)
     --deep: #1f4a63;
   }
 
+  /* `sea` of scripts/pixel/bento.mjs */
+  :global([data-style='pixel']) .footer {
+    --sea: #16308c;
+    --deep: #0e1f63;
+  }
+
+  :global([data-style='pixel'][data-moon='blood']) .footer {
+    --sea: #641b2c;
+    --deep: #42101f;
+  }
+
+  :global([data-style='pixel'][data-theme='light']) .footer {
+    --sea: #6fa99b;
+    --deep: #8fc4b0;
+  }
+
   @media (max-width: 600px) {
     .ending {
       --px: 2px;
     }
   }
 
-  /* Pixel style: the castle of the first screen, seen from afar */
+  /* Pixel style: it gets to its castle (scripts/pixel/port.mjs) */
   :global([data-style='pixel']) .ending {
-    height: 198px;
-    margin-block: 0;
-    background: url('../assets/pixel/walls-night.webp') bottom center / 1920px
-      auto repeat-x;
+    --px: 3px;
+    margin-top: 0;
+    background: url('../assets/pixel/port-night.webp') bottom center /
+      calc(640 * var(--px)) auto repeat-x;
     image-rendering: pixelated;
   }
 
   :global([data-style='pixel'][data-moon='blood']) .ending {
-    background-image: url('../assets/pixel/walls-blood.webp');
+    background-image: url('../assets/pixel/port-blood.webp');
   }
 
   :global([data-style='pixel'][data-theme='light']) .ending {
-    background-image: url('../assets/pixel/walls-dawn.webp');
+    background-image: url('../assets/pixel/port-dawn.webp');
   }
 
   @media (max-width: 600px) {
     :global([data-style='pixel']) .ending {
-      height: 132px;
-      background-size: 1280px auto;
+      --px: 2px;
     }
   }
 
@@ -187,7 +196,6 @@ const t = useTranslations(currentLocale)
   @media (max-width: 400px) {
     .footer {
       padding-top: 1rem;
-      padding-bottom: 1rem;
     }
 
     .footer__nav {

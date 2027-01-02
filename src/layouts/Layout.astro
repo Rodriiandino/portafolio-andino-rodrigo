@@ -2,6 +2,7 @@
 import { ClientRouter } from 'astro:transitions'
 const { currentLocale = 'es' } = Astro
 import SEO from '../components/SEO.astro'
+import '../styles/frames.css'
 // Only the latin subset of Onest is used (every rendered character falls in
 // its unicode-range), so the @font-face is declared inline below instead of
 // importing all 7 subsets from @fontsource-variable/onest/index.css. Inlining
@@ -267,6 +268,11 @@ const styleScript = `(function(){var d=document.documentElement.dataset,s;try{s=
         --ember: #ffa45c;
         --shadow-color: 226deg 75% 55%;
 
+        /* styles/frames.css */
+        --frame: #4460c8;
+        --frame-low: #26358a;
+        --frame-line: #04071a;
+
         &[data-moon='blood'] {
           --light-background: #ffeee2;
           --dark-background: #14080f;
@@ -286,6 +292,10 @@ const styleScript = `(function(){var d=document.documentElement.dataset,s;try{s=
 
           --ember: #ffd27a;
           --shadow-color: 8deg 75% 45%;
+
+          --frame: #a33a42;
+          --frame-low: #5f1c2a;
+          --frame-line: #060204;
         }
       }
 
@@ -308,6 +318,10 @@ const styleScript = `(function(){var d=document.documentElement.dataset,s;try{s=
 
         --ember: #ab4319;
         --shadow-color: 28deg 60% 45%;
+
+        --frame: #b9754a;
+        --frame-low: #85492f;
+        --frame-line: #fff6de;
       }
 
       /* What belongs to a single style. An element with [data-icons] holds the

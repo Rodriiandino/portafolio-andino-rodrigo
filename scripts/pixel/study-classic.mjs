@@ -1,6 +1,7 @@
 // The rooms of study.mjs for the classic style, as a flat drawing: same things in
 // the same places. The wall is not in it: it is a color in Study.astro.
 import { ROOM, ROOMS } from '../../src/data/study.js'
+import { flat, flatStuff } from './brush.mjs'
 import { hash } from './canvas.mjs'
 import {
   LOOK,
@@ -19,6 +20,7 @@ import {
   shelf,
   workbench
 } from './flat.mjs'
+import { higher, jobs } from './jobs.mjs'
 
 const { width: W, height: H, wall: WALL } = ROOM
 const FLOOR = H - 2
@@ -359,10 +361,14 @@ export function studyClassic(name) {
         fill(c.petal[0], box(x - 1.6, 5, 3.2, 0.9, 0.4))
       }
     above[scene]?.(own, c)
-    draw[scene](own, c)
+    const job = flat()
+    if (higher[scene]?.window) sky(own, c)
+    higher[scene]?.(job, flatStuff[name])
+    if (jobs[scene]) jobs[scene](job, flatStuff[name])
+    else draw[scene](own, c)
     if (scene !== 'electrical') fill(c.wall[1], box(0, FLOOR, W, 2))
     fill(c.cable, box(CABLE - 0.7, ceiling, 1.4, WALL))
-    return `<g transform="translate(0 ${i * WALL - ceiling})">${own.body()}</g>`
+    return `<g transform="translate(0 ${i * WALL - ceiling})">${own.body()}${job.body()}</g>`
   })
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${WALL * ROOMS.length}">${rooms.join('')}</svg>\n`
 }

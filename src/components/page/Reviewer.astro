@@ -375,6 +375,10 @@ const sizes = `--w:${STAGE.width};--h:${STAGE.height};--rows:${STAGES.length};--
     height: 40px;
   }
 
+  :global([data-style='pixel']) .does {
+    gap: 1.6rem;
+  }
+
   .does p {
     margin-top: 0.3rem;
   }
@@ -565,6 +569,11 @@ const sizes = `--w:${STAGE.width};--h:${STAGE.height};--rows:${STAGES.length};--
       border: 2px solid var(--accent-solid);
     }
 
+    :global([data-style='pixel']) .does li:last-child {
+      --ring: var(--accent-solid);
+      border: 0;
+    }
+
     .case {
       grid-template-columns: 1fr 1.25fr;
       gap: 1.75rem;
@@ -592,6 +601,13 @@ const sizes = `--w:${STAGE.width};--h:${STAGE.height};--rows:${STAGES.length};--
     .case__actions > :nth-child(n + 3) {
       grid-column: 1 / -1;
       justify-self: end;
+    }
+  }
+
+  /* It stays above: there is no margin for it next to the text */
+  @media (min-width: 1101px) and (max-width: 1600px) {
+    .reviewer > :global(.project__bar) {
+      position: absolute;
     }
   }
 

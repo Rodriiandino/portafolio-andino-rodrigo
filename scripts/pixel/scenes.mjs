@@ -299,34 +299,6 @@ export function flames({ width, height, frames }) {
   return p
 }
 
-// Footer: the walls of the castle, far away
-export function walls(palette, { width, height }) {
-  const p = new Canvas(width, height)
-  const mid = width >> 1
-  const color = palette.stars ? palette.mid : palette.tree
-  const { rim } = palette
-  sky(p, palette, height - 6, { glow: 0.5 })
-  p.fadeTop(24)
-  ridge(p, height - 2, 26, 30, 21, palette.far, rim)
-  const build = (dx, w, h, spire, ...windows) =>
-    tower(p, mid + dx, height, w, h, { color, rim, spire, windows })
-  build(-76, 11, 19, 0, [5, 6])
-  build(-54, 7, 24, 11, [3, 6])
-  build(-36, 22, 18, 0, [5, 6], [12, 6])
-  build(-6, 12, 27, 15, [3, 7], [7, 14])
-  build(18, 24, 17, 0, [6, 6], [14, 6])
-  build(50, 8, 26, 12, [3, 7])
-  build(66, 11, 16, 0, [5, 6])
-  p.rect(mid - 82, height - 9, 164, 9, color)
-  for (let i = 0; i < 164; i += 7)
-    p.rect(mid - 82 + i, height - 11, 4, 2, color)
-  for (let x = 0; x < width; x++) {
-    const top = Math.floor(height - 2 - noise(x / 11, 6) * 4)
-    p.rect(x, top, 1, height - top, palette.ground)
-  }
-  return p
-}
-
 // Card of the bento: a moon (or two suns) that hides something
 export function orbit(palette, { width, height, secret }) {
   const p = new Canvas(width, height)

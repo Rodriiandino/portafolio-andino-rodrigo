@@ -235,9 +235,15 @@ colores de la paleta. **Rodrigo lo pidió sutil**: acompaña al contenido, no co
   múltiplo entero de su tamaño: a 1,5x los píxeles salen desparejos.
 - **Es decoración**: va como fondo o con `aria-hidden`, nunca con un dato que no esté
   también en texto. Nada de estrellas ni tramado detrás de un párrafo.
-- **Lugares:** las escenas de las tarjetas del bento (`scripts/pixel/bento.mjs`), el horizonte que tienen debajo, la hoguera de Tecnologías, la muralla del
-  footer (en el clásico, el puerto de `shore.mjs`), la tarjeta de la luna (al tocarla es una estación) y un ícono por título.
+- **Lugares:** las escenas de las tarjetas del bento (`scripts/pixel/bento.mjs`), el horizonte que tienen debajo, la hoguera de Tecnologías, las salas
+  de Experiencia, el castillo del footer (`port.mjs`; en el clásico, el puerto de `shore.mjs`), la tarjeta de la luna (al tocarla es una estación) y un ícono por título.
   Una sección nueva suma su ícono en `sprites.mjs`; no hace falta otra escena.
+- **Los marcos salen de `src/styles/frames.css`**: esquina escalonada, labio en sombra, todo con
+  `box-shadow` (un `clip-path` sobre algo que se mueve cuesta una capa). Sumá la clase a la
+  lista que toque (tarjeta, botón, etiqueta) y cambiá solo `--ring`, `--low` o `--inner`. El
+  marco se dibuja por fuera: necesita su `margin` y que nadie lo recorte con `overflow`.
+  Trampa: un selector compuesto (`.a .b`) dentro del `:is()` sube el peso de **toda** la lista y
+  deja sin efecto las variantes de más abajo; va aparte, separado por coma.
 - **La letra gótica es solo para títulos**: secciones (`SectionTitle.astro`), nombre del
   proyecto y sus bloques (`BlockTitle.astro`). Nunca texto corrido ni botones.
 - **Íconos: `PixelIcon.astro`** con un dibujo de `scripts/pixel/logos.mjs` (16×16, una

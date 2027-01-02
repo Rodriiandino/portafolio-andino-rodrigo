@@ -35,21 +35,24 @@
         "title": "Tech Lead",
         "complementary": "NotChatbot",
         "description": "Lidero el desarrollo de un CRM con IA para e-commerce, integrado con redes sociales y plataformas de e-commerce. Soy responsable de la calidad del código, la estabilidad en producción, la planificación y las metodologías del equipo. Durante mi gestión, el equipo incorporó MCP y agentes de IA a sus procesos. Creé un revisor de código con IA, del mismo tipo que Greptile o CodeRabbit, que automatizó y optimizó todo el proceso de revisión de pull requests. Participo en la mejora de seguridad, la preparación para pentest, el hosting propio de modelos de IA y la analítica sobre bases OLAP, y doy clases internas sobre herramientas, seguridad y buenas prácticas. Tecnologías: Next.js, React, TypeScript, Convex, Vercel, AI SDK, RAG, MCP, APIs de Meta y Clerk.",
-        "link": "https://www.notchatbot.com/"
+        "link": "https://www.notchatbot.com/",
+        "scene": "lead"
       },
       {
         "date": "05/2025 - 02/2026",
         "title": "Full Stack Developer",
         "complementary": "NotChatbot",
         "description": "Me desempeñé como desarrollador full stack en modalidad remota, desarrollando aplicaciones web en tiempo real. Participé en la migración a Convex para tener datos en tiempo real, con WebSockets para la sincronización instantánea. Creé y publiqué paquetes de NPM personalizados para el equipo. Participé en el mantenimiento y la mejora de las integraciones con webhooks para redes sociales (Meta) y plataformas de e-commerce (Tienda Nube, Shopify, WooCommerce y VTEX). Mejoré la integración del chatbot de IA para optimización de ventas. Diseñé y mantuve interfaces modernas utilizando React y Next.js, a la vez que gestionaba arquitecturas escalables en tiempo real. Tecnologías utilizadas: React, Next.js, JavaScript, Convex, WebSockets, APIs REST, Webhooks, Integración de IA, paquetes NPM, Tailwind CSS y Git.",
-        "link": "https://www.notchatbot.com/"
+        "link": "https://www.notchatbot.com/",
+        "scene": "fullstack"
       },
       {
         "date": "2024 - Actualidad",
         "title": "Desarrollador de software - Full Stack",
         "complementary": "Freelance",
         "description": "Diseño y desarrollo aplicaciones web full-stack con React, Next.js, Astro y Tailwind CSS en el frontend, y Java con Spring Boot en el backend. Implemento sistemas de seguridad con Spring Security y JWT, y gestiono bases de datos relacionales (MySQL, PostgreSQL). Uso Docker para contenerizar aplicaciones y desplegarlas en VPS con Linux, e integro soluciones cloud como Cloudflare R2 (compatible con AWS S3) para almacenamiento escalable.",
-        "link": ""
+        "link": "",
+        "scene": "freelance"
       },
       {
         "id": "vivero",
@@ -57,7 +60,8 @@
         "title": "Desarrollador web y Atención al Cliente",
         "complementary": "Vivero Irupé",
         "description": "Emprendimiento familiar en el que trabajé en atención al cliente y desarrollé habilidades clave como comunicación efectiva, resolución de conflictos y liderazgo. Durante este período, diseñé y desarrollé Vivero Irupé, una web full-stack con más de 200 productos.",
-        "link": "https://viveroirupe.com"
+        "link": "https://viveroirupe.com",
+        "scene": "vivero"
       },
       {
         "id": "central",
@@ -65,7 +69,8 @@
         "title": "Oficial Especializado en Instrumentación y Control",
         "complementary": "Henisa Sudamericana S.A. & Nucleoeléctrica Argentina S.A.",
         "description": "Experiencia en múltiples proyectos en la Central Nuclear de Embalse durante diferentes períodos (2021, 2022 y 2024). Realicé mantenimiento preventivo y calibración de equipos de alta precisión como válvulas y sensores en entornos de seguridad crítica. Trabajé en estrecha colaboración con equipos de seguridad, aplicando técnicas de resolución de problemas y asegurando el cumplimiento de estrictos protocolos de seguridad. Durante las pasantías iniciales (2021), adquirí experiencia en calibración y medición de instrumentos y en verificación de fugas en áreas controladas, y conocí de cerca procesos industriales en entornos regulados.",
-        "link": "https://www.na-sa.com.ar/es/centrales-nucleares/embalse"
+        "link": "https://www.na-sa.com.ar/es/centrales-nucleares/embalse",
+        "scene": "central"
       }
     ]
   },

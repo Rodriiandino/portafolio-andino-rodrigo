@@ -269,9 +269,11 @@ const href = ({ to, project }) =>
   }
 
   :global([data-style='pixel']) .room {
-    border: 3px solid var(--ember);
-    border-radius: 0.75rem;
     background: linear-gradient(180deg, var(--dark-blue), var(--black));
+  }
+
+  :global([data-style='pixel']) .room__links {
+    gap: 0.9rem;
   }
 
   :global([data-style='pixel']) .room__title {

@@ -1000,6 +1000,15 @@ const chat =
     border-radius: calc(var(--border-radius) - 5px);
   }
 
+  /* Its frame already lights up (styles/frames.css) */
+  :global([data-style='pixel']) .stack__open::after {
+    content: none;
+  }
+
+  :global([data-style='pixel']) .stack__key::after {
+    border-radius: 0;
+  }
+
   :global([data-style='pixel']) .stack__key[aria-pressed='true']::after,
   .stack__open[aria-pressed='true']::after {
     opacity: 1;
@@ -1273,6 +1282,10 @@ const chat =
     margin-top: 0.75rem;
   }
 
+  :global([data-style='pixel']) .feat:not(.feat--wide) .feat__link {
+    margin-top: 0.85rem;
+  }
+
   /* The third one takes the whole row: its scene over what it says and, on wide
      screens, beside it, with what he works with under both */
   @media (min-width: 600px) {
@@ -1327,7 +1340,8 @@ const chat =
       margin-block-start: 0.5rem;
     }
 
-    .feat--wide .feat__link {
+    .feat--wide .feat__link,
+    :global([data-style='pixel']) .feat.feat--wide .feat__link {
       margin-inline-start: auto;
     }
 
@@ -1729,11 +1743,6 @@ const chat =
     box-shadow: var(--shadow-elevation-medium);
   }
 
-  /* The tools are many, and the last row has two places */
-  .room:last-child {
-    grid-column: span 2;
-  }
-
   .room .scene {
     transition: filter 0.35s ease-out;
   }
@@ -1939,9 +1948,7 @@ const chat =
       box-shadow: var(--shadow-elevation-medium);
     }
 
-    .room,
-    .room:last-child {
-      grid-column: auto;
+    .room {
       border: 0;
       border-radius: 0;
       box-shadow: none;
@@ -2191,10 +2198,6 @@ const chat =
       & .stack__key > :last-child {
         padding-block: 0.95rem 0.4rem;
       }
-
-      & .stack__key::after {
-        border-radius: calc(1.25rem - 3px);
-      }
     }
 
     .stack__open::after {
@@ -2293,7 +2296,21 @@ const chat =
     }
   }
 
-  /* The longest names reach the drawing: it fades a little before */
+  /* The longest names would reach the drawing: it gets smaller, as tall as
+     its floor was */
+  @media (max-width: 430px) {
+    .room .scene {
+      --px: 1.667px;
+      height: calc(var(--h) * 2px);
+    }
+
+    .room .scene__art {
+      top: auto;
+      height: calc(var(--h) * var(--px));
+    }
+  }
+
+  /* And it fades a little before */
   @media (max-width: 379px) {
     .room .scene {
       --clear: calc(var(--out) + 42 * var(--px));

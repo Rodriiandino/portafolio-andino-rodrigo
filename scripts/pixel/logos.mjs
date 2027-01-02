@@ -1695,16 +1695,6 @@ export const GLYPHS = {
     '....xxx....',
     '.....x.....'
   ],
-  quote: [
-    'xxxxx..xxxxx',
-    'xxxxx..xxxxx',
-    'xxxxx..xxxxx',
-    'xxxxx..xxxxx',
-    '..xxx....xxx',
-    '..xx.....xx.',
-    '.xxx....xxx.',
-    '.xx.....xx..'
-  ],
   rocket: [
     '............rrr.',
     '..........rrrrr.',

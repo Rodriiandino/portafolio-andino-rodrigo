@@ -35,21 +35,24 @@
         "title": "Tech Lead",
         "complementary": "NotChatbot",
         "description": "I lead the development of an AI-powered CRM for e-commerce, integrated with social networks and e-commerce platforms. I am responsible for code quality, production stability, planning and the team's engineering practices. Under my leadership, the team adopted MCP and AI agents in its workflows. I built an AI code reviewer, the same kind as Greptile or CodeRabbit, that automated and optimized the whole pull request review process. I take part in security hardening, pentest readiness, self-hosted AI model inference and analytics on OLAP databases, and I teach internal sessions on tools, security and best practices. Technologies: Next.js, React, TypeScript, Convex, Vercel, AI SDK, RAG, MCP, Meta APIs and Clerk.",
-        "link": "https://www.notchatbot.com/"
+        "link": "https://www.notchatbot.com/",
+        "scene": "lead"
       },
       {
         "date": "05/2025 - 02/2026",
         "title": "Full Stack Developer",
         "complementary": "NotChatbot",
         "description": "Worked remotely as a full-stack developer, developing real-time web applications. Took part in the migration to Convex for real-time data, using WebSockets for instant synchronization. Created and published custom NPM packages for the team. Took part in maintaining and improving webhook integrations with social networks (Meta) and e-commerce platforms (Tienda Nube, Shopify, WooCommerce and VTEX). Enhanced AI chatbot integration for sales optimization. Designed and maintained modern interfaces using React and Next.js, while managing scalable real-time architectures. Technologies used: React, Next.js, JavaScript, Convex, WebSockets, REST APIs, Webhooks, AI Integration, NPM packages, Tailwind CSS, and Git.",
-        "link": "https://www.notchatbot.com/"
+        "link": "https://www.notchatbot.com/",
+        "scene": "fullstack"
       },
       {
         "date": "2024 - Present",
         "title": "Full-Stack Software Developer",
         "complementary": "Freelance",
         "description": "I design and develop full-stack web applications with React, Next.js, Astro and Tailwind CSS on the frontend, and Java with Spring Boot on the backend. I implement security with Spring Security and JWT, and manage relational databases (MySQL, PostgreSQL). I use Docker to containerize applications and deploy them to Linux VPSs, and integrate cloud solutions such as Cloudflare R2 (AWS S3-compatible) for scalable storage.",
-        "link": ""
+        "link": "",
+        "scene": "freelance"
       },
       {
         "id": "vivero",
@@ -57,7 +60,8 @@
         "title": "Web Developer & Customer Service",
         "complementary": "Vivero Irupé",
         "description": "Family business where I worked in customer service and developed key skills such as effective communication, conflict resolution, and leadership. During this period, I designed and developed Vivero Irupé, a full-stack web application featuring over 200 products.",
-        "link": "https://viveroirupe.com"
+        "link": "https://viveroirupe.com",
+        "scene": "vivero"
       },
       {
         "id": "central",
@@ -65,7 +69,8 @@
         "title": "Specialized Instrumentation and Control Technician",
         "complementary": "Henisa Sudamericana S.A. & Nucleoeléctrica Argentina S.A.",
         "description": "Experience in multiple projects at the Embalse Nuclear Power Plant during different periods (2021, 2022, and 2024). Performed preventive maintenance and calibration of high-precision equipment such as valves and sensors in safety-critical environments. Worked closely with safety teams, applying problem-solving techniques and ensuring compliance with strict safety protocols. During initial internships (2021), gained experience in calibration and measurement of instruments and in leak testing in controlled areas, and gained insight into industrial processes in regulated environments.",
-        "link": "https://www.na-sa.com.ar/es/centrales-nucleares/embalse"
+        "link": "https://www.na-sa.com.ar/es/centrales-nucleares/embalse",
+        "scene": "central"
       }
     ]
   },

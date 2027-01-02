@@ -12,6 +12,7 @@ import {
   PURPLE,
   RED,
   YELLOW,
+  flame,
   flat,
   flatStuff,
   owl,
@@ -576,6 +577,176 @@ export const draw = {
     b.oval(188, 22, 1.6, 1.6, YELLOW)
   },
 
+  // Where the one of the phrase would live, with something for each of its verbs:
+  // an anvil, books, a fire with dinner, a hammock and a sword. Only in pixels
+  isle(b, m) {
+    const { p, palette } = m
+    const [sea, sand] = [56, 62]
+    sky(p, palette, sea + 8, { calm: 44, glow: 0.5, clear: (_, y) => y < 32 })
+    b.box(0, sea, W, 84 - sea, m.sea[0])
+    b.box(0, sea, W, 1, m.sea[1])
+    for (let i = 0; i < 34; i++)
+      b.box(
+        Math.round(hash(i, 1) * W),
+        Math.round(sea + 3 + hash(i, 2) * 24),
+        Math.round(4 + hash(i, 3) * 9),
+        1,
+        m.sea[i % 5 ? 1 : 2]
+      )
+    // The sand, with its foam around
+    for (const [grow, color] of [
+      [4, m.sea[2]],
+      [2, m.sand[0]],
+      [0, m.sand]
+    ])
+      b.oval(150, sand + 8 + grow / 2, 92 + grow * 2, 11 + grow / 2, color)
+    for (let i = 0; i < 40; i++)
+      b.box(70 + hash(i, 7) * 160, sand + 1 + hash(i, 8) * 12, 2, 1, m.sand[0])
+    const palm = (x, y, lean, tall) => {
+      const top = [x + lean, y - tall]
+      for (let i = 0; i <= tall; i++) {
+        const at = i / tall
+        b.box(
+          Math.round(x + lean * at ** 1.6),
+          y - i,
+          3,
+          1,
+          m.wood[i % 3 ? 1 : 0]
+        )
+      }
+      for (const [u, v, drop] of [
+        [-15, -2, 8],
+        [-10, -7, 2],
+        [1, -9, 0],
+        [12, -6, 3],
+        [16, 0, 9]
+      ]) {
+        const [a, c] = [top[0] + 1, top[1]]
+        for (const k of [0, 1])
+          b.line(
+            [
+              [a, c + k],
+              [a + u * 0.55, c + v + k],
+              [a + u, c + v + drop + k]
+            ],
+            m.leaf[u > 0 === !k ? 1 : 0],
+            2
+          )
+      }
+      for (const a of [-1, 3])
+        b.oval(top[0] + a, top[1] + 2, 1.4, 1.4, m.wood[0])
+    }
+    palm(78, 66, -4, 34)
+    palm(112, 64, 6, 30)
+    // To rest
+    b.line(
+      [
+        [77, 49],
+        [84, 56],
+        [96, 58],
+        [108, 55],
+        [114, 47]
+      ],
+      m.paper
+    )
+    b.poly(
+      [
+        [82, 54],
+        [96, 57],
+        [110, 53],
+        [106, 60],
+        [96, 63],
+        [87, 61]
+      ],
+      RED
+    )
+    b.line(
+      [
+        [85, 57],
+        [96, 60],
+        [107, 56]
+      ],
+      YELLOW
+    )
+    // His house
+    b.box(134, 44, 32, 22, ['#c98a92', '#e8b4b4', '#f6d3cc', '#fff0e6'])
+    b.poly(
+      [
+        [129, 46],
+        [138, 32],
+        [162, 32],
+        [171, 46]
+      ],
+      RED
+    )
+    b.box(138, 31, 25, 2, '#ff7a6b')
+    for (const y of [37, 42]) b.box(134, y, 32, 1, '#a82f2c')
+    b.box(145, 52, 10, 14, m.wood)
+    b.box(152, 59, 1, 2, YELLOW)
+    for (const x of [137, 158]) {
+      b.box(x, 51, 6, 6, m.wood[0])
+      b.box(x + 1, 52, 4, 4, LIGHT)
+    }
+    b.glow(150, 54, 24, 15, LIGHT, 0.22)
+    // To learn
+    for (const [x, y, w, color] of [
+      [120, 66, 12, BLUE],
+      [121, 63, 11, GREEN],
+      [119, 60, 11, PURPLE]
+    ]) {
+      b.box(x, y, w, 3, color)
+      b.box(x + w - 3, y + 1, 3, 1, m.paper)
+    }
+    // To work
+    b.box(178, 66, 12, 5, m.wood, 1)
+    b.box(176, 59, 16, 4, m.metal, 1)
+    b.box(173, 59, 4, 2, m.metal[2])
+    b.box(181, 62, 6, 5, m.metal[0])
+    b.line(
+      [
+        [183, 57],
+        [192, 52]
+      ],
+      m.wood[2],
+      2
+    )
+    b.box(179, 54, 5, 5, m.metal)
+    // To eat
+    for (const x of [198, 214])
+      b.line(
+        [
+          [x, 68],
+          [x, 57]
+        ],
+        m.wood[1]
+      )
+    b.line(
+      [
+        [197, 58],
+        [215, 58]
+      ],
+      m.wood[2]
+    )
+    b.oval(206, 58, 4.5, 3.4, '#b5562c')
+    b.oval(205, 57, 2.6, 1.6, '#e08a4c')
+    b.box(211, 57, 3, 2, m.paper)
+    flame(b, 206, 70, 6, 0)
+    b.box(200, 69, 13, 2, m.wood[0])
+    // To play
+    b.box(226, 50, 2, 17, m.metal[3])
+    b.box(228, 50, 1, 17, m.metal[1])
+    b.box(223, 50, 9, 2, YELLOW)
+    b.box(226, 45, 3, 5, RED)
+    b.box(226, 43, 3, 2, YELLOW)
+    // Its slowest neighbor comes out of the sea
+    b.oval(252, 70, 7, 5, m.leaf)
+    b.box(244, 71, 16, 2, m.sand[1])
+    b.oval(261, 69, 2.6, 2.2, m.leaf[1])
+    b.box(262, 68, 1, 1, '#120d18')
+    b.box(238, 74, 32, 3, m.sea[0])
+    b.box(242, 73, 24, 1, m.sea[2])
+  },
+
   // The branch of the owl, at the edge of a wood
   perch(b, m) {
     if (m.pixel) {
@@ -778,8 +949,9 @@ export function lighthouse(b, m, x, y) {
 
 // The sheet of the CV is the same paper in the three
 const SHEET_PAPER = ['#cdb684', '#e8d8ac', '#f5ebcd', '#fdf7e3']
-const pixelColors = {
+export const pixelColors = {
   night: {
+    sand: ['#6b5a86', '#a08fa6', '#cdbfb8'],
     sea: ['#16308c', '#2f57c4', '#a6d1e6'],
     peaks: ['#31479c', '#1f2f78', '#273b8a'],
     snow: '#e2ebfa',
@@ -788,6 +960,7 @@ const pixelColors = {
     leaf: ['#1b5e46', '#2f9a5a']
   },
   dawn: {
+    sand: ['#c98f5c', '#e8bd80', '#fbe3ae'],
     sea: ['#6fa99b', '#8fc4b0', '#f7f3e4'],
     peaks: ['#c08a64', '#a06a50', '#ad7957'],
     snow: '#fff8e6',
@@ -796,6 +969,7 @@ const pixelColors = {
     leaf: ['#1f6b43', '#2f9a5a']
   },
   blood: {
+    sand: ['#7a3a3c', '#a8605a', '#d99a80'],
     sea: ['#641b2c', '#8c2a35', '#ff9460'],
     peaks: ['#762438', '#51182b', '#641d31'],
     snow: '#f3d3c4',
@@ -848,6 +1022,7 @@ const OPEN = [
   'heaven',
   'andes',
   'perch',
+  'isle',
   'far',
   'near',
   'sun',
@@ -890,7 +1065,8 @@ export function bento(name) {
 }
 
 export function bentoClassic(theme) {
-  const parts = Object.entries(ART).map(([id, { x, y, w, h }]) => {
+  const own = Object.entries(ART).filter(([, { only }]) => !only)
+  const parts = own.map(([id, { x, y, w, h }]) => {
     const b = flat()
     draw[id](b, { ...flatStuff[theme], ...flatColors[theme], ink: '#a9bccb' })
     return `<svg x="${x}" y="${y}" width="${w}" height="${h}">${b.body()}</svg>`

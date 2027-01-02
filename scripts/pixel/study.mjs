@@ -2,7 +2,9 @@
 // pixel style: what was learned there. One under the other in a single image, in
 // the order of src/data/study.js. The classic ones are in study-classic.mjs.
 import { ROOM, ROOMS } from '../../src/data/study.js'
+import { pixelStuff, moved, pixels } from './brush.mjs'
 import { Canvas, hash, noise } from './canvas.mjs'
+import { higher, jobs } from './jobs.mjs'
 import { curve, ellipse, glow, line, rect, text } from './paint.mjs'
 import { palettes } from './palettes.mjs'
 import {
@@ -436,11 +438,20 @@ function room(c, name, scene) {
     }
 
   above[scene]?.(p, c, name, ceiling)
+  if (higher[scene]) {
+    if (higher[scene].window) sky(p, c, name, ceiling)
+    higher[scene](pixels(moved(p, 0, ceiling)), {
+      ...pixelStuff(c),
+      pixel: true
+    })
+  }
 
   // And what is in it
   const inside = new Canvas(W, H)
   p.data.copy(inside.data, 0, ceiling * W * 4)
-  draw[scene](inside, c, name)
+  if (jobs[scene])
+    jobs[scene](pixels(inside), { ...pixelStuff(c), pixel: true })
+  else draw[scene](inside, c, name)
   if (!workshop) {
     rect(inside, 0, FLOOR, W, 2, c.wall[1])
     rect(inside, 0, FLOOR, W, 1, c.wall[2])

@@ -24,8 +24,7 @@ import {
   flames,
   horizon,
   land,
-  orbit,
-  walls
+  orbit
 } from './pixel/scenes.mjs'
 import { ICONS, K } from './pixel/sprites.mjs'
 import { walker, way } from './pixel/way.mjs'
@@ -37,6 +36,7 @@ import {
   stage,
   stageClassic
 } from './pixel/stage.mjs'
+import { port } from './pixel/port.mjs'
 import { study } from './pixel/study.mjs'
 import { studyClassic } from './pixel/study-classic.mjs'
 import { tower, towerClassic } from './pixel/tower.mjs'
@@ -198,7 +198,7 @@ for (const [name, palette] of Object.entries(palettes)) {
   images[`bento-${name}`] = bento(name)
   images[`bricks-${name}`] = bricks(name)
   images[`walker-${name}`] = walker(palette, name)
-  images[`walls-${name}`] = walls(palette, { width: 640, height: 66 })
+  images[`port-${name}`] = port(palette, name)
   images[`orbit-${name}`] = orbit(palette, { width: 160, height: 72 })
   images[`orbit-${name}-secret`] = orbit(palette, {
     width: 160,
