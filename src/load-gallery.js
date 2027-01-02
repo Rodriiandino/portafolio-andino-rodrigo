@@ -29,6 +29,17 @@ function initGallery() {
     errorMsg: t('gallery.error')
   })
 
+  // The cover is there twice, one per style: it grows from the one on screen
+  const onScreen = ({ element }) =>
+    [...(element?.querySelectorAll('img') ?? [])].find(image =>
+      image.checkVisibility()
+    )
+  lightbox.addFilter('thumbEl', (thumb, data) => onScreen(data) ?? thumb)
+  lightbox.addFilter(
+    'placeholderSrc',
+    (src, { data }) => onScreen(data)?.currentSrc || src
+  )
+
   lightbox.on('uiRegister', function () {
     lightbox.pswp.ui.registerElement({
       name: 'download-button',

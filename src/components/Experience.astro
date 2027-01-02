@@ -1,7 +1,9 @@
 ---
-import { IconExperience } from './icons/icons'
+import SectionTitle from './SectionTitle.astro'
 
 import { useTranslations } from '../i18n/utils'
+import Study from './Study.astro'
+import Way from './Way.astro'
 import ExperienceTimeLineItem from './ExperienceTimeLineItem.astro'
 import { getExperience } from '../lib/site.js'
 
@@ -33,12 +35,13 @@ const groups = [
 ---
 
 <section class='experience' id='experience'>
-  <h2 data-reveal='up'>
-    <IconExperience /> {t('title.experience')}
-  </h2>
+  <div>
+    <SectionTitle icon='experience'>{t('title.experience')}</SectionTitle>
+  </div>
   <p class='experience__description' data-reveal='up'>
     {t('experience.description')}
   </p>
+  <Way />
   <article class='experience__timeline'>
     {groups.map(({ title, items, linkText, openFirst }) => (
       <div>
@@ -47,12 +50,19 @@ const groups = [
         </h3>
         <ol class='timeline'>
           {items.map((item, index) => (
-            <li class='timeline__item' data-reveal='up'>
-              <ExperienceTimeLineItem
-                {...item}
-                linkText={linkText}
-                open={openFirst && index === 0}
-              />
+            <li
+              class='timeline__item'
+              id={item.id && `exp-${item.id}`}
+              data-reveal='up'
+            >
+              <div class='timeline__text'>
+                <ExperienceTimeLineItem
+                  {...item}
+                  linkText={linkText}
+                  open={openFirst && index === 0}
+                />
+              </div>
+              {item.scene && <Study scene={item.scene} />}
             </li>
           ))}
         </ol>
@@ -99,7 +109,9 @@ const groups = [
     position: relative;
   }
 
-  .timeline::before {
+  /* The way, and over it how far the reader has got */
+  .timeline::before,
+  .timeline::after {
     content: '';
     position: absolute;
     top: 0;
@@ -109,6 +121,40 @@ const groups = [
     background-color: var(--sky-blue);
   }
 
+  .timeline::before {
+    background-color: color-mix(in srgb, var(--grey) 35%, transparent);
+  }
+
+  .timeline::after {
+    transform-origin: top;
+  }
+
+  /* Longhands only (AGENTS.md). The line grows with the scroll, and its end
+     stays at 70% of the window */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .timeline {
+        view-timeline-name: --way;
+        view-timeline-inset: 0% 30%;
+      }
+
+      .timeline::after {
+        animation-name: way;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --way;
+        animation-range-start: entry-crossing 0%;
+        animation-range-end: entry-crossing 100%;
+      }
+    }
+  }
+
+  @keyframes way {
+    from {
+      scale: 1 0;
+    }
+  }
+
   .timeline__item {
     margin-bottom: 2.5rem;
     padding-left: 1rem;
@@ -116,5 +162,50 @@ const groups = [
 
   .timeline__item:last-child {
     margin-bottom: 0;
+  }
+
+  /* With the room where it was learned (Study.astro): first the drawing, then the
+     text */
+  .timeline__item:has(> .study) {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  @media (max-width: 599px) {
+    .timeline__item:not(:last-child):has(> .study) {
+      margin-bottom: 1.75rem;
+    }
+  }
+
+  @media (min-width: 600px) {
+    .experience__timeline > div:has(.study) {
+      max-width: none;
+    }
+
+    /* The rooms touch each other: the space between items goes in the text */
+    .timeline__item:has(> .study) {
+      display: grid;
+      grid-template-columns: minmax(0, 75ch) auto;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: clamp(1.5rem, 4vw, 3rem);
+      margin-bottom: 0;
+    }
+
+    .timeline__item:not(:last-child):has(> .study) > .timeline__text {
+      padding-bottom: 2.5rem;
+    }
+  }
+
+  /* Opened from the way (Way.astro) */
+  .timeline__item[id] {
+    scroll-margin-top: 1.5rem;
+  }
+
+  .timeline__item:target :global(.timeline__separator) {
+    background-color: var(--ember);
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--ember) 30%, transparent);
   }
 </style>

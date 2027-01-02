@@ -1,0 +1,249 @@
+---
+// What the sun/moon button opens: light or dark, and the classic style or the
+// pixel one. One panel per page; every [data-appearance] button opens it
+import { useTranslations } from '../i18n/utils'
+import { GLYPHS } from '../../scripts/pixel/logos.mjs'
+import PixelIcon from './PixelIcon.astro'
+
+const { currentLocale = 'es' } = Astro
+const t = useTranslations(currentLocale)
+---
+
+<div
+  class='appearance'
+  id='appearance'
+  popover
+  role='dialog'
+  tabindex='-1'
+  autofocus
+  aria-label={t('appearance.title')}
+>
+  <fieldset class='appearance__group'>
+    <legend>{t('appearance.style')}</legend>
+    <label class='appearance__option'>
+      <input type='radio' name='style' value='classic' checked />
+      <span class='preview preview--classic' aria-hidden='true'>
+        <i></i>
+        <i></i>
+        <i></i>
+        <i></i>
+      </span>
+      {t('appearance.classic')}
+    </label>
+    <label class='appearance__option'>
+      <input type='radio' name='style' value='pixel' />
+      <span class='preview preview--pixel' aria-hidden='true'></span>
+      {t('appearance.pixel')}
+    </label>
+  </fieldset>
+  <fieldset class='appearance__group'>
+    <legend>{t('appearance.mode')}</legend>
+    <label class='appearance__option appearance__option--row' data-icons>
+      <input type='radio' name='theme' value='light' checked />
+      <svg
+        aria-hidden='true'
+        viewBox='0 0 24 24'
+        fill='none'
+        stroke='currentColor'
+        stroke-width='2'
+        stroke-linecap='round'
+      >
+        <circle cx='12' cy='12' r='4.5'></circle>
+        <path d='M12 2.5v2m0 15v2M2.5 12h2m15 0h2M5.3 5.3l1.4 1.4m10.6 10.6 1.4 1.4m0-13.4-1.4 1.4M6.7 17.3l-1.4 1.4'></path>
+      </svg>
+      <PixelIcon rows={GLYPHS.sun} />
+      {t('appearance.light')}
+    </label>
+    <label class='appearance__option appearance__option--row' data-icons>
+      <input type='radio' name='theme' value='dark' />
+      <svg
+        aria-hidden='true'
+        viewBox='0 0 24 24'
+        fill='none'
+        stroke='currentColor'
+        stroke-width='2'
+        stroke-linejoin='round'
+      >
+        <path d='M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2Z'></path>
+      </svg>
+      <PixelIcon rows={GLYPHS.moon} />
+      {t('appearance.dark')}
+    </label>
+  </fieldset>
+</div>
+
+<style>
+  .appearance {
+    --width: min(20rem, 100vw - 2rem);
+    position: fixed;
+    inset: auto;
+    /* Under or over the button that opened it (dom/appearance.js), and always
+       inside the window */
+    right: clamp(1rem, var(--right, 1rem), 100vw - var(--width) - 1rem);
+    top: var(--edge, 5rem);
+    width: var(--width);
+    max-height: calc(100dvh - var(--edge, 5rem) - 0.5rem);
+    padding: 1.1rem;
+    overscroll-behavior: contain;
+    border: 2px solid color-mix(in srgb, var(--light-blue) 45%, transparent);
+    border-radius: 1.4rem;
+    background: var(--black);
+    box-shadow: var(--shadow-elevation-high);
+    color: var(--white);
+  }
+
+  .appearance:focus {
+    outline: none;
+  }
+
+  .appearance[data-side='bottom'] {
+    top: auto;
+    bottom: var(--edge);
+  }
+
+  .appearance:popover-open {
+    display: grid;
+    gap: 1rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .appearance:popover-open {
+      animation: panel-in 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  }
+
+  @keyframes panel-in {
+    from {
+      opacity: 0;
+      translate: 0 0.5rem;
+    }
+  }
+
+  .appearance__group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+    min-width: 0;
+    border: 0;
+  }
+
+  .appearance__group legend {
+    margin-bottom: 0.5rem;
+    color: var(--light-blue);
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  .appearance__option {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.5rem 0.6rem;
+    border: 2px solid color-mix(in srgb, var(--grey) 45%, transparent);
+    border-radius: 0.9rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.16s ease-out;
+  }
+
+  .appearance__option--row {
+    grid-auto-flow: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.3rem 0.5rem;
+  }
+
+  .appearance__option svg {
+    width: 1.4rem;
+    height: 1.4rem;
+  }
+
+  .appearance__option :global(.pixel-icon) {
+    width: 27px;
+    height: 27px;
+  }
+
+  .appearance__option:hover {
+    border-color: var(--light-blue);
+  }
+
+  .appearance__option:has(:checked) {
+    border-color: var(--ember);
+    box-shadow: inset 0 0 0 1px var(--ember);
+  }
+
+  /* The whole card is the control: the radio covers it, without its drawing */
+  .appearance__option input {
+    position: absolute;
+    inset: 0;
+    appearance: none;
+    border-radius: inherit;
+    cursor: pointer;
+  }
+
+  .preview {
+    width: 100%;
+    height: 4.75rem;
+    border-radius: 0.55rem;
+    overflow: hidden;
+  }
+
+  /* The home, with its colors in both themes */
+  .preview--classic {
+    display: grid;
+    grid-template: 1fr 1fr / 2fr 1fr 1.4fr;
+    gap: 4px;
+    padding: 7px;
+    background: #1f2937;
+  }
+
+  .preview--classic i {
+    border-radius: 5px;
+    background: linear-gradient(#06283d 33%, #181823);
+    box-shadow: 0 1px 2px #a6d1e680;
+  }
+
+  .preview--classic i:first-child {
+    grid-column: span 2;
+  }
+
+  .preview--classic i:nth-child(2) {
+    grid-area: 1 / 3 / 3 / 4;
+    background: #a6d1e6;
+  }
+
+  .preview--pixel {
+    background: url('../assets/pixel/horizon-night-s.webp') 52% 100% / 300px
+      auto;
+    image-rendering: pixelated;
+  }
+
+  :global([data-theme='light']) .preview--classic {
+    background: #f1fcfd;
+  }
+
+  :global([data-theme='light']) .preview--classic i {
+    background: linear-gradient(#a6d1e6 33%, #f3f4f6);
+  }
+
+  :global([data-theme='light']) .preview--classic i:nth-child(2) {
+    background: #06283d;
+  }
+
+  :global([data-theme='light']) .preview--pixel {
+    background-image: url('../assets/pixel/horizon-dawn-s.webp');
+  }
+
+  :global([data-style='pixel']) .appearance {
+    background: linear-gradient(180deg, var(--dark-blue), var(--black));
+  }
+
+  @media (forced-colors: active) {
+    .appearance__option:has(:checked) {
+      outline: 3px solid Highlight;
+    }
+  }
+</style>

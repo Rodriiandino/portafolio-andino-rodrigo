@@ -1,6 +1,6 @@
 // Measures the rendered interface in a real headless Chrome, where reading the
 // CSS is not enough: content cut at some width, tap targets that are too small,
-// low contrast in one of the two themes, controls without a name, images that
+// low contrast in a theme or on a red night, controls without a name, images that
 // never load. It covers the home and one project page, in es and en, and the
 // colors and the width of every project, since each one has its own accent.
 //
@@ -10,16 +10,16 @@
 // Errors fail (exit code 1). Warnings need a pair of eyes: use npm run capture.
 import convertTitleToURL from '../src/components/utils/convert_title_to_url.js'
 import projects from '../src/data/projects_es.json' with { type: 'json' }
-import { launchChrome, requireServer, sleep } from './lib/chrome.mjs'
+import { LOOKS, launchChrome, requireServer, sleep } from './lib/chrome.mjs'
 
 const BASE = (
   process.argv[2] ||
   process.env.CHECK_BASE ||
   'http://localhost:4321'
 ).replace(/\/$/, '')
-const WIDTHS = [320, 390, 768, 1024, 1440, 1920]
+const WIDTHS = [320, 390, 620, 768, 860, 1024, 1440, 1920]
 const MOBILE_MAX = 768
-const THEMES = ['light', 'dark']
+const THEMES = Object.keys(LOOKS)
 
 await requireServer('check-ui', BASE)
 
@@ -31,7 +31,7 @@ const HELPERS = `
       (typeof e.className === 'string' && e.className.trim()
         ? '.' + e.className.trim().split(/\\s+/)[0] : '')
     const text = (e.getAttribute('aria-label') || e.textContent || '')
-      .replace(/\\s+/g, ' ').trim().slice(0, 40)
+      .replace(/\\s+/g, ' ').trim().slice(0, 12)
     return text ? name + ' "' + text + '"' : name
   }
   const shown = e => {
@@ -83,6 +83,39 @@ const CUT_OFF = run(`
     })
     .map(describe)`)
 
+// The iPhone enlarges some texts when the page is zoomed out, and anybody can
+// ask for larger ones: the cards of the bento grow with what they say
+const SPILLED = run(`
+  document.documentElement.style.fontSize = '120%'
+  const found = [...document.querySelectorAll('.bento-item')].flatMap(card => {
+    const c = card.getBoundingClientRect()
+    return [...card.querySelectorAll('*')]
+      .filter(e => shown(e) && !hiddenOnPurpose(e) &&
+        (ownText(e) || e.matches('a, button')) &&
+        !e.closest('.phrase__panel, .bento__6-name'))
+      .filter(e => {
+        const r = e.getBoundingClientRect()
+        return r.bottom > c.bottom + 1 || r.right > c.right + 1 ||
+          r.top < c.top - 1 || r.left < c.left - 1
+      })
+      .map(describe)
+  })
+  document.documentElement.style.fontSize = ''
+  return found`)
+
+// A last row with a hole in it: one card alone beside nothing
+const HOLES = run(`
+  return ['.projects__gallery', '.skills .stack'].flatMap(name => {
+    const grid = document.querySelector(name)
+    if (!grid) return []
+    const cards = [...grid.children].filter(shown).map(e => e.getBoundingClientRect())
+    const bottom = Math.max(...cards.map(r => r.bottom))
+    const last = Math.max(...cards.filter(r => r.bottom > bottom - 2).map(r => r.right))
+    // The frame of the pixel style goes in the margin (styles/frames.css)
+    const frame = parseFloat(getComputedStyle(grid.lastElementChild).marginRight)
+    return last + frame < grid.getBoundingClientRect().right - 2 ? [name] : []
+  })`)
+
 // WCAG 2.5.8: 24x24 px, except links inside a sentence
 const TARGETS = run(`
   return all('a[href], button, [role="switch"], input, select')
@@ -117,6 +150,9 @@ const OTHER_FONT = run(`
   const site = getComputedStyle(document.documentElement).fontFamily
   return all('body *').filter(ownText)
     .filter(e => getComputedStyle(e).fontFamily !== site)
+    // Titles and code have their own on purpose
+    .filter(e => !e.closest(
+      '.section-title, .block__title, .hero__title, .next__name, .intro h1, .cv, code'))
     .map(describe)`)
 
 const BROKEN_IMAGES = run(`
@@ -200,7 +236,13 @@ const print = (mark, map) => {
 let browser
 try {
   browser = await launchChrome()
-  const { evaluate, viewport, open, pageErrors } = browser
+  const { evaluate, viewport, pageErrors } = browser
+  // With the rooms of the Skills section open: on small screens, closed, what is
+  // in them is only a glimpse (check:reveal opens and closes them)
+  const open = async (...page) => {
+    await browser.open(...page)
+    await evaluate(`document.querySelector('[data-all]')?.click()`)
+  }
 
   await viewport(1440, 900)
   const paths = ['/', '/en/']
@@ -212,6 +254,9 @@ try {
       )
     )
   }
+
+  // reviewerPath in src/lib/site.js
+  paths.push('/revisor-de-codigo-con-ia/', '/en/ai-code-reviewer/')
 
   for (const path of paths) {
     for (const theme of THEMES) {
@@ -225,19 +270,31 @@ try {
       }
     }
 
-    for (const width of WIDTHS) {
-      await viewport(width, 900, width <= MOBILE_MAX)
-      await sleep(200)
-      const where = `${path} ${width}`
-      report(errors, 'cut off by the window', where, await evaluate(CUT_OFF))
-      report(errors, 'out of reach below', where, await evaluate(CUT_BELOW))
-      if (width > MOBILE_MAX) continue
-      report(errors, 'tap target under 24x24', where, await evaluate(TARGETS))
-      report(warnings, 'text under 12 px', where, await evaluate(TINY_TEXT))
-    }
+    // Each style has its own controls, letters and images
+    for (const look of ['dark', 'night']) {
+      const here = `${path} ${look}`
+      await viewport(1440, 900)
+      await open(`${BASE}${path}`, look)
+      for (const width of WIDTHS) {
+        await viewport(width, 900, width <= MOBILE_MAX)
+        await sleep(200)
+        const where = `${path} ${look} ${width}`
+        report(errors, 'cut off by the window', where, await evaluate(CUT_OFF))
+        report(errors, 'out of reach below', where, await evaluate(CUT_BELOW))
+        report(errors, 'a hole in the last row', where, await evaluate(HOLES))
+        report(
+          errors,
+          'out of its card with a larger text',
+          where,
+          await evaluate(SPILLED)
+        )
+        if (width > MOBILE_MAX) continue
+        report(errors, 'tap target under 24x24', where, await evaluate(TARGETS))
+        report(warnings, 'text under 12 px', where, await evaluate(TINY_TEXT))
+      }
 
-    // Lazy images only load when they come near the window
-    await evaluate(`(async () => {
+      // Lazy images only load when they come near the window
+      await evaluate(`(async () => {
       for (let y = 0; y < document.body.scrollHeight; y += innerHeight / 2) {
         scrollTo({ top: y, behavior: 'instant' })
         await new Promise(resolve => setTimeout(resolve, 60))
@@ -248,9 +305,10 @@ try {
         new Promise(resolve => setTimeout(resolve, 5000))
       ])
     })()`)
-    report(errors, 'image not loaded', path, await evaluate(BROKEN_IMAGES))
-    report(errors, 'control without a name', path, await evaluate(NAMELESS))
-    report(warnings, 'not in the site font', path, await evaluate(OTHER_FONT))
+      report(errors, 'image not loaded', here, await evaluate(BROKEN_IMAGES))
+      report(errors, 'control without a name', here, await evaluate(NAMELESS))
+      report(warnings, 'not in the site font', here, await evaluate(OTHER_FONT))
+    }
     console.log(`checked ${path}`)
   }
 
@@ -263,10 +321,13 @@ try {
       const where = `${path} ${theme}`
       report(errors, 'contrast under AA', where, await evaluate(CONTRAST))
     }
-    await viewport(320, 700, true)
-    await sleep(200)
-    report(errors, 'cut off by the window', path, await evaluate(CUT_OFF))
-    report(errors, 'tap target under 24x24', path, await evaluate(TARGETS))
+    for (const look of ['dark', 'night']) {
+      await viewport(320, 700, true)
+      await open(`${BASE}${path}`, look)
+      const where = `${path} ${look} 320`
+      report(errors, 'cut off by the window', where, await evaluate(CUT_OFF))
+      report(errors, 'tap target under 24x24', where, await evaluate(TARGETS))
+    }
   }
   report(errors, 'uncaught error', 'any page', pageErrors)
 } catch (error) {
@@ -281,6 +342,6 @@ for (const failure of failures) console.error(`✗ ${failure}`)
 const total = count(errors) + failures.length
 console.log(
   `check-ui: ${total} errors, ${count(warnings)} warnings ` +
-    `(${WIDTHS.join(', ')} px, ${THEMES.join(' and ')})`
+    `(${WIDTHS.join(', ')} px, ${THEMES.join(', ')})`
 )
 process.exit(total ? 1 : 0)

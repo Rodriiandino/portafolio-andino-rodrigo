@@ -1,7 +1,8 @@
 ---
-import { IconProjects } from '../icons/icons'
+import SectionTitle from '../SectionTitle.astro'
 import { useTranslations } from '../../i18n/utils'
 import { getResponsiveImage } from '../utils/responsive_image'
+import { pixelCover } from '../../lib/pixel-cover.js'
 import ProjectsGallery, { highlightedProjects } from './ProjectsGallery'
 import projects_es from '../../data/projects_es.json'
 import projects_en from '../../data/projects_en.json'
@@ -20,8 +21,15 @@ const covers = import.meta.glob<{ default: ImageMetadata }>(
 )
 
 const COVER_WIDTHS = [480, 720, 960, 1440]
-const COVER_SIZES = '(max-width: 768px) calc(100vw - 4rem), 480px'
-const HIGHLIGHT_COVER_SIZES = '(max-width: 768px) calc(100vw - 4rem), 860px'
+// On a sharp screen the highlighted one asks for more: without its own width it
+// took the original, and decoding it stalled the scroll
+const HIGHLIGHT_COVER_WIDTHS = [...COVER_WIDTHS, 1760]
+const MAX_WIDTH = 1920
+// One column, two, or three (projects-gallery.css)
+const NARROW =
+  '(max-width: 559px) calc(100vw - 4rem), (max-width: 1003px) calc(50vw - 2.6rem)'
+const COVER_SIZES = `${NARROW}, 480px`
+const HIGHLIGHT_COVER_SIZES = `${NARROW}, 860px`
 
 async function getCover(src, highlight) {
   const meta = covers[`/src/assets${src}`]?.default
@@ -29,8 +37,9 @@ async function getCover(src, highlight) {
 
   const sizes = highlight ? HIGHLIGHT_COVER_SIZES : COVER_SIZES
   const image = await getResponsiveImage(meta, {
-    widths: COVER_WIDTHS,
-    width: 720
+    widths: highlight ? HIGHLIGHT_COVER_WIDTHS : COVER_WIDTHS,
+    width: 720,
+    max: MAX_WIDTH
   })
 
   return {
@@ -50,7 +59,8 @@ const projects = await Promise.all(
     archived: Boolean(project.archived),
     github: project.github,
     deploy: { demo: project.deploy.demo },
-    images: [{ src: project.images[0].src, alt: project.images[0].alt }],
+    alt: project.images[0].alt,
+    pixel: pixelCover(project)?.src,
     cover: await getCover(
       project.images[0].src,
       highlightedProjects.includes(project.title)
@@ -60,11 +70,17 @@ const projects = await Promise.all(
 ---
 
 <section class='projects' id='projects'>
-  <h2 data-reveal='up'>
-    <IconProjects /> {t('title.projects')}
-  </h2>
+  <div>
+    <SectionTitle icon='projects'>{t('title.projects')}</SectionTitle>
+  </div>
   <ProjectsGallery client:visible projects={projects} locale={currentLocale} />
 </section>
+
+<script>
+  import tilt from '../dom/tilt'
+
+  tilt()
+</script>
 
 <style>
   .projects {

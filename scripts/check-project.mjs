@@ -5,6 +5,7 @@
 // - phones: the images are a strip that is swiped, and nothing else moves; on
 //   its side, the buttons and a whole image fit
 // - every interactive block answers, in both languages
+// - the Spanish pages in the classic style and the English ones in the pixel one
 // - card → project → next project → back, with the scripts still working
 // - the lightbox opens, and the viewer stays on the image it closed with
 // - reduced motion and no JS: everything is there, nothing travels
@@ -46,6 +47,12 @@ try {
 }
 const { send, evaluate, viewport, pageErrors } = browser
 
+// Every page is checked once per language: Spanish in the classic style and
+// English in the pixel one
+await send('Page.addScriptToEvaluateOnNewDocument', {
+  source: `try { localStorage.setItem('estilo-portafolio-andino', location.pathname.startsWith('/en/') ? 'pixel' : 'classic') } catch {}`
+})
+
 const goto = async path => {
   await send('Page.navigate', { url: `${BASE}${path}` })
   for (let i = 0; i < 60; i++) {
@@ -83,8 +90,8 @@ const TOYS = {
     return was !== '' && text('[data-result]') !== was`,
   cube: `fill('[data-turn]', '90')
     return $('.cube__body').style.getPropertyValue('--turn') === '90deg'`,
-  deck: `const was = $('[data-deck] img').dataset.place
-    $('[data-next]').click(); return $('[data-deck] img').dataset.place !== was`,
+  deck: `const was = $('[data-deck] [data-place]').dataset.place
+    $('[data-next]').click(); return $('[data-deck] [data-place]').dataset.place !== was`,
   finder: `$('[data-type=house]').click()
     return $$('[data-home=flat]').every(home => home.hidden)`,
   interview: `$('[data-right]').click(); return text('[data-result]') !== ''`,
@@ -242,6 +249,12 @@ try {
     morph: document.querySelector('[data-project]')?.hasAttribute('data-morph')
   })`)
   const answered = await play()
+  // Fixed and full screen: left on, it would cover the end of the page
+  await scrollTo(99999)
+  const leftOver = await evaluate(
+    `document.querySelector('[data-cover]').checkVisibility({ opacityProperty: true, visibilityProperty: true })`
+  )
+  check(!leftOver, 'the cover is gone at the end of the page')
   await evaluate(`document.querySelector('.next__link').click()`)
   await sleep(2000)
   const next = await evaluate(`({
@@ -261,6 +274,40 @@ try {
       !answeredNext &&
       (await evaluate('location.pathname')) === opening.path,
     `card → project → next → back (${opening.path} → ${next.path}) ${answered}${answeredNext}`
+  )
+
+  // Each style shows its own cover, and does not download the one of the other.
+  // Without cache: a picture already in memory counts as downloaded even if
+  // nothing asks for it
+  await send('Network.enable')
+  await send('Network.setCacheDisabled', { cacheDisabled: true })
+  const covers = []
+  for (const style of ['clasico', 'pixel']) {
+    await goto(`${first}?estilo=${style}`)
+    await scrollTo((await evaluate(TRIP)) + 10)
+    covers.push(
+      await evaluate(`(() => {
+        const drawn = [...document.querySelectorAll('main img.pixel-only')]
+        return {
+          drawn: drawn.length,
+          seen: drawn.filter(image => image.checkVisibility()).length,
+          real: document.querySelector('main img.classic-only').checkVisibility(),
+          downloaded: performance.getEntriesByType('resource')
+            .filter(({ name }) => drawn.some(image => image.src === name)).length
+        }
+      })()`)
+    )
+  }
+  await send('Network.setCacheDisabled', { cacheDisabled: false })
+  const [inClassic, inPixel] = covers
+  check(
+    inPixel.seen === inPixel.drawn &&
+      inPixel.drawn > 0 &&
+      !inPixel.real &&
+      inClassic.real &&
+      inClassic.seen === 0 &&
+      inClassic.downloaded === 0,
+    `each style shows its own cover (${JSON.stringify(covers)})`
   )
 
   // 5. Phone: a strip to swipe; the cover stays where it is

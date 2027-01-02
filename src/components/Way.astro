@@ -1,0 +1,433 @@
+---
+// Over the list of Experience: how work, studies and the nursery overlapped, as
+// a world with its years to scale from 2021 on. Every part is a link to its item
+// in the list. It has two shapes, so it is always whole in sight: wide, and tall
+// on a phone, where the years climb. What it shows and where is in data/way.js;
+// the drawings, in scripts/pixel/way*.mjs, one per shape and style. Here go the
+// names, the years and the links, over the drawing.
+import {
+  END,
+  START,
+  TALL,
+  WORLD,
+  at,
+  climb,
+  meanwhile,
+  places
+} from '../data/way.js'
+import { useTranslations } from '../i18n/utils'
+
+const { currentLocale = 'es' } = Astro
+const t = useTranslations(currentLocale)
+
+const marks = places.flatMap(({ from, marks = [from] }) =>
+  marks.filter(Boolean)
+)
+const years = Array.from({ length: END - START }, (_, i) => START + i)
+const floors = {
+  vivero: [WORLD.vivero, WORLD.viveroName],
+  carrera: [WORLD.carrera, WORLD.carreraName]
+}
+// Where a year falls in each shape, and what a part takes of the tall one
+const when = year => `--at: ${at(year)}; --y: ${climb(year)}`
+const box = ([x, y, w, h]) => `--x: ${x}; --y: ${y}; --w: ${w}; --h: ${h}`
+---
+
+<div class='way' data-reveal='fade'>
+  <p class='way__title'>{t('way.title')}</p>
+  <div
+    class='way__world'
+    style={`--world: ${WORLD.width}; --high: ${WORLD.height}; --road: ${WORLD.road}; --world-t: ${TALL.width}; --high-t: ${TALL.height}; --shaft: ${TALL.shaft}; --base: ${TALL.base}`}
+  >
+    <div class='way__scene' aria-hidden='true'></div>
+    <div class='way__walker' aria-hidden='true'></div>
+    <div class='way__years' aria-hidden='true'>
+      {years.map(year => (
+        <span style={when(year)}>{year}</span>
+      ))}
+      {marks.map(year => (
+        <i style={when(year)} />
+      ))}
+    </div>
+    <ul>
+      {places.map(({ id, from, tall }) => (
+        <li>
+          <a
+            class:list={['way__place', `way__place--${id}`]}
+            href={`#exp-${id}`}
+            style={`--at: ${from ? at(from) : 0}; ${box(tall)}`}
+          >
+            <strong>{t(`way.${id}`)}</strong>
+            <span>{t(`way.${id}.date`)}</span>
+          </a>
+        </li>
+      ))}
+      {meanwhile.map(({ id, from, to, tall }) => (
+        <li>
+          <a
+            class='way__lane'
+            href={`#exp-${id}`}
+            style={`--at: ${at(from)}; --to: ${at(to)}; --top: ${floors[id][0]}; --name: ${floors[id][1]}; ${box(tall)}`}
+          >
+            <strong>{t(`way.${id}`)}</strong>
+            <span>{t(`way.${id}.date`)}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</div>
+
+<script>
+  import way from './dom/way.js'
+  way()
+</script>
+
+<style>
+  .way {
+    --scene: url('../assets/way-light.svg');
+    --scene-t: url('../assets/way-light-tall.svg');
+    --walker: url('../assets/walker.svg');
+    --mark: var(--light-blue);
+    container: way / inline-size;
+  }
+
+  :global([data-theme='dark']) .way {
+    --scene: url('../assets/way-dark.svg');
+    --scene-t: url('../assets/way-dark-tall.svg');
+  }
+
+  .way__title {
+    color: var(--white);
+    font-size: var(--step-0);
+    font-weight: 600;
+  }
+
+  /* `--px`: real pixels for each drawn one. `--head`: the names of the places go
+     over the drawing */
+  .way__world {
+    --px: min(3px, 100cqw / var(--world));
+    --head: 3.25rem;
+    --time: 1.8s;
+    position: relative;
+    width: calc(var(--world) * var(--px));
+    margin-top: 1rem;
+    padding-top: var(--head);
+  }
+
+  .way__scene {
+    height: calc(var(--high) * var(--px));
+    background: var(--scene) 0 0 / 100% 100% no-repeat;
+  }
+
+  .way__place,
+  .way__lane {
+    position: absolute;
+    left: calc(var(--at) * var(--px));
+    border-radius: 0.5rem;
+    color: var(--grey);
+    font-size: clamp(0.8125rem, 1.6cqw, var(--step--1));
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .way strong {
+    color: var(--light-blue);
+    font-weight: 600;
+  }
+
+  /* From its name down to the road */
+  .way__place {
+    top: 0;
+    min-width: calc(42 * var(--px));
+    height: calc(var(--head) + var(--road) * var(--px));
+    line-height: 1.3;
+  }
+
+  .way__place > * {
+    display: block;
+  }
+
+  .way__place span {
+    font-size: var(--step--2);
+  }
+
+  .way__lane {
+    top: calc(var(--head) + var(--top) * var(--px));
+    width: calc((var(--to) - var(--at)) * var(--px));
+    padding: calc((var(--name) - var(--top)) * var(--px)) 0.25rem 0;
+    line-height: calc(11 * var(--px));
+  }
+
+  .way__lane strong {
+    margin-right: 0.35rem;
+  }
+
+  @media (hover: hover) {
+    :is(.way__place, .way__lane):hover strong {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+
+    /* Its floor lights up */
+    .way__lane:hover {
+      backdrop-filter: brightness(1.12);
+    }
+  }
+
+  /* The road is the ruler */
+  .way__years {
+    position: absolute;
+    inset: calc(var(--head) + var(--road) * var(--px)) 0 auto;
+    height: calc(9 * var(--px));
+    color: var(--white);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: calc(9 * var(--px) + 2px);
+    pointer-events: none;
+  }
+
+  .way__years > * {
+    position: absolute;
+    left: calc(var(--at) * var(--px));
+  }
+
+  .way__years span {
+    padding-left: 0.6rem;
+  }
+
+  .way__years i {
+    top: calc(var(--px) * -1);
+    width: calc(3 * var(--px));
+    height: calc(3 * var(--px));
+    border-radius: 50%;
+    background: var(--mark);
+  }
+
+  /* Today */
+  .way__years i:last-child {
+    background: var(--ember);
+  }
+
+  /* Pixel style */
+  :global([data-style='pixel']) .way {
+    --scene: url('../assets/pixel/way-night.webp');
+    --scene-t: url('../assets/pixel/way-night-tall.webp');
+    --walker: url('../assets/pixel/walker-night.webp');
+  }
+
+  :global([data-style='pixel'][data-moon='blood']) .way {
+    --scene: url('../assets/pixel/way-blood.webp');
+    --scene-t: url('../assets/pixel/way-blood-tall.webp');
+    --walker: url('../assets/pixel/walker-blood.webp');
+  }
+
+  :global([data-style='pixel'][data-theme='light']) .way {
+    --scene: url('../assets/pixel/way-dawn.webp');
+    --scene-t: url('../assets/pixel/way-dawn-tall.webp');
+    --walker: url('../assets/pixel/walker-dawn.webp');
+  }
+
+  :global([data-style='pixel']) :is(.way__scene, .way__walker) {
+    image-rendering: pixelated;
+  }
+
+  :global([data-style='pixel']) .way__years i {
+    border-radius: 0;
+  }
+
+  /* 18 x 24. Its image has two steps of its walk and two of its climb, side by
+     side: `walker` in scripts/pixel/way.mjs and `walkerClassic`, its flat one */
+  .way__walker {
+    --one: calc(18 * var(--px));
+    position: absolute;
+    top: calc(var(--head) + (var(--road) - 24) * var(--px));
+    left: calc(296 * var(--px));
+    width: var(--one);
+    /* Not `hidden`: on a phone, what is inside is sticky */
+    overflow: clip;
+    pointer-events: none;
+  }
+
+  .way__walker::before {
+    content: '';
+    display: block;
+    width: 400%;
+    height: calc(24 * var(--px));
+    background: var(--walker) 0 0 / 100% 100% no-repeat;
+  }
+
+  /* Once, on arrival: the world appears as someone goes through it */
+  @container way (min-width: 640px) {
+    @media (prefers-reduced-motion: no-preference) {
+      :global(html.js [data-revealed]:not([data-revealed='instant'])) {
+        & .way__scene,
+        & .way__years {
+          animation:
+            way-appear var(--time) linear backwards,
+            way-layer var(--time);
+        }
+
+        & .way__walker {
+          animation: way-walk var(--time) linear backwards;
+        }
+
+        & .way__walker::before {
+          animation: way-step 0.3s steps(2) 6;
+        }
+      }
+
+      :global(
+          html.js[data-style='pixel']
+            [data-revealed]:not([data-revealed='instant'])
+        )
+        :is(.way__scene, .way__years, .way__walker) {
+        animation-timing-function: steps(80);
+      }
+    }
+  }
+
+  @keyframes way-appear {
+    from {
+      clip-path: inset(-1rem 81% 0 0);
+    }
+
+    to {
+      clip-path: inset(-1rem 0 0 0);
+    }
+  }
+
+  /* A layer of its own while it appears: `clip-path` repaints, and without this
+     the whole page would */
+  @keyframes way-layer {
+    from {
+      opacity: 0.99;
+    }
+  }
+
+  @keyframes way-walk {
+    from {
+      transform: translateX(calc((57 - 296) * var(--px)));
+    }
+  }
+
+  @keyframes way-step {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  /* On a phone, the tall one: each part takes its `--x`, `--y`, `--w` and `--h` */
+  @container way (max-width: 639px) {
+    .way__world {
+      --px: calc(min(100cqw + 2rem, 28rem) / var(--world-t));
+      width: calc(var(--world-t) * var(--px));
+      /* A little further than the text, on both sides */
+      margin: 0 calc((100cqw - var(--world-t) * var(--px)) / 2);
+      padding: 0;
+      view-timeline-name: --climb;
+      view-timeline-inset: 50%;
+    }
+
+    .way__scene {
+      position: relative;
+      height: calc(var(--high-t) * var(--px));
+      background-image: var(--scene-t);
+    }
+
+    .way__place,
+    .way__lane {
+      top: calc(var(--y) * var(--px));
+      left: calc(var(--x) * var(--px));
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      width: calc(var(--w) * var(--px));
+      min-width: 0;
+      height: calc(var(--h) * var(--px));
+      padding: 0 0 0 calc(2 * var(--px));
+      font-size: clamp(0.8125rem, 4.2cqw, 0.875rem);
+      line-height: 1.2;
+    }
+
+    .way__lane {
+      padding-left: 0.125rem;
+    }
+
+    .way span {
+      font-size: 0.75rem;
+    }
+
+    .way__place--central {
+      white-space: normal;
+    }
+
+    /* Next to what they say, not under */
+    .way__place--electricista {
+      justify-content: center;
+      padding-left: calc(54 * var(--px));
+    }
+
+    .way__place--notchatbot {
+      flex-direction: row;
+      align-items: baseline;
+      gap: 0.35rem;
+      padding-right: calc(27 * var(--px));
+    }
+
+    /* A line for each year, behind everything: what it crosses, overlapped */
+    .way__years {
+      inset: 0;
+      z-index: -1;
+      height: auto;
+      line-height: 1;
+    }
+
+    .way__years span {
+      top: calc(var(--y) * var(--px) - 1rem);
+      left: 0;
+      right: 0;
+      height: 1rem;
+      padding: 0;
+      border-bottom: 1px dashed color-mix(in srgb, var(--grey) 45%, transparent);
+    }
+
+    .way__years i {
+      display: none;
+    }
+
+    /* On the ladder, always at the height one is reading: it climbs and goes
+       down with the page */
+    .way__walker {
+      top: calc(48 * var(--px));
+      left: calc((var(--shaft) - 3) * var(--px));
+      height: calc((var(--base) - 48) * var(--px));
+    }
+
+    .way__walker::before {
+      transform: translateX(-50%);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .way__walker::before {
+        position: sticky;
+        top: 50vh;
+        animation-name: way-climb;
+        animation-duration: 1ms;
+        animation-timing-function: steps(2);
+        animation-iteration-count: 24;
+        animation-timeline: --climb;
+      }
+    }
+  }
+
+  @keyframes way-climb {
+    from {
+      transform: translateX(-50%);
+    }
+
+    to {
+      transform: translateX(-100%);
+    }
+  }
+</style>

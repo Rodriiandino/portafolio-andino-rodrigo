@@ -1,0 +1,156 @@
+---
+// The room of a study or a course: what was learned there. With room to spare it
+// stands next to its text, and one over the other they are a building, with the
+// first study at the bottom; on small screens it opens its item. Decorative: the
+// text already says it. Drawn in scripts/pixel/study.mjs and study-classic.mjs.
+import { ROOM, ROOMS } from '../data/study.js'
+
+interface Props {
+  scene: string
+}
+
+const { scene } = Astro.props
+---
+
+<div
+  class='study walls'
+  style={`--below: ${ROOMS.length - 1 - ROOMS.indexOf(scene)}`}
+  aria-hidden='true'
+>
+  <div
+    class='study__room'
+    style={`--w: ${ROOM.width}; --h: ${ROOM.height}; --wall: ${ROOM.wall}; --rooms: ${ROOMS.length}`}
+  ></div>
+</div>
+
+<style>
+  .study {
+    --scene: url('../assets/study-light.svg');
+    --roof: 0.75rem;
+    display: flex;
+    align-items: flex-end;
+    width: fit-content;
+    max-width: 100%;
+    overflow: hidden;
+    border-radius: var(--roof);
+    /* More wall, next to a text that is taller than the room */
+    background: var(--bricks) 0 100% / 22.5px var(--wall);
+  }
+
+  :global([data-theme='dark']) .study {
+    --scene: url('../assets/study-dark.svg');
+  }
+
+  :global([data-style='pixel']) .study {
+    --scene: url('../assets/pixel/study-night.webp');
+    --roof: 0;
+    image-rendering: pixelated;
+  }
+
+  :global([data-style='pixel'][data-moon='blood']) .study {
+    --scene: url('../assets/pixel/study-blood.webp');
+  }
+
+  :global([data-style='pixel'][data-theme='light']) .study {
+    --scene: url('../assets/pixel/study-dawn.webp');
+  }
+
+  /* `--px`: real pixels for each drawn one. All the rooms come in one image: this
+     one shows from its floor up, less a pixel, so the next one never shows */
+  .study__room {
+    --px: min(3.6px, (100vw - 5rem) / var(--w));
+    width: calc(var(--w) * var(--px));
+    height: calc(var(--h) * var(--px));
+    background: var(--scene) left 0 bottom
+      calc(var(--below) * var(--wall) * var(--px) * -1 - 1px) / 100%
+      calc(var(--rooms) * var(--wall) * var(--px)) no-repeat;
+  }
+
+  @media (min-width: 600px) {
+    /* A floor of the building, as tall as its text */
+    .study {
+      height: 100%;
+      border-radius: 0;
+    }
+
+    :global(li:first-child) > .study {
+      border-radius: var(--roof) var(--roof) 0 0;
+    }
+
+    :global(li:last-child) > .study {
+      border-radius: 0 0 var(--roof) var(--roof);
+    }
+
+    .study__room {
+      --px: clamp(2px, 0.25vw, 3px);
+      height: 100%;
+      min-height: calc(var(--h) * var(--px));
+      max-height: calc(var(--wall) * var(--px));
+    }
+
+    /* Pixel style: a tower, as the one of the areas on a phone (Skills.astro) */
+    :global([data-style='pixel']) .study {
+      --p: 4px;
+      position: relative;
+      margin-right: var(--p);
+      overflow: visible;
+      border-radius: 0;
+      box-shadow:
+        calc(-1 * var(--p)) 0 var(--stone),
+        var(--p) 0 var(--stone);
+    }
+
+    :global([data-style='pixel'] li:first-child) > .study {
+      --crown: 1.25rem;
+      height: calc(100% - var(--crown));
+      margin-top: var(--crown);
+    }
+
+    :global([data-style='pixel'] li:first-child) > .study::before {
+      content: '';
+      position: absolute;
+      inset: -16px calc(-1 * var(--p)) auto;
+      height: 16px;
+      background:
+        linear-gradient(var(--stone), var(--stone)) bottom / 100% 6px no-repeat,
+        linear-gradient(
+            90deg,
+            transparent 20%,
+            var(--stone) 20% 80%,
+            transparent 80%
+          )
+          0 0 / 24px 100% round;
+    }
+
+    :global([data-style='pixel'] li:last-child) > .study {
+      box-shadow:
+        calc(-1 * var(--p)) 0 var(--stone),
+        var(--p) 0 var(--stone),
+        calc(-1 * var(--p)) var(--p) var(--stone),
+        var(--p) var(--p) var(--stone);
+    }
+  }
+
+  /* The light goes on as one arrives */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js [data-revealed]:not([data-revealed='instant']))
+      .study__room {
+      animation: light-on 0.9s ease-out calc(var(--reveal-delay, 0ms) + 0.35s)
+        backwards;
+    }
+
+    :global(
+        html.js[data-style='pixel']
+          [data-revealed]:not([data-revealed='instant'])
+      )
+      .study__room {
+      animation-timing-function: steps(4);
+    }
+  }
+
+  @keyframes light-on {
+    from {
+      filter: brightness(0.45) saturate(0.6);
+    }
+  }
+</style>

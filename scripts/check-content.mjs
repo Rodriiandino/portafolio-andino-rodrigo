@@ -4,9 +4,29 @@
 // Usage: npm run check:content  (exit code 1 when something is wrong)
 import { readFileSync, existsSync } from 'node:fs'
 import { ui } from '../src/i18n/ui.js'
+import { phrase } from '../src/i18n/phrase.js'
 import { toys } from '../src/i18n/toys.js'
+import { reviewer } from '../src/i18n/reviewer.js'
 import { skillsData } from '../src/data/skills.js'
-import { core } from '../src/data/stack.js'
+import { hasTile } from './logos/tiles.mjs'
+import { BIG, relicIndex } from './pixel/logos.mjs'
+import { ROOMS as TOWER } from '../src/data/tower.js'
+import {
+  core,
+  shelves,
+  feats,
+  job,
+  portfolio,
+  projectUses,
+  thesis,
+  tools,
+  trip,
+  withImplied
+} from '../src/data/stack.js'
+import { stack } from '../src/i18n/stack.js'
+import { ROOMS } from '../src/data/study.js'
+import { meanwhile, places } from '../src/data/way.js'
+import { isBloodMoon } from '../src/lib/blood-moon.js'
 import convertTitleToURL from '../src/components/utils/convert_title_to_url.js'
 
 const root = new URL('../', import.meta.url)
@@ -45,6 +65,15 @@ const shape = value =>
       : typeof value
 if (JSON.stringify(shape(toys.es)) !== JSON.stringify(shape(toys.en)))
   errors.push('toys.js: es and en do not have the same shape')
+if (JSON.stringify(shape(reviewer.es)) !== JSON.stringify(shape(reviewer.en)))
+  errors.push('reviewer.js: es and en do not have the same shape')
+
+// The phrase of the bento: a panel for each verb
+if (JSON.stringify(shape(phrase.es)) !== JSON.stringify(shape(phrase.en)))
+  errors.push('phrase.js: es and en do not have the same shape')
+for (const [lang, { quote, rooms }] of Object.entries(phrase))
+  if (quote.match(/\[/g)?.length !== rooms.length)
+    errors.push(`phrase.js (${lang}): one verb between brackets per room`)
 
 // Projects
 const projects = {
@@ -103,23 +132,100 @@ for (const lang of ['es', 'en']) {
     const cover = project.images[0].src
     if (!exists(`public${cover}`))
       errors.push(`${where}: cover public${cover} not found`)
+    const shared = cover.replace(/[^/]+$/, 'og.jpg')
+    if (!exists(`public${shared}`))
+      errors.push(`${where}: public${shared} not found, run npm run og`)
   })
 }
 
-// Skills panel: every main technology has its icon, its sentence and somewhere
-// to light up
+// Red nights: real full moons and the fixed dates (local time)
+for (const [expected, ...date] of [
+  [true, 2026, 11, 23, 23],
+  [true, 2027, 0, 23, 3],
+  [true, 2026, 9, 31, 15],
+  [true, 2026, 10, 13, 15],
+  [true, 2026, 11, 10, 0, 30],
+  [false, 2026, 11, 10, 1],
+  [false, 2026, 11, 24, 12],
+  [false, 2026, 11, 27, 22]
+])
+  if (isBloodMoon(new Date(...date)) !== expected)
+    errors.push(`blood-moon.js: ${new Date(...date)} should be ${expected}`)
+
+// Skills panel: every technology has its logo in both styles, its sentence and somewhere
+// to light up, and each name is written like in skills.js
 const skills = Object.values(skillsData).flat()
-for (const { name, note, job, thesis } of core) {
-  const where = `stack.js "${name}"`
+const known = new Set(skills.map(({ name }) => name))
+const used = withImplied([
+  ...job,
+  ...portfolio,
+  ...thesis,
+  ...projects.es
+    .filter(project => !project.archived)
+    .flatMap(project => [...projectUses(project)]),
+  ...Object.keys(tools)
+])
+for (const shelf of Object.keys(shelves))
+  for (const lang of ['es', 'en'])
+    if (!stack[lang].shelves[shelf])
+      errors.push(`i18n/stack.js ${lang}: the shelf "${shelf}" has no name`)
+for (const { name } of skills) {
+  if (!hasTile(name))
+    errors.push(`skills.js "${name}": has no tile in scripts/logos/tiles.mjs`)
+  if (!relicIndex(name))
+    errors.push(`skills.js "${name}": has no drawing in pixel/logos.mjs`)
+}
+// The ones shown big: the main ones and what he works with in each program
+for (const name of new Set([...core, ...Object.values(tools).flat()]))
+  if (relicIndex(name) >= BIG)
+    errors.push(
+      `stack.js "${name}": goes with the big ones, in pixel/logos.mjs`
+    )
+for (const name of core)
+  if (!used.has(name)) errors.push(`stack.js "${name}": nothing would light up`)
+for (const name of [
+  ...job,
+  ...portfolio,
+  ...thesis,
+  ...Object.keys(stack.es.notes),
+  ...Object.values(tools).flat(),
+  ...feats.pods.uses,
+  ...feats.coding.uses
+])
+  if (!known.has(name)) errors.push(`stack.js "${name}": not in skills.js`)
+for (const name of used)
+  if (!known.has(name))
+    warnings.push(`skills.js: "${name}" is missing, it cannot be chosen`)
+if (JSON.stringify(shape(stack.es)) !== JSON.stringify(shape(stack.en)))
+  errors.push('i18n/stack.js: es and en do not have the same shape')
+for (const area of Object.keys(skillsData))
+  if (!stack.es.areas[area])
+    errors.push(`skills.js "${area}": i18n/stack.js has no name for the area`)
+if (
+  JSON.stringify([...TOWER].sort()) !==
+  JSON.stringify(Object.keys(skillsData).sort())
+)
+  errors.push('data/tower.js: every area of skills.js needs its room, once')
+for (const area of Object.keys(stack.es.areaNotes))
+  if (!skillsData[area])
+    errors.push(`i18n/stack.js areaNotes "${area}": not an area of skills.js`)
+for (const name of Object.keys(stack.es.notes))
+  if (!used.has(name))
+    warnings.push(
+      `i18n/stack.js "${name}": nobody can choose it, nothing uses it`
+    )
+for (const { name } of skills)
+  if (!used.has(name))
+    warnings.push(
+      `skills.js "${name}": nothing uses it, it cannot be chosen (see \`tools\`)`
+    )
+if (trip.length !== stack.es.trip.stops.length)
+  errors.push('stack.js: each stop of the trip needs its text in i18n/stack.js')
+for (const name of trip.flat()) {
+  if (!job.includes(name))
+    errors.push(`stack.js "${name}": it is in the trip and not in \`job\``)
   if (!skills.find(skill => skill.name === name)?.icon)
-    errors.push(`${where}: needs an icon in skills.js`)
-  if (!ui.es[`skills.note.${note}`])
-    errors.push(`${where}: ui.js has no "skills.note.${note}"`)
-  const used = projects.es.some(
-    project => !project.archived && project.technologies.includes(name)
-  )
-  if (!job && !thesis && !used)
-    errors.push(`${where}: no project uses it, nothing would light up`)
+    errors.push(`stack.js "${name}": the trip needs its icon in skills.js`)
 }
 
 projects.es.forEach((es, i) => {
@@ -158,6 +264,11 @@ projects.es.forEach((es, i) => {
     errors.push(`${pair}: "accent" or "toy" differs between es and en`)
   if (es.toy && !toys.es[es.toy])
     errors.push(`${pair}: toy "${es.toy}" has no texts in i18n/toys.js`)
+  const cover = es.images?.[0]?.src.match(/([^/]+)_1\.webp$/)?.[1]
+  if (!existsSync(`src/assets/pixel/covers/${cover}.webp`))
+    warnings.push(
+      `${pair}: no pixel cover (draw scripts/pixel/covers/${cover}.mjs and run npm run pixel -- ${cover})`
+    )
   const digits = project =>
     (project.highlights ?? []).map(({ value }) => value.replace(/\D/g, ''))
   if (String(digits(es)) !== String(digits(en)))
@@ -192,6 +303,38 @@ for (const [name, index] of sections) {
       `experience.${name}: es has ${es.length} items, en has ${en.length}`
     )
 }
+
+// The room drawn next to each study and course
+const scenesOf = lang =>
+  sections.flatMap(([name, index]) =>
+    (experience[lang][index]?.[name] ?? []).map(({ scene }) => scene ?? '')
+  )
+if (String(scenesOf('es')) !== String(scenesOf('en')))
+  errors.push('experience: "scene" differs between es and en')
+for (const scene of scenesOf('es').filter(Boolean))
+  if (!ROOMS.includes(scene))
+    errors.push(`experience: the scene "${scene}" is not in study.js`)
+
+// The way opens items of the list by their `id`
+const idsOf = lang =>
+  sections.flatMap(([name, index]) =>
+    (experience[lang][index]?.[name] ?? []).map(({ id }) => id ?? '')
+  )
+if (String(idsOf('es')) !== String(idsOf('en')))
+  errors.push('experience: "id" differs between es and en')
+for (const { id } of [...places, ...meanwhile]) {
+  if (!idsOf('es').includes(id))
+    errors.push(`way.js "${id}": no item of experience_*.json has that id`)
+  for (const key of [`way.${id}`, `way.${id}.date`])
+    if (!ui.es[key]) errors.push(`way.js "${id}": ui.js has no "${key}"`)
+}
+for (const [lang, { rooms }] of Object.entries(phrase))
+  for (const { to, project } of rooms.flatMap(({ links }) => links)) {
+    if (project && !projects[lang].some(({ toy }) => toy === project))
+      errors.push(`phrase.js (${lang}): no project with the toy "${project}"`)
+    if (to?.startsWith('#exp-') && !idsOf(lang).includes(to.slice(5)))
+      errors.push(`phrase.js (${lang}): "${to}" is not in experience_*.json`)
+  }
 
 for (const w of warnings) console.warn(`warn  ${w}`)
 for (const e of errors) console.error(`error ${e}`)

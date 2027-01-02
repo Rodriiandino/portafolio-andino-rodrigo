@@ -5,7 +5,7 @@ import { useTranslations } from '../../i18n/utils'
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 
 // Also read by Projects.astro to pick the larger `sizes` for the cover
-export const highlightedProjects = ['Vivero Irupe - Frontend']
+export const highlightedProjects = ['Vivero Irupé - Frontend']
 
 const ALL = 'All'
 const INITIAL_LIMIT = 6
@@ -19,6 +19,7 @@ export default function ProjectsGallery({ projects, locale }) {
   const [showAllChips, setShowAllChips] = useState(false)
   const [expanded, setExpanded] = useState(false)
   const galleryRef = useRef(null)
+  const moreChipsRef = useRef(null)
   // Index of the card that should receive focus after "See all" reveals more
   const focusIndexRef = useRef(null)
 
@@ -91,6 +92,11 @@ export default function ProjectsGallery({ projects, locale }) {
   const hiddenChips = technologies.length - chips.length
 
   const selectTechnology = name => {
+    // Out of the top ones, the chip goes away when it is turned off: the focus
+    // moves to the button that holds it
+    const index = technologies.findIndex(tech => tech.name === name)
+    if (filter === name && !showAllChips && index >= TOP_CHIPS)
+      moreChipsRef.current?.focus()
     setFilter(current => (current === name ? ALL : name))
   }
 
@@ -157,6 +163,7 @@ export default function ProjectsGallery({ projects, locale }) {
           {(hiddenChips > 0 || showAllChips) && (
             <button
               type='button'
+              ref={moreChipsRef}
               className='projects__chip projects__chip--more'
               aria-expanded={showAllChips ? 'true' : 'false'}
               onClick={() => setShowAllChips(value => !value)}
@@ -176,13 +183,14 @@ export default function ProjectsGallery({ projects, locale }) {
             hidden={!visible.includes(project)}
             title={project.title}
             description={project.description}
-            image={project.cover?.src ?? project.images[0].src}
+            image={project.cover?.src}
             image_srcset={project.cover?.srcset}
+            image_pixel={project.pixel}
             image_sizes={project.cover?.sizes}
             image_width={project.cover?.width}
             image_height={project.cover?.height}
             vertical={project.cover?.vertical}
-            image_alt={project.images[0].alt}
+            image_alt={project.alt}
             title_url={
               locale === 'es'
                 ? `/projects/${convertTitleToURL(project.title)}/`

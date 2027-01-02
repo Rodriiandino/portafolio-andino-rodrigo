@@ -7,6 +7,7 @@ import { useTranslations } from '../../i18n/utils'
 export default function ProjectsGalleryCard({
   image,
   image_srcset,
+  image_pixel,
   image_sizes,
   image_width,
   image_height,
@@ -29,7 +30,8 @@ export default function ProjectsGalleryCard({
     <>
       <article
         class={`projects__gallery-item ${highlight ? 'highlight' : ''}${vertical ? ' vertical' : ''}`}
-        data-reveal='up'
+        data-reveal='rise'
+        data-tilt=''
         hidden={hidden}
       >
         <img
@@ -39,10 +41,21 @@ export default function ProjectsGalleryCard({
           width={image_width}
           height={image_height}
           alt={image_alt}
-          class='gallery__img'
+          class={`gallery__img ${image_pixel ? 'classic-only' : ''}`}
           loading='lazy'
           decoding={'async'}
         />
+        {image_pixel && (
+          <img
+            src={image_pixel}
+            width='960'
+            height='960'
+            alt=''
+            class='gallery__img pixel-only'
+            loading='lazy'
+            decoding='async'
+          />
+        )}
         {archived && (
           <span class='item__badge'>{t('projects.practiceBadge')}</span>
         )}
@@ -86,7 +99,7 @@ export default function ProjectsGalleryCard({
                   rel='noopener noreferrer'
                   aria-label={`${t('aria.codeOf')} ${title} (${t('a11y.newTab')})`}
                 >
-                  <IconCode /> {t('link.code')}
+                  <IconCode className='item__code-icon' /> {t('link.code')}
                 </a>
               )}
               {link_demo && (

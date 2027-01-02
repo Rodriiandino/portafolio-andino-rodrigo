@@ -17,14 +17,14 @@ Cargá la skill `accessibility` (o `better-accessibility`) con Skill: trae WCAG
 también `diseno-portafolio` para entender las animaciones y el tema.
 
 Si te pasaron la salida de `npm run check:ui`, partí de ahí: ya midió en Chrome el
-contraste en los dos temas, el contenido cortado, las zonas táctiles y los controles
+contraste en las cinco apariencias, el contenido cortado, las zonas táctiles y los controles
 sin nombre. No lo repitas: buscá lo que no puede ver (orden del foco, si el nombre
 se entiende, texto sobre fotos).
 
 ## Cómo está armado esto
 
-- **Dos temas con tokens invertidos** (`Layout.astro`). Todo contraste se mide
-  en los dos. `--grey` tiene un valor propio en el tema claro para llegar a
+- **Dos estilos (clásico y pixel) con tokens invertidos por tema** (`Layout.astro`).
+  Todo contraste se mide en los cinco (`LOOKS` en `scripts/lib/chrome.mjs`). `--grey` tiene un valor propio en el tema claro para llegar a
   4.5:1; el foco usa `--light-blue`, que también se invierte.
 - **Skip link** en `Header.astro` → `#main-content` (el bento, con
   `tabindex='-1'`; en la página de proyecto, el `<main>`). `nav.js` mueve el
@@ -39,8 +39,11 @@ se entiende, texto sobre fotos).
   prácticas" con `role='switch'` + `aria-checked`, contador con `aria-live`. Al
   tocar "Ver todos" el foco pasa a la primera card nueva (que por eso se revela
   al instante, sin animación).
-- **Tecnologías**: botones con `aria-pressed` que encienden luces (`data-on`). Cada
-  luz es un link y suma "la usé ahí"; la frase elegida se anuncia con `aria-live`.
+- **Apariencia** (`Appearance.astro`): un `popover` nativo con dos grupos de radios. Lo
+  abren el header, el nav y la barra de la página de proyecto (`popovertarget`).
+- **Luna del bento** (estilo pixel): botón con `aria-pressed`; el guiño se anuncia con `aria-live`.
+- **Tecnologías**: botones con `aria-pressed` que encienden lugares (`data-on`). Cada
+  lugar es un link y suma "la usé ahí"; la frase elegida se anuncia con `aria-live`.
 - **Página de proyecto**: visor con miniaturas (`aria-pressed`) en desktop y tira
   que se desliza en el celular; las imágenes que no se ven llevan `visibility:
   hidden`. Un bloque interactivo por proyecto (`components/project/toys`), y PhotoSwipe con nombre, roles y títulos localizados

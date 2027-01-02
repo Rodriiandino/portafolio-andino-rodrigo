@@ -2,6 +2,9 @@
 import Layout from '../../layouts/Layout.astro'
 import Header from '../Header.astro'
 import Bento from '../Bento.astro'
+import Appearance from '../Appearance.astro'
+import portrait from '../../assets/pixel/portrait.webp'
+import Horizon from '../Horizon.astro'
 import Experience from '../Experience.astro'
 import Projects from '../Projects/Projects.astro'
 import Skills from '../Skills.astro'
@@ -13,14 +16,14 @@ const { currentLocale = 'es' } = Astro
 
 const locales = {
   es: {
-    title: 'Rodrigo Andino | Tech Lead, Ingeniería de IA y sistemas RAG',
+    title: 'Rodrigo Andino | Tech Lead, agentes de IA, RAG y full-stack',
     description:
-      'Rodrigo Andino, Tech Lead en NotChatbot y Licenciado en Informática (Argentina). Arquitectura de software, IA y sistemas RAG con Next.js y TypeScript.'
+      'Rodrigo Andino, Tech Lead en NotChatbot y Licenciado en Informática (Argentina). Agentes de IA, RAG, MCP y desarrollo full-stack con TypeScript.'
   },
   en: {
-    title: 'Rodrigo Andino | Tech Lead, AI Engineering & RAG Systems',
+    title: 'Rodrigo Andino | Tech Lead, AI Agents, RAG & Full-Stack',
     description:
-      'Rodrigo Andino, Tech Lead at NotChatbot and Computer Science graduate (Argentina). Software architecture, AI and RAG systems with Next.js and TypeScript.'
+      'Rodrigo Andino, Tech Lead at NotChatbot and Computer Science graduate (Argentina). AI agents, RAG, MCP and full-stack development with TypeScript.'
   }
 }
 ---
@@ -28,10 +31,12 @@ const locales = {
 <Layout
   title={locales[currentLocale].title}
   description={locales[currentLocale].description}
+  pixelPreload={[{ href: portrait.src, as: 'image' }]}
 >
   <Header />
-  <main>
+  <main class='home'>
     <Bento />
+    <Horizon />
     <Experience />
     <Projects />
     <Skills />
@@ -39,4 +44,36 @@ const locales = {
   </main>
   <Nav />
   <Footer />
+  <Appearance />
 </Layout>
+
+<style>
+  /* Pixel style: the sky starts at the very top, behind the header (100px) */
+  :global([data-style='pixel']) .home {
+    position: relative;
+    margin-top: -100px;
+    padding-top: 100px;
+  }
+
+  /* No stars behind the menu */
+  :global([data-style='pixel']) .home::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -1;
+    height: 9rem;
+    background: linear-gradient(var(--sky) 6rem, transparent);
+  }
+
+  :global([data-style='pixel']) {
+    --sky: #070b20;
+  }
+
+  :global([data-style='pixel'][data-moon='blood']) {
+    --sky: #12070f;
+  }
+
+  :global([data-style='pixel'][data-theme='light']) {
+    --sky: #86aea0;
+  }
+</style>

@@ -14,9 +14,9 @@ más caro. Corré los que correspondan al cambio, no todos siempre.
 | `npm run lint` | segundos | Errores de JS y de accesibilidad en el marcado |
 | `npm run build` | segundos | Imports rotos, `getStaticPaths`, APIs de Astro mal usadas |
 | `npm run check:site` | 1 s | En el HTML **compilado**: links, anclas e imágenes rotas, `id` repetidos, canonical, hreflang recíproco, JSON-LD que apunta a la nada, `llms.txt` y sitemap completos, todos los proyectos enlazados desde la home, la 404, animación ligada al scroll que lightningcss rompió, peso de la home |
-| `npm run check:ui` | ~30 s | En Chrome: contenido cortado de 320 a 1920 px, contraste AA en los dos temas, zonas táctiles chicas, controles sin nombre, imágenes que no cargan, tipografía que no es la del sitio |
-| `npm run check:reveal` | ~2 min | Entradas por scroll, ClientRouter, movimiento reducido, sin JS, foco, header y nav, "Ver todos", filtros y el panel de Tecnologías |
-| `npm run check:project` | ~2 min | En las 32 páginas de proyecto: que la portada encaje en el visor y que responda cada bloque interactivo. Además miniaturas, lightbox, tira y pantalla apaisada en celular, ida y vuelta, movimiento reducido, sin JS |
+| `npm run check:ui` | ~2 min | En Chrome: contenido cortado de 320 a 1920 px en los dos estilos, contraste AA en las cinco apariencias (`LOOKS` en `scripts/lib/chrome.mjs`), zonas táctiles chicas, controles sin nombre, imágenes que no cargan, tipografía que no es la del sitio |
+| `npm run check:reveal` | ~2 min; en partes a la vez con `-- --part=home`, `pages` o `behavior` | Entradas por scroll en la home, un proyecto y el 404, cards que se inclinan, línea de carga, ClientRouter, movimiento reducido, sin JS, foco, header y nav, "Ver todos", filtros, el panel de Tecnologías, el de apariencia y la luna de sangre |
+| `npm run check:project` | ~2 min | En las 32 páginas de proyecto (las de español en el estilo clásico, las de inglés en el pixel): que la portada encaje en el visor y que responda cada bloque interactivo. Además miniaturas, lightbox, tira y pantalla apaisada en celular, ida y vuelta, movimiento reducido, sin JS |
 | `npm run capture` | ~1 min | Nada por sí solo: saca las capturas para **mirarlas** |
 
 `npm run check` encadena los cuatro primeros. Los cuatro últimos
@@ -37,6 +37,7 @@ npm run with:preview -- "npm run capture -- --lang=es"   # cualquier otro
 | `data-reveal`, `reveal.js`, header, nav, `<html>`, ClientRouter | lo anterior + `check:reveal` |
 | Página de proyecto, visor, un bloque interactivo, `accent`/`toy` | `check`, `check:ui`, `check:project` y **mirar** `capture` |
 | La galería (Preact) | lo anterior: `check:reveal` prueba "Ver todos" y los filtros |
+| Colores, `scripts/pixel`, `blood-moon.js` | `npm run pixel` si cambió el arte, `check`, `check:ui`, `check:reveal` y **mirar** `capture` |
 | El panel de Tecnologías, `stack.js`, `technologies` de un proyecto | `check`, `check:ui`, `check:reveal` y **mirar** `capture` |
 | SEO, JSON-LD, `llms.txt`, rutas | `check` |
 | Dependencias | todo |
@@ -52,7 +53,7 @@ npm run with:preview -- "npm run capture -- --only=projects --lang=es"
 ```
 
 Quedan en `.captures/` (fuera de git) con nombres como
-`home-mobile-dark-projects.png`. Mirá **los dos temas**, desktop y mobile. Para el
+`home-mobile-dark-projects.png`. Mirá los dos estilos: clásico (`light`, `dark`) y pixel (`dawn`, `night`, `blood`), desktop y mobile. Con `--theme=night` sale uno solo. Para el
 antes y después, sacá las del `main` con `--out=.captures/antes`.
 
 ## Trampas
@@ -61,8 +62,8 @@ antes y después, sacá las del `main` con `--out=.captures/antes`.
   se activa ahí y las capturas de desktop mienten: sumale `(pointer: coarse)`.
 - **Dev no es producción.** Vite minifica el CSS en el build y puede romper reglas
   que en dev andan. Todo se comprueba sobre el build.
-- **Un cuadradito en lugar de un emoji** en una captura es una fuente que le falta
-  a esa máquina (pasa en la VPS), no un bug del sitio.
+- **Un cuadradito en una captura es un emoji que se coló** (a la VPS le falta esa fuente).
+  El sitio no lleva ninguno, ni `↗`, que en el iPhone se vuelve emoji: `check:site` lo frena.
 - **El contraste sobre fotos o degradados no se calcula**: `check:ui` lo saltea.
   Ahí la única prueba es la captura.
 - **El panel del navegador oculto no pinta frames.** Lo animado se ve vacío sin que

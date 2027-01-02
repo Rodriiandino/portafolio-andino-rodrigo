@@ -1,5 +1,5 @@
 // Takes real screenshots of the site so a design review looks at pixels, not at
-// CSS: every section, in both themes and languages, on desktop and mobile.
+// CSS: every section, in every look (LOOKS in lib/chrome.mjs) and both languages, on desktop and mobile.
 //
 // Usage: npm run build, then
 //   npm run with:preview -- "npm run capture"
@@ -13,14 +13,14 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
-import { launchChrome, requireServer, sleep } from './lib/chrome.mjs'
+import { LOOKS, launchChrome, requireServer, sleep } from './lib/chrome.mjs'
 
 const DEVICES = {
   desktop: { width: 1440, height: 900, mobile: false },
   mobile: { width: 390, height: 844, mobile: true }
 }
 const HOMES = { es: '/', en: '/en/' }
-const THEMES = ['light', 'dark']
+const THEMES = Object.keys(LOOKS)
 
 const { values: options } = parseArgs({
   options: {

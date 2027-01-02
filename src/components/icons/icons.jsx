@@ -409,14 +409,16 @@ export function IconInstagram() {
   )
 }
 
-export function IconCode() {
+export function IconCode({ className }) {
   return (
     <svg
+      className={className}
       aria-hidden='true'
       focusable='false'
       xmlns='http://www.w3.org/2000/svg'
       width='29'
       height='29'
+      viewBox='0 0 29 29'
       fill='none'
     >
       <g stroke='CurrentColor'>
@@ -436,6 +438,7 @@ export function IconDemo() {
       xmlns='http://www.w3.org/2000/svg'
       width='29'
       height='29'
+      viewBox='0 0 29 29'
       fill='none'
     >
       <path
@@ -446,37 +449,6 @@ export function IconDemo() {
         fill='CurrentColor'
         d='M17.5 11.44a.9.9 0 0 0-1.28 1.28c1.4 1.42 1.37 3.97-.37 5.7L10 24.32c-1.73 1.74-4.26 1.77-5.67.36-1.4-1.4-1.37-3.96.37-5.7l2.93-2.94a.9.9 0 1 0-1.29-1.28L3.4 17.7c-2.3 2.32-2.6 6.02-.36 8.26 2.23 2.25 5.93 1.96 8.24-.36l5.86-5.88c2.3-2.32 2.6-6.02.36-8.26'
         opacity='.5'
-      />
-    </svg>
-  )
-}
-
-export function IconArgentina() {
-  return (
-    <svg
-      aria-hidden='true'
-      focusable='false'
-      className='icon-argentina'
-      xmlns='http://www.w3.org/2000/svg'
-      fill='none'
-      viewBox='0 0 65 41'
-    >
-      <path fill='#1E50A0' d='M1.5 1.5h62v38h-62z' />
-      <path fill='#fff' d='M1.5 1.5h62v38h-62z' />
-      <path fill='#61B2E4' d='M1.5 26.5h62v13h-62zm0-25h62v13h-62z' />
-      <path
-        fill='#F1B31C'
-        stroke='#F1B31C'
-        strokeLinecap='round'
-        strokeLinejoin='round'
-        d='m32.5 18.4 1.24-1.9-.06 2.3 2.06-.77-1.34 1.82 2.1.65-2.1.65 1.34 1.82-2.06-.77.06 2.3-1.24-1.9-1.24 1.9.06-2.3-2.06.77 1.34-1.82-2.1-.65 2.1-.65-1.34-1.82 2.06.77-.06-2.3z'
-      />
-      <path
-        stroke='#000'
-        strokeLinecap='round'
-        strokeLinejoin='round'
-        strokeWidth='2'
-        d='M1.5 1.5h62v38h-62z'
       />
     </svg>
   )

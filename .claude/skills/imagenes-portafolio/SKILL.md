@@ -44,7 +44,9 @@ Usá siempre el original.
 | --- | --- | --- |
 | Todas las capturas | `src/assets/projects/<dir>/` | Astro, en el build |
 | Portada para compartir | `public/projects/<dir>/<dir>_1.webp` | Nadie: sale tal cual |
-| Retrato del bento, foto de contacto | `src/assets/` | Astro |
+| Fotos del bento y de contacto | `src/assets/main/` | Astro, en el build (estilo clásico). Para el pixel, `npm run pixel` las redibuja en `src/assets/pixel/portrait*.webp` |
+| Portada de cada proyecto en el estilo pixel | `src/assets/pixel/covers/` | `npm run pixel -- <nombre>`, desde `scripts/pixel/covers/<nombre>.mjs`. Se dibuja, no se achica la captura: `add-project/portada-pixel.md` |
+| Pixel art (escenas, reliquias, íconos) | `src/assets/pixel/` | Nadie: lo dibuja `npm run pixel`, no se edita a mano |
 | Fondo del bento, íconos | `public/` | Nadie |
 
 Todo lo que se muestra en una página va en `src/assets`. `public/` es para lo que
@@ -80,7 +82,12 @@ lleva `width` y `height`; `check:site` avisa si falta.
 
 - La home usa `public/og-image.jpg` (es) y `og-image-en.jpg` (en). **No se editan a
   mano**: `npm run og` las dibuja con el nombre, el cargo y la foto actuales. Corrélo
-  cuando cambie alguno. Cada proyecto usa su portada.
+  cuando cambie alguno.
+- Cada proyecto usa `public/projects/<dir>/og.jpg`: su portada entera en 1200×630,
+  sobre ella misma desenfocada. También sale de `npm run og`: corrélo al sumar un
+  proyecto o cambiar una portada (`check:content` avisa si falta, no si quedó vieja).
+- Antes de subir una captura, acercate a diplomas, carnets y formularios: el DNI o un
+  teléfono se leen al 100 %. Tapalos con color plano, no con un desenfoque leve.
 - `public/img/rodrigo-andino.webp` es el retrato para buscadores (JSON-LD). Si cambia
   la foto del bento, cambiala también.
 - El recorte habitual es **1,91:1 (1200×630)**. Lo que queda arriba y abajo de esa

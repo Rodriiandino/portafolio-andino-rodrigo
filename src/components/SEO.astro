@@ -6,6 +6,7 @@ import {
   homeSchema,
   projectSchema,
   resolvePage,
+  reviewerSchema,
   serializeJsonLd
 } from '../lib/site.js'
 
@@ -62,7 +63,9 @@ const jsonLd =
     ? homeSchema(locale, { title, description })
     : page.type === 'project'
       ? projectSchema(locale, page.index, { title, description })
-      : null
+      : page.type === 'reviewer'
+        ? reviewerSchema(locale, { title, description })
+        : null
 ---
 
 <title>{title}</title>
@@ -124,12 +127,8 @@ const jsonLd =
 <meta property='og:locale' content={OG_LOCALE[locale]} />
 <meta property='og:locale:alternate' content={OG_LOCALE[otherLocale]} />
 <meta property='og:image' content={imageURL} />
-{!image && (
-  <>
-    <meta property='og:image:width' content='1200' />
-    <meta property='og:image:height' content='630' />
-  </>
-)}
+<meta property='og:image:width' content='1200' />
+<meta property='og:image:height' content='630' />
 <meta property='og:image:alt' content={imageDescription} />
 {page.type === 'home' && (
   <>

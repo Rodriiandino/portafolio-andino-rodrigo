@@ -34,5 +34,17 @@ export default function nav() {
     $home.addEventListener('click', handleHomeClick)
   }
 
+  // Escape hides the name under the mouse or the focus until it moves on
+  // (WCAG 1.4.13)
+  const hideTips = off =>
+    document.documentElement.toggleAttribute('data-tips-off', off)
+  document.addEventListener('keydown', ({ key }) => {
+    if (key === 'Escape') hideTips(true)
+  })
+  document.addEventListener('focusin', () => hideTips(false))
+  document.addEventListener('pointerover', ({ target }) => {
+    if (!target.closest?.('.tooltip, [data-tech]')) hideTips(false)
+  })
+
   document.addEventListener('astro:page-load', handleNavLogic)
 }

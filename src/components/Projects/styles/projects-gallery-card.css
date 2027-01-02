@@ -3,7 +3,6 @@
   border-radius: var(--border-radius);
   box-shadow: var(--shadow-elevation-medium);
   overflow: hidden;
-  transition: transform 0.3s ease;
   grid-row: auto / span var(--rows, 1);
   min-height: 250px;
 }
@@ -46,7 +45,7 @@
     var(--black-transparent-08) 70%,
     var(--black-transparent-09) 100%
   );
-  transition: all 0.3s ease-in-out;
+  transition: opacity 0.3s ease-in-out;
   /* Only opacity hides the overlay (no visibility: hidden) so its links stay
      reachable by keyboard and screen readers; focus reveals it like hover */
   opacity: 0;
@@ -153,8 +152,9 @@
 }
 
 .footer__links a svg {
+  width: 18px;
+  height: 18px;
   color: var(--light-blue);
-  scale: 0.8;
 }
 
 .footer__icons {
@@ -186,7 +186,7 @@
        over the bare photo */
     background: linear-gradient(
       180deg,
-      transparent,
+      transparent calc(100% - 14rem),
       var(--black-transparent-08) calc(100% - 9.5rem),
       var(--black-transparent-09)
     );
@@ -198,12 +198,50 @@
   }
 
   .projects__gallery-item {
-    grid-column: 1;
     min-height: 200px;
   }
+}
 
-  .projects__gallery-item.highlight {
-    grid-column: 1;
-    grid-row: auto;
+/* Two to a row, with the text always in view: only the title and the links, or
+   they cover the picture */
+@media (min-width: 560px) and (max-width: 768px),
+  (min-width: 560px) and (max-width: 1003px) and (hover: none) and (pointer: coarse) {
+  .item__description {
+    display: none;
+  }
+
+  .gallery__item-info {
+    background: linear-gradient(
+      180deg,
+      transparent calc(100% - 9.5rem),
+      var(--black-transparent-08) calc(100% - 6rem),
+      var(--black-transparent-09)
+    );
+  }
+}
+
+/* Pixel style. This is Preact, without PixelIcon.astro: the drawings are masks
+   (`npm run pixel`) that take the color of the text */
+[data-style='pixel'] {
+  .item__title-icon,
+  .footer__links a svg {
+    --glyph: url('../../../assets/pixel/glyph-arrow.svg');
+    width: 16.5px;
+    height: 16.5px;
+    background: currentColor;
+    mask: var(--glyph) center / contain no-repeat;
+  }
+
+  .footer__links .item__code-icon {
+    --glyph: url('../../../assets/pixel/glyph-code.svg');
+  }
+
+  .item__title-icon {
+    margin-left: 0.35rem;
+    vertical-align: -2px;
+  }
+
+  :is(.item__title-icon, .footer__links a svg) > * {
+    display: none;
   }
 }

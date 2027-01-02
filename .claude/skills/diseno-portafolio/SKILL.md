@@ -21,11 +21,22 @@ En el tema claro **intercambian valores**: `--white` pasa a ser oscuro,
 
 - Usá siempre las variables (`--white`, `--black`, `--light-blue`, `--sky-blue`,
   `--grey`…), nunca colores literales.
+- **Son dos estilos y cinco paletas.** El **clásico** (claro y oscuro) es la primera
+  impresión: sobrio, para quien contrata. El **pixel fantasy** lo activa quien quiere,
+  desde el botón de sol/luna: amanecer (claro), noche azul (oscuro) y luna de sangre,
+  que reemplaza al oscuro ciertas noches (`src/lib/blood-moon.js`). Un token nuevo va en
+  las cinco. `--ember` es solo para lo elegido o encendido, no un segundo color de marca.
+- **El CSS base de un componente es el clásico.** Lo pixel va aparte, bajo
+  `[data-style='pixel']` (`:global([data-style='pixel']) .clase` en un `<style>` con
+  scope). Dos íconos en un lugar: `data-icons` en el padre, adentro el SVG clásico y el
+  `PixelIcon`. Algo de un solo estilo: `classic-only` o `pixel-only`.
+- Botones, chips y links con forma de botón: `border-radius: var(--radius-control)`
+  (píldora en el clásico, esquina corta en el pixel). Títulos: `var(--font-title)`.
 - No "arregles" los nombres: habría que migrar todos los componentes juntos.
 - Tamaños de texto: la escala fluida `--step--2` … `--step-5` (`clamp()`), ya
   responsive. Sombras: `--shadow-elevation-low | medium | high`.
 
-Todo cambio visual se revisa en **los dos temas y los dos idiomas** (`/` y `/en`),
+Todo cambio visual se revisa en **los dos estilos, sus paletas y los dos idiomas** (`/` y `/en`),
 en desktop y en mobile.
 
 ## 2. Las entradas por scroll son un atributo: `data-reveal`
@@ -39,7 +50,29 @@ Para que un bloque aparezca al hacer scroll alcanza con marcarlo:
 ```
 
 Valores: `up`, `down`, `left`, `right` (dirección del **movimiento**: `left`
-entra desde la derecha), `fade` y `zoom`.
+entra desde la derecha), `fade`, `zoom`, `rise` (sube más y crece: cards),
+`title` (se escribe de izquierda a derecha y el ícono salta; ya lo llevan
+`SectionTitle` y `BlockTitle`) y `stagger` (va en el contenedor de una lista
+corta: entran sus **hijos** en cascada, con un solo elemento observado).
+
+Lo demás que se mueve, y dónde está:
+
+| Qué | Dónde |
+| --- | --- |
+| Primera pantalla de un proyecto (nombre, botones, foto que se asienta) | CSS en `Project.astro`, sin JS. El nombre no parte de invisible: puede ser el LCP |
+| Imagen de «Continuará…» que se acerca y línea de Experiencia que crece | `view-timeline` con longhands; sin soporte, quedan quietas en su lugar |
+| Cards que se inclinan hacia el mouse | `data-tilt` + `dom/tilt.js`. Un solo bucle por cuadro, sin transición de CSS: con cada movimiento volvía a empezar y se sentía trabado. A saltos en pixel también se probó: Rodrigo lo sintió como lag |
+| Luces de Tecnologías que prenden de a una | CSS en `Skills.astro`, con `--i` |
+| Línea de carga si la página siguiente tarda más de 150 ms | `html[data-loading]` + `dom/navigation.js` |
+| El camino de Experiencia: el mundo aparece mientras alguien lo camina, una vez | CSS en `Way.astro`, con `data-revealed`, en la forma ancha |
+| El camino en el celular: el personaje trepa y baja a la altura de lo que se lee | CSS en `Way.astro`: `position: sticky` en la escalera y los pasos con `view-timeline`. Sin JS |
+| Las salas de los estudios prenden la luz al llegar | CSS en `Study.astro`, con `data-revealed` |
+| Los verbos de la frase se encienden de a uno al entrar, una vez | CSS en `Phrase.astro` |
+| 404: los números caen y el del medio se balancea | CSS en `404.astro` |
+
+El catálogo sale de los portafolios de Trinidad y RSDesign, escrito en CSS: no hace
+falta ninguna dependencia de animación. En el estilo pixel, lo chico va con
+`steps()`. Nada se repite para siempre: más de 5 s pide un botón de pausa (WCAG 2.2.2).
 
 El contrato tiene dos mitades y no hace falta tocar ninguna para usarlo:
 
@@ -105,6 +138,27 @@ npm run build
 grep -rhoE 'animation[^;}]*scroll\(\)[^;}]*' .vercel/output/static | sort -u
 ```
 
+### Que no se sienta lag
+
+La regla está en "Trampas" de `AGENTS.md`: solo propiedades que mueve el
+compositor. Cómo se resolvió acá cada caso, para copiarlo:
+
+- **Texto que se ilumina** (`verb-hint`): la luz es un `::after` que cambia de
+  `opacity`; el color del texto no se anima.
+- **Cuadros de un sprite** (`burn`, `way-step`): la tira entera va en un
+  `::before` ancho que se corre con `transform` dentro de una caja con
+  `overflow: clip`; no se mueve `background-position`.
+- **Un SVG**: `transform`, no `scale`/`translate`/`rotate` sueltos (el
+  compositor no los toma en SVG).
+- **`pointer-events` junto a un scroll** (`project-stage.js`): desde el evento de
+  scroll. Un solo keyframe no compuesto deja toda la animación en el hilo
+  principal.
+- **Portadas**: ninguna pantalla baja el original si pasa de 1920 px
+  (`Projects.astro`); decodificarlo trababa el scroll.
+
+Para medirlo, una traza de Chrome mientras se baja: en reposo no tiene que haber
+eventos `Paint`, y ningún evento `Animation` con `compositeFailed`.
+
 ## 4. Todo script del cliente escucha `astro:page-load`
 
 El sitio usa `<ClientRouter />`: al navegar no se recarga el documento y
@@ -149,6 +203,10 @@ del JSON: `accent`, `toy` y `highlights`.
   (`scroll-snap`). No le agregues gestos a mano.
 - **La imagen del visor sigue la sección que se está leyendo** (`data-shot`) hasta
   que la persona elige una; desde ahí manda ella.
+- **Un elemento con `view-transition-name` no se centra con `translate`**: hay
+  navegadores que lo aplican dos veces y la imagen llega corrida. `top`/`left` con `calc`.
+- **La página cambia cuando la portada ya se puede pintar** (`cover-transition.js` la
+  espera, 700 ms como mucho): si no, la card crece hacia una caja vacía.
 - **`view-transition-name: project-cover`** une la card con la portada. Tiene que
   haber uno solo por página: `cover-transition.js` se lo pone a la card recién
   cuando se la toca.
@@ -167,18 +225,92 @@ Un juguete chico que muestra qué hace el proyecto. Máximo 1 KB de JS.
 Que se entienda sin instrucciones, que ande con teclado, que un resultado que
 cambia esté en una región `aria-live` y que no parezca un formulario real.
 
-## 7. El panel de Tecnologías
+## 7. El estilo pixel fantasy y la hoguera de Tecnologías
 
-`Skills.astro` es un anunciador, el panel de luces de una sala de control: elegir
-una tecnología enciende, con su `accent`, los proyectos donde la usó.
+Es la parte personal del sitio, y se elige: dark fantasy y Star Wars, en pixel art y con los
+colores de la paleta. **Rodrigo lo pidió sutil**: acompaña al contenido, no compite.
 
+- **El arte se dibuja por código** (`scripts/pixel/`, `npm run pixel`), una vez por
+  paleta, y se sirve como fondo CSS con `image-rendering: pixelated`, siempre a un
+  múltiplo entero de su tamaño: a 1,5x los píxeles salen desparejos.
+- **Es decoración**: va como fondo o con `aria-hidden`, nunca con un dato que no esté
+  también en texto. Nada de estrellas ni tramado detrás de un párrafo.
+- **Lugares:** las escenas de las tarjetas del bento (`scripts/pixel/bento.mjs`), el horizonte que tienen debajo, la hoguera de Tecnologías, las salas
+  de Experiencia, el castillo del footer (`port.mjs`; en el clásico, el puerto de `shore.mjs`), la tarjeta de la luna (al tocarla es una estación) y un ícono por título.
+  Una sección nueva suma su ícono en `sprites.mjs`; no hace falta otra escena.
+- **Los marcos salen de `src/styles/frames.css`**: esquina escalonada, labio en sombra, todo con
+  `box-shadow` (un `clip-path` sobre algo que se mueve cuesta una capa). Sumá la clase a la
+  lista que toque (tarjeta, botón, etiqueta) y cambiá solo `--ring`, `--low` o `--inner`. El
+  marco se dibuja por fuera: necesita su `margin` y que nadie lo recorte con `overflow`.
+  Trampa: un selector compuesto (`.a .b`) dentro del `:is()` sube el peso de **toda** la lista y
+  deja sin efecto las variantes de más abajo; va aparte, separado por coma.
+- **La letra gótica es solo para títulos**: secciones (`SectionTitle.astro`), nombre del
+  proyecto y sus bloques (`BlockTitle.astro`). Nunca texto corrido ni botones.
+- **Íconos: `PixelIcon.astro`** con un dibujo de `scripts/pixel/logos.mjs` (16×16, una
+  letra por píxel; `x` toma el color del texto). Van a un múltiplo de 18 px (16 más el
+  contorno): 18, 36, 54, 72. Los de colores traen su contorno oscuro solos.
+- **Los retratos salen de las fotos** de `src/assets/main` con `portrait.mjs`: pocos
+  colores, la mayoría para la cara. Si cambia una foto, ajustá el recorte (`crop`,
+  `face`) en `pixel-art.mjs`, corré `npm run pixel` y mirá los ojos y la boca de cerca.
+- **La portada de cada proyecto es un lugar de este mundo**, dibujado a partir de su
+  captura (`scripts/pixel/covers/`): la tienda, la cantera, el invernadero. Achicar la
+  captura ya se probó y Rodrigo lo rechazó. Cómo se hace una:
+  `.claude/skills/add-project/portada-pixel.md`. Las demás imágenes del proyecto son
+  las capturas reales, y la portada abre la suya al tocarla.
+- **En la página de proyecto**, en los dos estilos, en desktop la portada va a la derecha y
+  el título a su izquierda (`--side`), tan grande como deja su palabra más larga
+  (`--longest`). La unión se deshace: en puntos de imprenta en el clásico
+  (`halftone-*.svg`) y en píxeles en el otro (`dissolve-*.webp`). En el celular la portada
+  es el cielo y el suelo sube detrás del título: `--paper`, con el color del proyecto, o
+  `land-*`. `--tint` dice cuánto color; más que eso y el subtítulo no se lee en el oscuro. `project-stage.js` se vuelve a armar al cambiar de estilo, porque
+  la portada tiene otro lugar en cada uno.
+- **La portada va dos veces en el HTML**, `classic-only` y `pixel-only`, con
+  `loading='lazy'`: la escondida no se descarga. Para buscar «la imagen» desde JS, la
+  que cumple `checkVisibility()`.
+- **Los controles son de un juego, no de una web**: el nav de abajo es una barra de
+  objetos con una casilla por sección, y chips, interruptor y botones tienen esquinas
+  cortas y se encienden en `--ember`. Un control nuevo sigue eso.
+- **Lo que se mueve** (llamas, agua) usa `steps()` y se queda quieto con movimiento
+  reducido.
+
+En Tecnologías (`Skills.astro`), cada una de las nueve principales es una reliquia en un estante (en
+el clásico, la ficha de una app sobre una superficie limpia), y las demás son botones con su dibujo en la torre de abajo; elegir cualquiera enciende, con su `accent`, los proyectos donde la usó. Los íconos de «Mi stack», en el
+bento, abren su reliquia (`data-tech`).
+
+- **La torre:** cada área tiene su sala en `scripts/pixel/tower.mjs`, dibujada una sola
+  vez con dos pinceles (pixel con 4 cuadros, y plano para el clásico). Las cosas van
+  desde la columna 52: a la izquierda, sobre la pared, va el nombre. Se mueve la tira de
+  cuadros con `transform` y por tandas de menos de 5 s. Por debajo de 900 px son pisos
+  cerrados: la misma lista, en una línea e `inert`. Al abrir no se anima el alto: los
+  pisos de abajo se deslizan desde donde estaban (`slide` en `stack-panel.js`).
+- **Las escenas anchas** (`scripts/pixel/stage.mjs`, 200×46, 4 cuadros) son tres: el viaje, el
+  revisor y los pods. Usan los mismos pinceles que la torre (`brush.mjs`) y la misma clase
+  (`.scene`, más `.scene--wide`). En el celular se ven unas 150 columnas del centro: lo
+  importante va entre la 25 y la 175. Por debajo de 380 px el píxel baja a 1,5.
+- **Las paredes** (`--wall`, `--bricks`, `--plank`…) salen de la clase `walls`, definida en
+  `Skills.astro`. La usan también el bento (Mi Stack, el CV) y las salas de los estudios.
+- **Un fondo del clásico no puede ser del color de lo que va encima**: la piedra plana es casi
+  `--dark-blue`, el fondo de las cards. Detrás de un dibujo va `--wall`.
 - **Todo sale de los datos** (`stack.js`, `technologies`, `experience_*.json`) en el
-  build. `stack-panel.js` solo mueve `data-on`.
-- **Nada cambia de alto ni de lugar al elegir.** Las frases comparten una celda, así
-  el panel mide siempre lo que la más larga. `check:reveal` lo comprueba.
-- **La prueba de lámparas** (todas encienden una vez al llegar) corre una vez por
-  visita y no tiene último keyframe: cada luz termina en su estado real.
-- Es una referencia a su oficio, no un disfraz: sin agujas, tornillos ni rojo de alarma.
+  build. `stack-panel.js` mueve `data-on`, escribe la frase de las que no son reliquia y aviva el fuego.
+- **El panel tiene una vista por vez** (`data-view`): la del viaje de un mensaje por NotChatbot
+  (`data-trip-open`, **abierta al entrar**: lo pidió Rodrigo), la de dónde usó una tecnología, y
+  la de un programa (VSCode, Figma…). Viaje y programa encienden sus tecnologías en las nueve y
+  en la lista (`data-lit`), y la leyenda junto al título dice por qué.
+- **Toda tecnología se puede tocar.** Un nombre suelto entre botones se ve como un error. Si nada
+  dice dónde la usó, va en `tools` de `stack.js` con lo que hace ahí: `check:content` avisa.
+- **Lo que se destaca de su trabajo** (`feats`) va bajo el panel, siempre a la vista: el revisor
+  de código, con enlaces a los productos del mismo tipo, y los pods con GPU.
+- **Los logos van con los colores vivos de `K`** (`v u U i I a y z q Q j J`). Los suaves son para
+  las escenas: en un logo se ven pálidos.
+- **En el clásico, los logos son fichas** (`scripts/logos/tiles.mjs`): `logos.webp` (180 px) para las
+  primeras `BIG` de la hoja, que se ven grandes, y `logos-small.webp` (72 px) para todas. Van como
+  imagen y no como SVG en el HTML, que está en su tope de peso. Siempre con su color: lo elegido se
+  marca con el borde y el fondo de su superficie, nunca apagando el logo.
+- **`relics.webp`** trae todos los dibujos de `logos.mjs`, la runa primero: el lugar de cada
+  uno lo da `relicIndex(name)`, nunca un número a mano.
+- **Nada cambia de alto ni de lugar al elegir.** Las frases comparten una celda, y las vistas
+  otra, así el panel mide siempre lo que el más alto. `check:reveal` lo comprueba.
 
 ## 8. Lo que se rompe sin avisar
 

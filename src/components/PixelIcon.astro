@@ -1,0 +1,89 @@
+---
+// A pixel drawing as inline SVG: it follows the theme, needs no request and is
+// sharp at any size. The drawings are in scripts/pixel/logos.mjs, one character
+// per pixel; `x` takes the color of the text.
+import { K } from '../../scripts/pixel/sprites.mjs'
+
+interface Props {
+  rows: string[]
+  class?: string
+}
+
+const { rows, class: className } = Astro.props
+const width = rows[0].length
+
+// One path per color, made of horizontal strokes one pixel thick. Each starts
+// from the end of the one before: a fraction of the bytes of drawing rectangles
+const pencil = () => {
+  let d = ''
+  let [penX, penY] = [0, 0]
+  return {
+    stroke(x: number, y: number, length: number) {
+      const [dx, dy] = [x - penX, y - penY]
+      // A minus sign needs no space before it
+      d += `${d ? 'm' : 'M'}${dx}${dy < 0 ? '' : ' '}${dy}h${length}`
+      penX = x + length
+      penY = y
+    },
+    path: () => d
+  }
+}
+
+const pencils = new Map<string, ReturnType<typeof pencil>>()
+rows.forEach((row, y) => {
+  for (const { 0: run, index: x } of row.matchAll(/([^.])\1*/g)) {
+    const color = run[0]
+    if (!pencils.has(color)) pencils.set(color, pencil())
+    pencils.get(color)!.stroke(x, y, run.length)
+  }
+})
+
+// Drawings with their own colors bring a dark outline, or the light ones would
+// be lost on the light theme
+const flat = [...pencils.keys()].every(color => color === 'x')
+const filled = (x: number, y: number) => (rows[y]?.[x] ?? '.') !== '.'
+const outline = pencil()
+if (!flat)
+  for (let y = -1; y <= rows.length; y++)
+    for (let x = -1; x <= width; x++)
+      if (
+        !filled(x, y) &&
+        (filled(x + 1, y) ||
+          filled(x - 1, y) ||
+          filled(x, y + 1) ||
+          filled(x, y - 1))
+      ) {
+        let run = 1
+        while (
+          x + run <= width &&
+          !filled(x + run, y) &&
+          (filled(x + run + 1, y) ||
+            filled(x + run - 1, y) ||
+            filled(x + run, y + 1) ||
+            filled(x + run, y - 1))
+        )
+          run++
+        outline.stroke(x, y, run)
+        x += run - 1
+      }
+---
+
+{/* Its style is global: scoped, every path would carry the mark */}
+<svg
+  class:list={['pixel-icon', className]}
+  viewBox={`-1 -1.5 ${width + 2} ${rows.length + 2}`}
+  shape-rendering='crispEdges'
+  aria-hidden='true'
+>
+  {!flat && <path stroke={K.k} d={outline.path()} />}
+  {[...pencils].map(([color, { path }]) => (
+    <path stroke={color === 'x' ? 'currentColor' : K[color]} d={path()} />
+  ))}
+</svg>
+
+<style is:global>
+  .pixel-icon {
+    display: block;
+    flex: none;
+  }
+</style>

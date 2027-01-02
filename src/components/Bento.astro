@@ -1,16 +1,19 @@
 ---
 import { Image } from 'astro:assets'
-import { useTranslations } from '../i18n/utils'
-import {
-  IconGitHub,
-  IconInstagram,
-  IconLinkedIn,
-  IconTwitter,
-  IconArgentina
-} from './icons/icons'
+import { IconGitHub, IconInstagram, IconTwitter } from './icons/icons'
 import bentoImg from '/src/assets/main/bento-img.webp'
-import { skillsData } from '../data/skills.js'
-import { CV_URL } from '../lib/site.js'
+import { ART, SHEET } from '../data/bento.js'
+import {
+  GLYPHS,
+  relicIndex,
+  technologyIcon
+} from '../../scripts/pixel/logos.mjs'
+import { stack } from '../i18n/stack.js'
+import { useTranslations } from '../i18n/utils'
+import portrait from '../assets/pixel/portrait.webp'
+import Phrase from './Phrase.astro'
+import PixelIcon from './PixelIcon.astro'
+import { CV_URL, EMAIL, SOCIAL, reviewerPath } from '../lib/site.js'
 
 const STACK = [
   'TypeScript',
@@ -20,18 +23,21 @@ const STACK = [
   'Spring Boot',
   'Convex'
 ]
-// Rendered here and not in the browser: crawlers and assistants read the
-// served HTML, and the icons stay out of the client JS
-const stack = Object.values(skillsData)
-  .flat()
-  .filter(skill => STACK.includes(skill.name))
-
 const { currentLocale = 'es' } = Astro
 
 const t = useTranslations(currentLocale)
+
+// Where each drawing is in the image of its look (src/data/bento.js)
+const place = ({ x, y, w, h }) =>
+  `${x ? `--x:${x};` : ''}--y:${y};--w:${w};--h:${h}`
 ---
 
-<section class='bento' id='main-content' tabindex='-1'>
+<section
+  class='bento walls'
+  id='main-content'
+  tabindex='-1'
+  style={`--sheet-w:${SHEET.width};--sheet-h:${SHEET.height}`}
+>
   <article class='bento__1 bento-item'>
     <header class='bento__1-header'>
       <h1>{t('bento.title')}</h1>
@@ -39,55 +45,89 @@ const t = useTranslations(currentLocale)
     </header>
     <p>{t('bento.description')}</p>
     <footer class='bento__1-footer'>
+      {/* What he would like to happen: it goes with who he is, in view first */}
+      <a
+        class='connect'
+        href={SOCIAL.linkedin}
+        target='_blank'
+        rel='noopener noreferrer'
+      >
+        <span class='connect__label' data-icons>
+          {t('bento.availability')}
+          <svg
+            class='connect__rocket'
+            viewBox='0 0 24 24'
+            fill='none'
+            stroke='currentColor'
+            stroke-width='1.8'
+            stroke-linecap='round'
+            stroke-linejoin='round'
+            aria-hidden='true'
+          >
+            <path d='M9 15c0-5.5 3.6-10.4 11.5-11.5C19.4 11.4 14.5 15 9 15zM9.6 10.6H5.8L3.5 14l5.5 1m4.4-.6v3.8L10 20.5 9 15m-3 1.5c-1.6.9-2 2.6-2 4 1.4 0 3.1-.4 4-2M15 9h.01'></path>
+          </svg>
+          <PixelIcon rows={GLYPHS.rocket} class='connect__rocket' />
+        </span>
+        <span class='sr-only'>({t('a11y.newTab')})</span>
+      </a>
+      <a class='bento__1-mail' href={`mailto:${EMAIL}`}>
+        {t('bento.write')}
+      </a>
       <nav class='bento__1-footer__nav' aria-label={t('aria.socialNav')}>
         <a
           class='bento__1-footer__item'
-          href='https://github.com/Rodriiandino'
+          href={SOCIAL.github}
           target='_blank'
           rel='noopener noreferrer'
           aria-label={`GitHub (${t('a11y.newTab')})`}
+          data-icons
         >
           <IconGitHub />
+          <PixelIcon rows={GLYPHS.github} />
         </a>
         <a
           class='bento__1-footer__item'
-          href='https://www.linkedin.com/in/rodrigoandino03/'
-          target='_blank'
-          rel='noopener noreferrer'
-          aria-label={`LinkedIn (${t('a11y.newTab')})`}
-        >
-          <IconLinkedIn />
-        </a>
-        <a
-          class='bento__1-footer__item'
-          href='https://twitter.com/Rodriiandino1'
+          href={SOCIAL.twitter}
           target='_blank'
           rel='noopener noreferrer'
           aria-label={`Twitter (${t('a11y.newTab')})`}
+          data-icons
         >
           <IconTwitter />
+          <PixelIcon rows={GLYPHS.twitter} />
         </a>
         <a
           class='bento__1-footer__item'
-          href='https://www.instagram.com/rodriiandino/'
+          href={SOCIAL.instagram}
           target='_blank'
           rel='noopener noreferrer'
           aria-label={`Instagram (${t('a11y.newTab')})`}
+          data-icons
         >
           <IconInstagram />
+          <PixelIcon rows={GLYPHS.instagram} />
         </a>
       </nav>
     </footer>
   </article>
   <article class='bento__2 bento-item'>
     <Image
-      class='bento__2-img'
+      class='bento__2-img classic-only'
       src={bentoImg}
       alt={t('bento.portraitAlt')}
       width={500}
       quality={75}
       loading='eager'
       fetchpriority='high'
+    />
+    {/* Not <Image>: compressing it again would blur the pixels */}
+    <img
+      class='bento__2-img pixel-only'
+      src={portrait.src}
+      alt={t('bento.pixelPortraitAlt')}
+      width={portrait.width}
+      height={portrait.height}
+      loading='lazy'
     />
   </article>
   <article class='bento__3 bento-item'>
@@ -97,99 +137,102 @@ const t = useTranslations(currentLocale)
       target='_blank'
       rel='noopener noreferrer'
     >
-      <svg
-        aria-hidden='true'
-        class='bento__3-icon'
-        viewBox='0 0 21 21'
-        fill='none'
-        xmlns='http://www.w3.org/2000/svg'
-      >
-        <path
-          opacity='0.5'
-          d='M5.67514 15.6194L5.32158 15.2659L16.097 4.49043L16.4506 4.84399L5.67514 15.6194Z'
-          stroke='currentColor'
-          stroke-width='1.5'
-          stroke-linecap='round'
-          stroke-linejoin='round'
-        ></path>
-        <path
-          d='M16.5641 12.8623L16.6274 4.31369L8.0788 4.37701'
-          stroke='currentColor'
-          stroke-width='2'
-          stroke-linecap='round'
-          stroke-linejoin='round'
-        ></path>
-      </svg>
-      <strong>CV</strong>
-      <span>{t('bento.download')}</span>
+      <span class='art place' style={place(ART.desk)}></span>
+      <span class='art cv' style={place(ART.cv)}>
+        <strong>CV</strong>
+        <span>{t('bento.download')}</span>
+      </span>
       <span class='sr-only'>({t('a11y.newTab')})</span>
     </a>
   </article>
   <article class='bento__4 bento-item'>
-    <a
-      href='https://www.linkedin.com/in/rodrigoandino03/'
-      target='_blank'
-      rel='noopener noreferrer'
-    >
-      {t('bento.availability')}
-      <span class='sr-only'>({t('a11y.newTab')})</span>
+    <a class='bento__4-link' href='#exp-notchatbot'>
+      <span class='bento__4-now'>{t('bento.now')}</span>
+      <strong>{t('bento.job')}</strong>
+      <span class='bento__4-text'>{t('bento.jobText')}</span>
     </a>
+    <div class='sea' aria-hidden='true'>
+      <span class='art place' style={place(ART.voyage)}></span>
+      <span class='art sea__waves' style={place(ART.far)}></span>
+      <span class='art sea__ship' style={place(ART.ship)}></span>
+      <span
+        class='art sea__waves sea__waves--near'
+        style={place(ART.near)}
+      ></span>
+    </div>
   </article>
   <article class='bento__5 bento-item'>
-    <div>
-      <strong>{t('bento.country')}</strong>
-      <IconArgentina />
-    </div>
-    <div>
-      <img src='/icons/star.svg' alt='' height='25' width='25' />
-      <img src='/icons/star.svg' alt='' height='25' width='25' />
-      <img src='/icons/star.svg' alt='' height='25' width='25' />
+    <strong>{t('bento.country')}</strong>
+    {/* Without JavaScript it says the time zone, which is always true */}
+    <p
+      data-clock
+      data-same={t('bento.clockSame')}
+      data-ahead={t('bento.clockAhead')}
+      data-behind={t('bento.clockBehind')}
+    >
+      GMT-3
+    </p>
+    <span class='art' style={place(ART.stars)}></span>
+    <div class='andes' aria-hidden='true'>
+      <span class='art place' style={place(ART.heaven)}></span>
+      <span
+        class='art andes__light'
+        data-light='sun'
+        style={place(ART.sun)}
+      ></span>
+      <span
+        class='art andes__light'
+        data-light='moon'
+        hidden
+        style={place(ART.moon)}
+      ></span>
+      <span class='art place' style={place(ART.andes)}></span>
     </div>
   </article>
   <article class='bento__6 bento-item'>
     <ul class='bento__6-list' aria-labelledby='stack-title'>
-      {stack.map(({ name, icon }) => (
-        <li class='icon__svg bento__6-item'>
-          <Fragment set:html={icon} />
-          <span class='sr-only'>{name}</span>
+      {STACK.map(name => (
+        <li>
+          <a class='bento__6-item' href='#stack' data-tech={name} data-icons>
+            <span
+              class='bento__6-logo classic-only'
+              style={`--n:${relicIndex(name)}`}
+            />
+            <PixelIcon rows={technologyIcon(name)} />
+            <span class='bento__6-name'>{name}</span>
+            <span class='sr-only'>: {t('skills.see')}</span>
+          </a>
         </li>
       ))}
     </ul>
     <strong id='stack-title'>{t('bento.myStack')}</strong>
   </article>
   <article class='bento__7 bento-item'>
-    <blockquote>
-      <p>{t('bento.phrase')}</p>
-      <cite>{t('bento.author')}</cite>
-    </blockquote>
+    <Phrase />
+    <span class='art place pixel-only' style={place(ART.isle)}></span>
     <svg
       aria-hidden='true'
-      class='bento__7-icon'
+      class='bento__7-icon classic-only'
       viewBox='0 0 47 53'
       fill='none'
       xmlns='http://www.w3.org/2000/svg'
     >
-      <g clip-path='url(#clip0_156_546)'>
-        <path
-          d='M42.3038 3.27005H30.6338C28.2177 3.27005 26.2575 5.46711 26.2575 8.17511V21.2553C26.2575 23.9633 28.2177 26.1603 30.6338 26.1603H37.9276V32.7004C37.9276 36.3077 35.3109 39.2405 32.0926 39.2405H31.3632C30.1506 39.2405 29.175 40.3339 29.175 41.693V46.5981C29.175 47.9572 30.1506 49.0506 31.3632 49.0506H32.0926C40.1522 49.0506 46.6801 41.7339 46.6801 32.7004V8.17511C46.6801 5.46711 44.7199 3.27005 42.3038 3.27005ZM16.0463 3.27005H4.37626C1.9602 3.27005 0 5.46711 0 8.17511V21.2553C0 23.9633 1.9602 26.1603 4.37626 26.1603H11.67V32.7004C11.67 36.3077 9.05338 39.2405 5.83501 39.2405H5.10563C3.89305 39.2405 2.9175 40.3339 2.9175 41.693V46.5981C2.9175 47.9572 3.89305 49.0506 5.10563 49.0506H5.83501C13.8946 49.0506 20.4225 41.7339 20.4225 32.7004V8.17511C20.4225 5.46711 18.4623 3.27005 16.0463 3.27005Z'
-          fill='#A6D1E6'
-        ></path>
-      </g>
-      <defs>
-        <clipPath id='clip0_156_546'>
-          <rect width='46.6801' height='52.3207' fill='white'></rect>
-        </clipPath>
-      </defs>
+      <path
+        d='M42.3 3.3H30.6C28.2 3.3 26.3 5.5 26.3 8.2V21.3C26.3 24 28.2 26.2 30.6 26.2H37.9V32.7C37.9 36.3 35.3 39.2 32.1 39.2H31.4C30.2 39.2 29.2 40.3 29.2 41.7V46.6C29.2 48 30.2 49.1 31.4 49.1H32.1C40.2 49.1 46.7 41.7 46.7 32.7V8.2C46.7 5.5 44.7 3.3 42.3 3.3ZM16 3.3H4.4C2 3.3 0 5.5 0 8.2V21.3C0 24 2 26.2 4.4 26.2H11.7V32.7C11.7 36.3 9.1 39.2 5.8 39.2H5.1C3.9 39.2 2.9 40.3 2.9 41.7V46.6C2.9 48 3.9 49.1 5.1 49.1H5.8C13.9 49.1 20.4 41.7 20.4 32.7V8.2C20.4 5.5 18.5 3.3 16 3.3Z'
+        fill='currentColor'
+      ></path>
     </svg>
   </article>
   <article class='bento__8 bento-item'>
-    <time id='hour'></time>
-    <time id='day'></time>
-    <time id='date'></time>
+    <a class='bento__8-link' href={reviewerPath(currentLocale)}>
+      {stack[currentLocale].feats.review.title}
+      <span class='art place' style={place(ART.perch)}></span>
+      <span class='art bento__8-owl' style={place(ART.owl)}></span>
+    </a>
   </article>
   <article class='bento__9 bento-item'>
     <img
-      class='bento__9-img-dark bento__9-img'
+      class='bento__9-img-dark bento__9-img classic-only'
       src='/img/star-wars-dark.webp'
       alt=''
       width='728'
@@ -197,13 +240,26 @@ const t = useTranslations(currentLocale)
       loading='lazy'
     />
     <img
-      class='bento__9-img-light bento__9-img'
+      class='bento__9-img-light bento__9-img classic-only'
       src='/img/star-wars-light.webp'
       alt=''
       width='728'
       height='455'
       loading='lazy'
     />
+    <button
+      type='button'
+      class='orbit pixel-only'
+      data-orbit
+      aria-pressed='false'
+      aria-label={t('bento.orbit')}
+    ></button>
+    <p
+      class='orbit__quote pixel-only'
+      aria-live='polite'
+      data-text={t('bento.orbitQuote')}
+    ></p>
+    <span class='bento__9-moon'>{t('bento.bloodMoon')}</span>
   </article>
 </section>
 
@@ -213,40 +269,15 @@ const t = useTranslations(currentLocale)
 </script>
 
 <style is:global>
-  .responsive-svg {
-    max-width: 70px;
-    width: 100%;
-    height: auto;
-  }
-
-  .icon__svg {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: var(--step-0);
-    font-weight: 500;
-    color: var(--white);
-    transition: all 0.3s ease-in-out;
-  }
-
-  .icon__svg:hover {
-    filter: drop-shadow(0 1px 1px var(--sky-blue));
-    scale: 1.1;
-  }
-
-  @media screen and (max-width: 480px) {
-    .responsive-svg {
-      max-width: 60px;
-    }
-  }
-
   .bento {
     width: 100%;
     display: grid;
     grid-template-columns: repeat(6, 1fr);
-    grid-template-rows: repeat(6, calc(var(--max-width) / 11 + 5px));
+    /* Never less than what they say: with a larger text they grow */
+    grid-template-rows: repeat(
+      6,
+      minmax(calc(var(--max-width) / 11 + 5px), auto)
+    );
     grid-column-gap: 20px;
     grid-row-gap: 20px;
   }
@@ -264,10 +295,98 @@ const t = useTranslations(currentLocale)
     animation-duration: 1.2s;
   }
 
-  /* Links that fill their whole card draw the focus ring inside the card */
-  .bento__3-link:focus-visible,
-  .bento__4 a:focus-visible {
+  /* Links that fill their whole card draw the focus ring inside the card, over
+     its drawing */
+  :is(.bento__3-link, .bento__4-link, .bento__8-link):focus-visible {
+    outline: none;
+  }
+
+  :is(.bento__3-link, .bento__4-link, .bento__8-link):focus-visible::after {
+    outline: 2px solid var(--light-blue);
     outline-offset: -8px;
+    border-radius: var(--border-radius);
+  }
+
+  /* The drawings: one image for each look, and `--px` real pixels for each
+     drawn one (src/data/bento.js) */
+  .bento {
+    --art: url('../assets/bento-light.svg');
+    --px: 2px;
+  }
+
+  [data-theme='dark'] .bento {
+    --art: url('../assets/bento-dark.svg');
+  }
+
+  [data-style='pixel'] .bento {
+    --art: url('../assets/pixel/bento-night.webp');
+  }
+
+  [data-style='pixel'][data-moon='blood'] .bento {
+    --art: url('../assets/pixel/bento-blood.webp');
+  }
+
+  [data-style='pixel'][data-theme='light'] .bento {
+    --art: url('../assets/pixel/bento-dawn.webp');
+  }
+
+  .art {
+    display: block;
+    flex: none;
+    width: calc(var(--w) * var(--px));
+    height: calc(var(--h) * var(--px));
+    background: var(--art) calc(var(--x, 0) * var(--px) * -1)
+      calc(var(--y) * var(--px) * -1) / calc(var(--sheet-w) * var(--px))
+      calc(var(--sheet-h) * var(--px));
+    image-rendering: pixelated;
+  }
+
+  /* The place of a card, behind what it says. It is wider than any of them: one
+     with more room shows more of it */
+  .place {
+    position: absolute;
+    bottom: 0;
+    left: calc(50% - var(--w) * var(--px) / 2);
+    z-index: -1;
+  }
+
+  .bento :is(.bento__3, .bento__4, .bento__5, .bento__8) {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+
+  .bento .bento__3,
+  [data-style='pixel'] .bento .bento__6 {
+    background: var(--bricks) center bottom / 30px var(--wall);
+    image-rendering: pixelated;
+  }
+
+  /* Over the drawing, where the sky goes on in its first color */
+  [data-style='pixel'] .bento :is(.bento__4, .bento__5, .bento__7, .bento__8) {
+    background: var(--sky);
+  }
+
+  /* The island of the phrase, under it */
+  [data-style='pixel'] .bento__7 {
+    isolation: isolate;
+    overflow: hidden;
+    justify-content: flex-start;
+    padding-bottom: calc(56 * var(--px));
+  }
+
+  [data-style='pixel'] .bento__7 blockquote {
+    gap: 0.25rem;
+  }
+
+  [data-style='pixel'] .bento__7 cite {
+    font-size: var(--step-0);
+  }
+
+  /* The sky of the morning is darker than the cards */
+  [data-style='pixel'][data-theme='light'] .bento__7 blockquote {
+    --light-blue: #661a18;
+    --ember: #661a18;
   }
 
   #main-content:focus {
@@ -289,9 +408,19 @@ const t = useTranslations(currentLocale)
   }
 
   .bento__2 {
+    --backdrop: url('../assets/pixel/backdrop-night.webp');
     grid-area: 1 / 5 /4 / 7;
+    position: relative;
     overflow: hidden;
     animation-name: bento__2;
+  }
+
+  [data-theme='dark'][data-moon='blood'] .bento__2 {
+    --backdrop: url('../assets/pixel/backdrop-blood.webp');
+  }
+
+  [data-theme='light'] .bento__2 {
+    --backdrop: url('../assets/pixel/backdrop-dawn.webp');
   }
 
   .bento__3 {
@@ -301,30 +430,23 @@ const t = useTranslations(currentLocale)
 
   .bento__4 {
     grid-area: 3 / 3 / 5 / 5;
-    position: relative;
-    overflow: hidden;
-    padding: 2px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    box-shadow: 0 0 7px 1px #97ffef;
     animation-name: bento__4;
   }
 
   .bento__5 {
     grid-area: 4 / 5 / 5 / 7;
-    padding: 1rem;
+    padding: 0.6rem 1rem;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    align-items: center;
+    gap: 0.2rem;
     animation-name: bento__5;
   }
 
   .bento__6 {
     grid-area: 5 / 5 / 7 / 7;
-    position: relative;
-    padding: 1rem 1rem 3.5rem 1rem;
+    display: flex;
+    flex-direction: column;
+    padding: 0.8rem 0 1.4rem;
     animation-name: bento__6;
   }
 
@@ -340,11 +462,6 @@ const t = useTranslations(currentLocale)
   }
   .bento__8 {
     grid-area: 5 / 4 / 6 / 5;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: flex-start;
-    padding: 1rem;
     animation-name: bento__8;
   }
 
@@ -470,6 +587,7 @@ const t = useTranslations(currentLocale)
     font-weight: 600;
     color: var(--light-blue);
     line-height: 1.1;
+    text-wrap: balance;
   }
 
   .bento__1 p {
@@ -479,7 +597,90 @@ const t = useTranslations(currentLocale)
   }
 
   .bento__1-footer {
+    max-width: none;
     padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+  }
+
+  /* A lit edge that goes round twice and stops: endless motion needs a pause
+     control (WCAG 2.2.2) */
+  .connect {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    padding: 2px;
+    border-radius: var(--radius-control);
+    color: var(--white);
+    font-size: var(--step--1);
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 0 7px 1px var(--ember);
+  }
+
+  .connect::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 22rem;
+    height: 22rem;
+    margin: -11rem;
+    background: conic-gradient(
+      from 90deg,
+      var(--ember),
+      color-mix(in oklab, var(--ember) 35%, var(--dark-blue)),
+      var(--ember)
+    );
+    animation: spin 2.4s linear 2;
+  }
+
+  .connect__label {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.75rem;
+    padding: 0.3rem 1.1rem;
+    border-radius: calc(var(--radius-control) - 2px);
+    background: var(--black);
+  }
+
+  .connect__rocket {
+    width: 1.4em;
+    height: 1.4em;
+    transition: translate 0.3s ease;
+  }
+
+  .connect:is(:hover, :focus-visible) .connect__rocket {
+    translate: 4px -4px;
+  }
+
+  .bento__1-mail {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.3rem 1.1rem;
+    border: 2px solid var(--light-blue);
+    border-radius: var(--radius-control);
+    color: var(--white);
+    font-size: var(--step--1);
+    font-weight: 700;
+    text-decoration: none;
+    transition: scale 0.2s ease;
+  }
+
+  .bento__1-mail:is(:hover, :focus-visible) {
+    scale: 1.05;
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
   }
 
   .bento__1-footer__nav {
@@ -491,8 +692,8 @@ const t = useTranslations(currentLocale)
   }
 
   .bento__1-footer__item {
-    color: var(--white);
     scale: 0.8;
+    color: var(--white);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -503,7 +704,10 @@ const t = useTranslations(currentLocale)
     color: var(--light-blue);
   }
 
+  /* It takes the room there is, and never asks for more */
   .bento__2-img {
+    position: absolute;
+    inset: 0;
     object-fit: cover;
     width: 100%;
     height: 100%;
@@ -511,144 +715,314 @@ const t = useTranslations(currentLocale)
     filter: drop-shadow(0 0 2px var(--light-blue));
   }
 
-  .bento__3-link {
-    cursor: pointer;
-    width: 100%;
-    height: 100%;
-    background: transparent;
-    border: none;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    position: relative;
+  .bento__3-link,
+  .bento__4-link,
+  .bento__8-link {
+    color: var(--white);
     text-decoration: none;
   }
 
-  .bento__3-icon {
-    width: 2rem;
-    height: 2rem;
-    margin-right: 0.5rem;
-    position: absolute;
-    top: 1rem;
-    right: 1rem;
-
-    color: var(--light-blue);
-    transition: all 0.3s ease-in-out;
-  }
-
-  .bento__3-link:hover .bento__3-icon {
-    transform: translateX(3px) translateY(-3px);
-  }
-
-  .bento__3 strong {
-    font-size: calc(var(--step-5) * 1.5);
-    font-weight: 800;
-    color: var(--light-blue);
-    line-height: 1;
-  }
-
-  .bento__3 span {
-    font-size: var(--step-2);
-    font-weight: 600;
-    color: var(--white);
-    line-height: 1;
-  }
-
-  .bento__4::before {
+  /* The whole card is the link */
+  :is(.bento__3-link, .bento__4-link, .bento__8-link)::after {
     content: '';
     position: absolute;
-
-    width: 600px;
-    height: 600px;
-    background-image: conic-gradient(
-      from 90deg at 50% 50%,
-      #48d4aa,
-      #97ffef,
-      #48d4aa
-    );
-    /* Stops by itself before 5 s: endless motion needs a pause control
-       (WCAG 2.2.2) */
-    animation: spin 2.4s linear 2;
-    border-radius: var(--border-radius);
-  }
-
-  @keyframes spin {
-    0% {
-      transform: rotate(0deg);
-    }
-    100% {
-      transform: rotate(360deg);
-    }
-  }
-
-  .bento__4 a {
-    width: 100%;
-    height: 100%;
-    text-align: center;
-    text-decoration: none;
-    font-size: var(--step-0);
-    font-weight: 800;
-    color: var(--white);
-    position: relative;
+    inset: 0;
     z-index: 1;
-    background: linear-gradient(
-      180deg,
-      var(--dark-blue) 32.81%,
-      var(--black) 100%
-    );
-    border-radius: 25px;
-    text-transform: uppercase;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 0.5rem;
   }
 
-  .bento__4 a:hover {
-    text-decoration: underline;
-    text-decoration-color: #48d4aa;
+  /* The CV is the drawing: what it says is written on it, and everything has the
+     size of its pixels */
+  .cv {
+    position: absolute;
+    bottom: calc(8 * var(--px));
+    left: calc(50% - var(--w) * var(--px) / 2);
+    color: #06283d;
+    line-height: 1;
+    text-align: center;
+    transition: translate 0.3s ease;
   }
 
-  .bento__5 div {
+  .bento__3-link:is(:hover, :focus-visible) .cv {
+    translate: 0 calc(-3 * var(--px));
+  }
+
+  .cv strong {
+    position: absolute;
+    inset: calc(14 * var(--px)) calc(10 * var(--px)) auto;
+    font-size: calc(36 * var(--px));
+    font-weight: 800;
+  }
+
+  .cv span {
+    position: absolute;
+    inset: calc(86 * var(--px)) calc(10 * var(--px)) auto;
+    color: #ffffff;
+    font-size: calc(9.5 * var(--px));
+    font-weight: 700;
+    line-height: calc(18 * var(--px));
+  }
+
+  [data-style='pixel'] {
+    .cv {
+      color: #6b1f2e;
+    }
+
+    .cv strong {
+      inset-block-start: calc(10 * var(--px));
+      font-family: var(--font-title);
+      font-size: calc(48 * var(--px));
+      font-weight: 400;
+    }
+
+    .cv span {
+      line-height: calc(15.5 * var(--px));
+    }
+  }
+
+  .bento__4-link {
     display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 0.5rem;
+    flex-direction: column;
+    gap: 0.15rem;
+    align-items: flex-start;
+    height: 100%;
+    /* Down to the sail */
+    padding: 0.8rem 1.1rem calc(78 * var(--px));
+  }
+
+  .bento__4-now {
+    margin-bottom: 0.15rem;
+    padding: 0.1rem 0.6rem;
+    border-radius: var(--radius-control);
+    background: var(--black);
+    color: var(--ember);
+    font-size: var(--step--2);
+    font-weight: 700;
+  }
+
+  .bento__4 strong {
+    font-size: var(--step-0);
+    line-height: 1.15;
+  }
+
+  .bento__4-text {
+    font-size: var(--step--1);
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+
+  /* He steers, and it moves forward */
+  .sea {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  .sea__ship {
+    position: absolute;
+    bottom: calc(6 * var(--px));
+    left: calc(50% - var(--w) * var(--px) / 2);
+    transform-origin: 50% 90%;
+  }
+
+  /* One wave wider than the card, so it can move as much */
+  .sea__waves {
+    position: absolute;
+    bottom: calc(5 * var(--px));
+    left: 0;
+    width: calc(100% + 40 * var(--px));
+  }
+
+  .sea__waves--near {
+    bottom: 0;
+  }
+
+  /* On arrival, and with the mouse over */
+  @media (prefers-reduced-motion: no-preference) {
+    .sea__ship {
+      animation: sail 2.4s ease-in-out 2;
+    }
+
+    .sea__waves {
+      animation: waves 2.4s linear 2;
+    }
+
+    .sea__waves--near {
+      animation-duration: 1.6s;
+      animation-iteration-count: 3;
+    }
+
+    @media (hover: hover) {
+      .bento__4:hover .sea__ship {
+        animation: sail-again 2.4s ease-in-out 2;
+      }
+
+      .bento__4:hover .sea__waves {
+        animation: waves-again 2.4s linear 2;
+      }
+
+      .bento__4:hover .sea__waves--near {
+        animation-duration: 1.6s;
+        animation-iteration-count: 3;
+      }
+    }
+  }
+
+  /* The same twice: a new name starts it again */
+  @keyframes sail {
+    25% {
+      transform: translateY(-3px) rotate(-1.5deg);
+    }
+    75% {
+      transform: translateY(3px) rotate(1.5deg);
+    }
+  }
+
+  @keyframes sail-again {
+    25% {
+      transform: translateY(-3px) rotate(-1.5deg);
+    }
+    75% {
+      transform: translateY(3px) rotate(1.5deg);
+    }
+  }
+
+  @keyframes waves {
+    to {
+      transform: translateX(calc(-40 * var(--px)));
+    }
+  }
+
+  @keyframes waves-again {
+    to {
+      transform: translateX(calc(-40 * var(--px)));
+    }
   }
 
   .bento__5 strong {
-    font-size: var(--step-2);
+    font-size: var(--step-1);
     font-weight: 600;
+    line-height: 1.1;
     color: var(--white);
   }
 
-  .icon-argentina {
-    width: 3rem;
-    height: 3rem;
+  .bento__5 p {
+    color: var(--white);
+    font-size: 0.875rem;
+    font-weight: 500;
   }
 
+  .andes {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    --px: 1.333px;
+  }
+
+  .andes .place {
+    right: 0;
+    left: auto;
+  }
+
+  /* It fills the card, however far the mountains go */
+  .andes .place:first-child {
+    --px: 2px;
+  }
+
+  /* Behind the mountains, where it is at this hour there: `--at` goes from its
+     rise, 0, to its set, 1 (dom/bento.js) */
+  .andes__light {
+    position: absolute;
+    top: calc(0.4rem + 1.6rem * var(--low, 0));
+    right: calc(4% + 22% * (1 - var(--at, 0.5)));
+    z-index: -1;
+  }
+
+  /* Like the apps of a phone: each one with its logo and its name */
   .bento__6-list {
-    width: 100%;
-    height: 100%;
-    display: flex;
-    justify-content: center;
-    align-content: center;
-    flex-wrap: wrap;
-    gap: 0.5rem;
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding-inline: 0.75rem;
   }
 
   .bento__6-item {
-    width: 58px;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 0.45rem;
+    height: 100%;
+    color: var(--on-wall);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+  }
+
+  /* The same row of logos as in Skills.astro */
+  .bento__6-logo {
+    --side: 3.5rem;
+    width: var(--side);
+    height: var(--side);
+    border-radius: 24%;
+    background: url('../assets/logos.webp') calc(var(--n) * -1 * var(--side))
+      0 / auto 100% no-repeat;
+    box-shadow:
+      inset 0 0 0 1px rgb(0 0 0 / 0.1),
+      0 2px 6px rgb(0 0 0 / 0.22);
+    transition: translate 0.2s ease-out;
+  }
+
+  .bento__6-item:is(:hover, :focus-visible) .bento__6-logo {
+    translate: 0 -4px;
+  }
+
+  .bento__6-item:is(:hover, :focus-visible) .bento__6-name {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  /* In the pixel style, the shelves of Tecnologías: three stand on each plank,
+     with their names under it */
+  [data-style='pixel'] {
+    .bento__6-list {
+      padding-inline: 0;
+    }
+
+    .bento__6-list li {
+      --tall: 4.1rem;
+      background: linear-gradient(var(--plank-top) 3px, var(--plank) 0) 0
+        var(--tall) / 100% 9px no-repeat;
+    }
+
+    .bento__6-item {
+      grid-template-rows: var(--tall) auto;
+      align-content: start;
+      align-items: end;
+      gap: 0.85rem;
+      height: auto;
+    }
+
+    .bento__6-item .pixel-icon {
+      transition: translate 0.2s ease-out;
+    }
+
+    .bento__6-item:is(:hover, :focus-visible) .pixel-icon {
+      translate: 0 -6px;
+    }
   }
 
   .bento__6 strong {
+    order: -1;
+    padding-inline: 1.1rem;
+    color: var(--on-wall);
     font-size: var(--step-1);
     font-weight: 700;
-    color: var(--white);
-    position: absolute;
-    bottom: 1rem;
-    left: 1rem;
+    line-height: 1.2;
+  }
+
+  .bento__7 blockquote p {
+    text-wrap: balance;
   }
 
   .bento__7 blockquote {
@@ -682,17 +1056,60 @@ const t = useTranslations(currentLocale)
     right: 1rem;
   }
 
-  .bento__8 time {
+  .bento__8-link {
+    display: block;
+    height: 100%;
+    padding: 0.7rem 0.8rem;
     font-size: var(--step--2);
-    font-weight: 500;
-    color: var(--light-blue);
+    font-weight: 600;
+    line-height: 1.25;
   }
 
-  .bento__8 time:first-child {
-    font-size: var(--step-0);
-    color: var(--white);
-    font-weight: 600;
-    text-wrap: nowrap;
+  .bento__8 {
+    --px: 1.667px;
+  }
+
+  .bento__8 .place {
+    right: 0;
+    left: auto;
+  }
+
+  /* On its branch. It hops when called */
+  .bento__8-owl {
+    position: absolute;
+    right: calc(14 * var(--px));
+    bottom: calc(12 * var(--px));
+    transition: translate 0.2s ease-out;
+  }
+
+  .bento__8-link:is(:hover, :focus-visible) .bento__8-owl {
+    translate: 0 calc(-4 * var(--px));
+  }
+
+  .bento__9-moon {
+    display: none;
+    position: absolute;
+    inset: auto 0 0.5rem;
+    text-align: center;
+    color: var(--ember);
+    font-size: var(--step--2);
+    font-weight: 700;
+    pointer-events: none;
+  }
+
+  [data-theme='dark'][data-moon='blood'] .bento__9-moon {
+    display: block;
+  }
+
+  /* The answer of the moon goes in its place */
+  .bento .orbit[aria-pressed='true'] ~ .bento__9-moon {
+    display: none;
+  }
+
+  .bento__9 {
+    position: relative;
+    overflow: hidden;
+    min-height: 7rem;
   }
 
   .bento__9-img {
@@ -700,17 +1117,94 @@ const t = useTranslations(currentLocale)
     height: 100%;
     object-fit: cover;
     border-radius: 25px;
-    aspect-ratio: 16/9;
   }
 
-  @media screen and (max-width: 1024px) {
-    .bento__5 strong {
-      font-size: var(--step-1);
+  .orbit {
+    --orbit: url('../assets/pixel/orbit-night.webp');
+    --secret: url('../assets/pixel/orbit-night-secret.webp');
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    border: 0;
+    border-radius: calc(var(--border-radius) - 5px);
+    background: var(--orbit) center / 320px auto;
+    image-rendering: pixelated;
+    cursor: pointer;
+  }
+
+  [data-theme='dark'][data-moon='blood'] .orbit {
+    --orbit: url('../assets/pixel/orbit-blood.webp');
+    --secret: url('../assets/pixel/orbit-blood-secret.webp');
+  }
+
+  [data-theme='light'] .orbit {
+    --orbit: url('../assets/pixel/orbit-dawn.webp');
+    --secret: url('../assets/pixel/orbit-dawn-secret.webp');
+  }
+
+  .orbit[aria-pressed='true'] {
+    background-image: var(--secret);
+  }
+
+  .orbit:focus-visible {
+    outline-offset: -8px;
+  }
+
+  .orbit__quote {
+    position: absolute;
+    inset: auto 0 0.5rem;
+    color: var(--white);
+    font-size: var(--step--2);
+    font-weight: 700;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  /* Narrower cards: smaller drawings */
+  @media screen and (min-width: 851px) and (max-width: 1150px) {
+    .bento__4 {
+      --px: 1.667px;
     }
 
-    .icon-argentina {
-      width: 2rem;
-      height: 2rem;
+    .bento__5,
+    .bento__8 {
+      --px: 1.333px;
+    }
+
+    .andes .place:last-child {
+      right: -12px;
+    }
+  }
+
+  @media screen and (min-width: 851px) and (max-width: 1000px) {
+    .connect,
+    .bento__1-mail {
+      font-size: 0.875rem;
+    }
+
+    .connect__label,
+    .bento__1-mail {
+      padding-inline: 0.8rem;
+    }
+
+    .bento__1-footer {
+      gap: 0.4rem;
+    }
+
+    .bento__1-footer__nav {
+      gap: 0;
+    }
+
+    .bento__4 {
+      --px: 1.333px;
+    }
+
+    .bento__8-link {
+      padding-inline: 0.55rem;
+    }
+
+    .bento__8 :is(.place, .bento__8-owl) {
+      margin-bottom: -6px;
     }
   }
 
@@ -725,14 +1219,14 @@ const t = useTranslations(currentLocale)
     }
     .bento__2 {
       grid-area: 2 / 1 / 3 / 3;
-      min-height: 200px;
-      max-height: 280px;
     }
     .bento__3 {
       grid-area: 2 / 3 / 3 / 6;
+      min-height: 270px;
     }
     .bento__4 {
       grid-area: 3 / 1 / 4 / 4;
+      --px: 1.667px;
     }
     .bento__5 {
       grid-area: 3 / 4 / 4 / 6;
@@ -750,36 +1244,25 @@ const t = useTranslations(currentLocale)
       grid-area: 6 / 3 / 7 / 6;
     }
 
-    .bento__5 strong {
-      font-size: var(--step-1);
+    .orbit {
+      background-size: 480px auto;
     }
 
-    .icon-argentina {
-      width: 3rem;
-      height: 3rem;
-    }
-
-    .bento__8 time {
-      font-size: var(--step--1);
-      font-weight: 500;
-      color: var(--light-blue);
-    }
-
-    .bento__8 time:first-child {
-      font-size: var(--step-2);
-      color: var(--white);
-      font-weight: 700;
-      text-wrap: nowrap;
-    }
-  }
-
-  @media screen and (max-width: 685px) {
-    .bento__5 strong {
-      font-size: var(--step-0);
+    /* A tall card: under the words, and over the mountains */
+    .andes__light {
+      top: calc(4.5rem + 1.2rem * var(--low, 0));
     }
   }
 
   @media screen and (max-width: 600px) {
+    .orbit {
+      background-size: 320px auto;
+    }
+
+    .andes__light {
+      top: calc(0.4rem + 1.6rem * var(--low, 0));
+    }
+
     .bento {
       grid-template-columns: repeat(5, 1fr);
       grid-template-rows: repeat(7, minmax(min-content, max-content));
@@ -795,10 +1278,10 @@ const t = useTranslations(currentLocale)
       grid-area: 2 / 3 / 3 / 6;
     }
     .bento__4 {
-      grid-area: 4 / 1 / 5 / 6;
+      grid-area: 3 / 1 / 4 / 6;
     }
     .bento__5 {
-      grid-area: 3 / 1 / 4 / 6;
+      grid-area: 4 / 1 / 5 / 6;
     }
     .bento__6 {
       grid-area: 5 / 1 / 6 / 6;
@@ -812,10 +1295,6 @@ const t = useTranslations(currentLocale)
     .bento__9 {
       grid-area: 7 / 4 / 8 / 6;
     }
-
-    .bento__5 strong {
-      font-size: var(--step-1);
-    }
   }
 
   @media screen and (max-width: 550px) {
@@ -828,16 +1307,19 @@ const t = useTranslations(currentLocale)
       grid-area: 1 / 1 / 2 / 7;
     }
     .bento__2 {
-      grid-area: 2 / 1 / 4 / 5;
+      grid-area: 2 / 1 / 4 / 4;
     }
     .bento__3 {
-      grid-area: 2 / 5 / 4 / 7;
+      grid-area: 2 / 4 / 4 / 7;
+      min-height: 13rem;
+      --px: 1.667px;
     }
     .bento__4 {
-      grid-area: 5 / 1 / 6 / 7;
+      grid-area: 4 / 1 / 5 / 7;
     }
     .bento__5 {
-      grid-area: 4 / 1 / 5 / 7;
+      grid-area: 5 / 1 / 6 / 7;
+      min-height: 8rem;
     }
     .bento__6 {
       grid-area: 6 / 1 / 7 / 7;
@@ -847,44 +1329,45 @@ const t = useTranslations(currentLocale)
     }
     .bento__8 {
       grid-area: 8 / 1 / 9 / 4;
+      min-height: 8.25rem;
     }
     .bento__9 {
       grid-area: 8 / 4 / 9 / 7;
     }
 
-    .bento__3-icon {
-      width: 1.8rem;
-      height: 1.8rem;
-      margin-right: 0.5rem;
-      top: 0.5rem;
-      right: 0.1rem;
+    .connect {
+      flex: 1 1 auto;
     }
 
-    .bento__3 strong {
-      font-size: var(--step-5);
+    .bento__1-footer__nav {
+      gap: 0.25rem;
     }
 
-    .bento__3 span {
-      font-size: var(--step-0);
-    }
-  }
-
-  @media screen and (max-width: 450px) {
-    .bento__3 strong {
-      font-size: var(--step-4);
+    /* Four or five real pixels for each drawn one on most phones */
+    .bento__4 {
+      --px: 1.333px;
     }
 
-    .bento__3 span {
-      font-size: var(--step--1);
+    .bento__6-list {
+      row-gap: 1rem;
+      padding-top: 0.9rem;
     }
 
-    .bento__8 time:first-child {
-      font-size: var(--step-1);
+    [data-style='pixel'] .bento__6-list {
+      row-gap: 0.9rem;
+      padding-top: 0;
     }
   }
 
   /* The grid of the 550 px block still applies: photo and CV share a row, so
      the CV shows up without scrolling */
+  @media screen and (max-width: 420px) {
+    .bento__3 {
+      min-height: 12rem;
+      --px: 1.333px;
+    }
+  }
+
   @media screen and (max-width: 400px) {
     .bento {
       grid-column-gap: 12px;
@@ -893,13 +1376,61 @@ const t = useTranslations(currentLocale)
   }
 
   @media screen and (max-width: 360px) {
-    .bento__5 strong {
-      font-size: var(--step-2);
+    .andes .place:last-child {
+      right: -24px;
     }
 
-    .icon-argentina {
-      width: 3rem;
-      height: 3rem;
+    .bento__7 {
+      padding-bottom: 3.5rem;
+    }
+  }
+
+  /* Pixel style: drawings at whole multiples of their pixels */
+  [data-style='pixel'] {
+    .connect::before {
+      content: none;
+    }
+
+    .connect__label {
+      background: none;
+    }
+
+    .bento__1-footer {
+      gap: 1.1rem 1.25rem;
+    }
+
+    .bento__1-footer__nav {
+      gap: 0.5rem;
+      opacity: 0.75;
+    }
+
+    .bento__1-footer__item {
+      scale: none;
+    }
+
+    .bento__1-footer__item .pixel-icon {
+      width: 36px;
+      height: 36px;
+    }
+
+    .bento__2 {
+      background: var(--backdrop) top / cover;
+      image-rendering: pixelated;
+    }
+
+    /* Light of the moon behind, one pixel of the drawing wide */
+    .bento__2-img {
+      filter: drop-shadow(-3px 0 0 var(--light-blue));
+    }
+
+    .connect__rocket {
+      width: 27px;
+      height: 27px;
+    }
+
+    .bento__6-item .pixel-icon {
+      width: 54px;
+      height: 54px;
     }
   }
 </style>

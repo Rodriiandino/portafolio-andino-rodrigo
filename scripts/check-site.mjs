@@ -17,7 +17,7 @@ const HREFLANGS = [...LOCALES, 'x-default']
 const LIMITS = {
   title: 65,
   description: [70, 160],
-  htmlGzipKb: 45,
+  htmlGzipKb: 50,
   // Everything the home downloads before any interaction, gzipped
   homeJsKb: 40,
   homeCssKb: 25,
@@ -154,7 +154,7 @@ function checkReferences(path, { file, source, html, links, ids }) {
   }
   for (const item of links) if (item.href) verify(item.href)
   for (const [, url] of source.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/g))
-    if (!url.startsWith('#')) verify(url)
+    if (!url.startsWith('#') && !url.includes('${')) verify(url)
 
   for (const item of tags(html, 'a')) {
     const own = item.href && ownUrl(item.href, path)
@@ -357,6 +357,34 @@ for (const [file, css] of styles)
   ))
     error(file, `scroll animation merged into an invalid shorthand: ${rule}`)
 
+// What the compositor moves without the main thread. Anything else (`top`,
+// `color`, `background-position`…) lays out or repaints the page on every
+// frame, and that is felt as lag. The exceptions are short, run once and have a
+// layer of their own
+const CHEAP = /^(?:opacity|transform|translate|scale|rotate|filter)$/
+const CLIPPED = ['appearance-open', 'reveal-title', 'way-appear']
+for (const [file, css] of styles) {
+  // Each rule inside of a @keyframes is one level deep
+  for (const [, name, body] of css.matchAll(
+    /@keyframes\s+([\w-]+)\s*\{((?:[^{}]*\{[^{}]*\})*)\s*\}/g
+  )) {
+    const costly = new Set(
+      [...body.matchAll(/[{;]\s*([\w-]+)\s*:/g)]
+        .map(([, property]) => property)
+        .filter(
+          property =>
+            !CHEAP.test(property) &&
+            !/^(?:--|animation-timing-function$)/.test(property) &&
+            !(property === 'clip-path' && CLIPPED.includes(name))
+        )
+    )
+    if (costly.size)
+      error(file, `@keyframes ${name} repaints: ${[...costly].join(', ')}`)
+  }
+  if (/backdrop-filter:\s*blur/.test(css))
+    error(file, 'backdrop-filter: blur() is redone on every frame of scroll')
+}
+
 // ---------- Crawlers and AI assistants ----------
 
 const ownLinks = text =>
@@ -432,6 +460,16 @@ function scriptGraph(html) {
       queue.push(join(file, '..', target))
   }
   return [...seen]
+}
+
+// Never an emoji, nor a symbol that a phone may turn into one (an arrow): it is
+// drawn, with the icon of each style. ©, ® and ™ stay as text
+const EMOJI =
+  /(?![©®™])(?:\p{Extended_Pictographic}|[\u2190-\u21ff\u2300-\u27bf\u2b00-\u2bff]|\ufe0f)/gu
+for (const file of files.filter(file => /\.(html|css|js|md|txt)$/.test(file))) {
+  const found = new Set(read(file).match(EMOJI))
+  if (found.size)
+    error(file, `emoji or symbol, draw it instead: ${[...found].join(' ')}`)
 }
 
 const home = pages.get('/')

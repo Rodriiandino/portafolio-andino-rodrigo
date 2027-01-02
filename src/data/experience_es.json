@@ -2,21 +2,26 @@
   {
     "education": [
       {
+        "id": "carrera",
         "date": "2022 - 2026",
+        "scene": "thesis",
         "title": "Licenciatura en Informática",
         "complementary": "Universidad Siglo 21",
-        "description": "Licenciado en Informática. Trabajo Final de Grado aprobado con calificación 10: un sistema de gestión del conocimiento basado en Generación Aumentada por Recuperación (RAG). Ciclo superior con foco en concurrencia, paralelismo, arquitectura de software empresarial, ingeniería de software y gestión de proyectos IT, con competencias en liderazgo tecnológico y gestión organizacional.",
+        "description": "Licenciado en Informática. Trabajo Final de Grado aprobado con calificación 10: un sistema de gestión del conocimiento basado en Generación Aumentada por Recuperación (RAG), hecho con Java, Spring Boot, Spring AI, PostgreSQL, Redis, Docker, Next.js, React y TypeScript. Su chat trabaja con agentes de IA que usan herramientas para buscar, organizar y crear material, y suma un servidor MCP. Ciclo superior con foco en concurrencia, paralelismo, arquitectura de software empresarial, ingeniería de software y gestión de proyectos IT, con competencias en liderazgo tecnológico y gestión organizacional.",
         "link": ""
       },
       {
         "date": "2022 - 2025",
+        "scene": "systems",
         "title": "Analista en Sistemas",
         "complementary": "Universidad Siglo 21",
         "description": "Título intermedio de la Licenciatura en Informática. Especializado en desarrollo de software, análisis de sistemas y diseño de soluciones tecnológicas. Formación sólida en algoritmos, estructuras de datos, programación orientada a objetos con Java, bases de datos SQL, arquitectura de software y metodologías ágiles. Competencias en análisis de requerimientos, diseño de sistemas, gestión de proyectos IT y optimización de procesos. Habilidades destacadas en resolución de problemas, trabajo en equipo y comunicación efectiva.",
         "link": ""
       },
       {
+        "id": "electricista",
         "date": "2014 - 2021",
+        "scene": "electrical",
         "title": "Técnico Electricista",
         "complementary": "Instituto Mariano Fragueiro",
         "description": "Durante mi formación en el 'Instituto Mariano Fragueiro', adquirí habilidades en el diseño, instalación y mantenimiento de sistemas eléctricos, además de destrezas en AutoCAD y SketchUp para diseño en 2D y 3D, y lectura de planos. Participé activamente en proyectos prácticos que reforzaron mi comprensión técnica.",
@@ -25,39 +30,47 @@
     ],
     "workExperience": [
       {
+        "id": "notchatbot",
         "date": "02/2026 - Actualidad",
         "title": "Tech Lead",
         "complementary": "NotChatbot",
-        "description": "Lidero el desarrollo de un CRM con IA para e-commerce, integrado con redes sociales y plataformas de e-commerce. Soy responsable de la calidad del código, la estabilidad en producción, la planificación y las metodologías del equipo. Durante mi gestión, el equipo incorporó MCP y agentes de IA a sus procesos. Participo en la mejora de seguridad, la preparación para pentest, el hosting propio de modelos de IA y la analítica sobre bases OLAP, y doy clases internas sobre herramientas, seguridad y buenas prácticas. Tecnologías: Next.js, React, TypeScript, Convex, Vercel, AI SDK, MCP, APIs de Meta y Clerk.",
-        "link": "https://www.notchatbot.com/"
+        "description": "Lidero el desarrollo de un CRM con IA para e-commerce, integrado con redes sociales y plataformas de e-commerce. Soy responsable de la calidad del código, la estabilidad en producción, la planificación y las metodologías del equipo. Durante mi gestión, el equipo incorporó MCP y agentes de IA a sus procesos. Creé un revisor de código con IA, del mismo tipo que Greptile o CodeRabbit, que automatizó y optimizó todo el proceso de revisión de pull requests. Participo en la mejora de seguridad, la preparación para pentest, el hosting propio de modelos de IA y la analítica sobre bases OLAP, y doy clases internas sobre herramientas, seguridad y buenas prácticas. Tecnologías: Next.js, React, TypeScript, Convex, Vercel, AI SDK, RAG, MCP, APIs de Meta y Clerk.",
+        "link": "https://www.notchatbot.com/",
+        "scene": "lead"
       },
       {
         "date": "05/2025 - 02/2026",
         "title": "Full Stack Developer",
         "complementary": "NotChatbot",
-        "description": "Me desempeñé como desarrollador full stack en modalidad remota, desarrollando aplicaciones web en tiempo real. Participante clave en la migración a Convex para funcionalidad de base de datos en tiempo real, implementando WebSockets para sincronización instantánea de datos. Creé y publiqué paquetes de NPM personalizados para el equipo. Participé en el mantenimiento y la mejora de las integraciones con webhooks para redes sociales (Meta) y plataformas de e-commerce (Tienda Nube, Shopify, WooCommerce y VTEX). Mejoré la integración del chatbot de IA para optimización de ventas. Diseñé y mantuve interfaces modernas utilizando React y Next.js, a la vez que gestionaba arquitecturas escalables en tiempo real. Tecnologías utilizadas: React, Next.js, JavaScript, Convex, WebSockets, APIs REST, Webhooks, Integración de IA, paquetes NPM, Tailwind CSS y Git.",
-        "link": "https://www.notchatbot.com/"
+        "description": "Me desempeñé como desarrollador full stack en modalidad remota, desarrollando aplicaciones web en tiempo real. Participé en la migración a Convex para tener datos en tiempo real, con WebSockets para la sincronización instantánea. Creé y publiqué paquetes de NPM personalizados para el equipo. Participé en el mantenimiento y la mejora de las integraciones con webhooks para redes sociales (Meta) y plataformas de e-commerce (Tienda Nube, Shopify, WooCommerce y VTEX). Mejoré la integración del chatbot de IA para optimización de ventas. Diseñé y mantuve interfaces modernas utilizando React y Next.js, a la vez que gestionaba arquitecturas escalables en tiempo real. Tecnologías utilizadas: React, Next.js, JavaScript, Convex, WebSockets, APIs REST, Webhooks, Integración de IA, paquetes NPM, Tailwind CSS y Git.",
+        "link": "https://www.notchatbot.com/",
+        "scene": "fullstack"
       },
       {
         "date": "2024 - Actualidad",
         "title": "Desarrollador de software - Full Stack",
         "complementary": "Freelance",
         "description": "Diseño y desarrollo aplicaciones web full-stack con React, Next.js, Astro y Tailwind CSS en el frontend, y Java con Spring Boot en el backend. Implemento sistemas de seguridad con Spring Security y JWT, y gestiono bases de datos relacionales (MySQL, PostgreSQL). Uso Docker para contenerizar aplicaciones y desplegarlas en VPS con Linux, e integro soluciones cloud como Cloudflare R2 (compatible con AWS S3) para almacenamiento escalable.",
-        "link": ""
+        "link": "",
+        "scene": "freelance"
       },
       {
+        "id": "vivero",
         "date": "2021 - 2025",
         "title": "Desarrollador web y Atención al Cliente",
         "complementary": "Vivero Irupé",
-        "description": "Emprendimiento familiar con más de 3 años de experiencia en atención al cliente, donde desarrollé habilidades clave como comunicación efectiva, resolución de conflictos y liderazgo. Durante este período, diseñé y desarrollé Vivero Irupé, una web full-stack con más de 200 productos.",
-        "link": "https://viveroirupe.com"
+        "description": "Emprendimiento familiar en el que trabajé en atención al cliente y desarrollé habilidades clave como comunicación efectiva, resolución de conflictos y liderazgo. Durante este período, diseñé y desarrollé Vivero Irupé, una web full-stack con más de 200 productos.",
+        "link": "https://viveroirupe.com",
+        "scene": "vivero"
       },
       {
+        "id": "central",
         "date": "2021 - 2024",
         "title": "Oficial Especializado en Instrumentación y Control",
-        "complementary": "Henisa Sudamericana s.a. & Nucleoeléctrica Argentina s.a.",
-        "description": "Experiencia en múltiples proyectos en la Central Nuclear de Embalse durante diferentes períodos (2021, 2022 y 2024). Realicé mantenimiento preventivo y calibración de equipos de alta precisión como válvulas y sensores en entornos de seguridad crítica. Trabajé en estrecha colaboración con equipos de seguridad, aplicando técnicas de resolución de problemas y asegurando el cumplimiento de estrictos protocolos de seguridad. Durante las pasantías iniciales (2021), adquirí experiencia en calibración y medición de instrumentos, verificación de fugas en áreas controladas, obteniendo valiosa comprensión de procesos industriales en entornos regulados.",
-        "link": "https://www.na-sa.com.ar/es/centrales-nucleares/embalse"
+        "complementary": "Henisa Sudamericana S.A. & Nucleoeléctrica Argentina S.A.",
+        "description": "Experiencia en múltiples proyectos en la Central Nuclear de Embalse durante diferentes períodos (2021, 2022 y 2024). Realicé mantenimiento preventivo y calibración de equipos de alta precisión como válvulas y sensores en entornos de seguridad crítica. Trabajé en estrecha colaboración con equipos de seguridad, aplicando técnicas de resolución de problemas y asegurando el cumplimiento de estrictos protocolos de seguridad. Durante las pasantías iniciales (2021), adquirí experiencia en calibración y medición de instrumentos y en verificación de fugas en áreas controladas, y conocí de cerca procesos industriales en entornos regulados.",
+        "link": "https://www.na-sa.com.ar/es/centrales-nucleares/embalse",
+        "scene": "central"
       }
     ]
   },
@@ -65,6 +78,7 @@
     "professionalCourses": [
       {
         "date": "04/2023 al 01/2024",
+        "scene": "backend",
         "title": "Programa Oracle Next Education F2 T5 Back-end",
         "complementary": "ONE - Oracle Next Education - Alura",
         "description": "Formación intensiva en back-end de más de 330 horas. Consolidé mis conocimientos en Java, SQL (MySQL), Spring y Oracle Cloud, además de metodologías ágiles y buenas prácticas de programación.",
@@ -72,6 +86,7 @@
       },
       {
         "date": "11/2023 al 01/2024",
+        "scene": "data",
         "title": "Python, Data Science en OCI y Oracle Analytics",
         "complementary": "ONE - Oracle Next Education - Alura",
         "description": "Curso sobre el uso de Python junto con pandas, numpy, matplotlib, seaborn, scikit-learn, Oracle Accelerated Data Science Library (ADSL) y Oracle Analytics Cloud (OAC).",

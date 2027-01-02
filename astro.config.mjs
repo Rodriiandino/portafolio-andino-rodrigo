@@ -21,6 +21,14 @@ export default defineConfig({
       prefixDefaultLocale: false
     }
   },
+  vite: {
+    build: {
+      // Pixel scenes stay as files: inlined as base64 they multiply the CSS by
+      // five, and every visitor would download the three palettes at once
+      assetsInlineLimit: file =>
+        file.includes('/assets/pixel/') ? false : undefined
+    }
+  },
   integrations: [
     preact(),
     sitemap({

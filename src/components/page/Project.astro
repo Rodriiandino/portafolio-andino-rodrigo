@@ -2,9 +2,19 @@
 import { useTranslations } from '../../i18n/utils'
 import Layout from '../../layouts/Layout.astro'
 import convertTitleToURL from '../utils/convert_title_to_url'
-import { IconCode, IconDemo, IconLanguage } from '../../components/icons/icons'
-import Toy from '../project/Toy.astro'
+import { IconCode, IconDemo } from '../../components/icons/icons'
 import { skillsData } from '../../data/skills.js'
+import titleFont from '../../assets/fonts/jacquard-24.woff2?url'
+import Appearance from '../Appearance.astro'
+import Bar from '../project/Bar.astro'
+import BlockTitle from '../project/BlockTitle.astro'
+import Toy from '../project/Toy.astro'
+import PixelIcon from '../PixelIcon.astro'
+import {
+  EMBLEMS,
+  GLYPHS,
+  technologyIcon
+} from '../../../scripts/pixel/logos.mjs'
 import {
   EMAIL,
   PERSON_NAME,
@@ -15,6 +25,7 @@ import {
   projectSeoTitle
 } from '../../lib/site.js'
 import { getResponsiveImage } from '../utils/responsive_image'
+import { pixelCover } from '../../lib/pixel-cover.js'
 
 const { title } = Astro.params
 const { currentLocale = 'es' } = Astro
@@ -32,6 +43,9 @@ const splitTitle = ({ title, features }) => {
   return { name, tagline }
 }
 const { name, tagline } = splitTitle(project)
+// The size of a title comes from it. A very short one does not grow without end
+const longestWord = (title: string) =>
+  Math.max(7, ...title.split(/\s+/).map(word => word.length))
 
 // The first sentence says what it is; the rest is for whoever wants more
 const [lead, ...rest] = project.description.split(/(?<=\.)\s+/)
@@ -50,6 +64,7 @@ const facts = [
   }
 ].filter(Boolean)
 
+// The brand icon of each technology, where there is one (classic style)
 const icons = new Map(
   Object.values(skillsData)
     .flat()
@@ -57,19 +72,21 @@ const icons = new Map(
 )
 const technologies = project.technologies.map(name => ({
   name,
-  icon: icons.get(name.replace('Vercel AI SDK', 'AI SDK'))
+  icon: icons.get(name)
 }))
 
 const links = [
   project.deploy.demo && {
     href: project.deploy.demo,
     text: t('project.viewDemo'),
-    Icon: IconDemo
+    Icon: IconDemo,
+    drawing: GLYPHS.arrow
   },
   project.github && {
     href: project.github,
     text: t('project.viewCode'),
-    Icon: IconCode
+    Icon: IconCode,
+    drawing: GLYPHS.github
   }
 ].filter(Boolean)
 
@@ -108,7 +125,11 @@ const shots = await Promise.all(
         quality: 82,
         max: MAX_WIDTH
       }),
-      getResponsiveImage(original, { widths: [160], width: 160, quality: 70 })
+      getResponsiveImage(original, {
+        widths: [160],
+        width: 160,
+        quality: 70
+      })
     ])
     return { alt, original, display, thumb: thumb.src }
   })
@@ -123,11 +144,13 @@ const getCover = src =>
   })
 const cover = await getCover(project.images[0].src)
 const nextCover = await getCover(next.images[0].src)
+// In the pixel style, the cover is a drawing and the rest, the real screenshots
+const [art, nextArt] = [project, next].map(pixelCover)
 
 const ratio = cover.width / cover.height
 // On a phone the picture is cropped and has a gradient on top: the width of
 // the window is sharp enough, and it is the LCP
-const COVER_SIZES = `(max-width: 1100px) 100vw, max(100vw, ${Math.round(ratio * 100)}vh)`
+const COVER_SIZES = `(max-width: 1100px) 100vw, max(62vw, ${Math.round(ratio * 108)}vh)`
 const SHOT_SIZES = '(max-width: 1100px) 84vw, 50vw'
 
 // Meta description: the first whole sentences of the project's own summary
@@ -138,39 +161,24 @@ const seoDescription = fitSentences(project.description)
 <Layout
   title={seoTitle}
   description={seoDescription}
-  image={project.images[0].src}
+  image={project.images[0].src.replace(/[^/]+$/, 'og.jpg')}
+  pixelPreload={[
+    { href: titleFont, as: 'font' },
+    ...(art ? [{ href: art.src, as: 'image' }] : [])
+  ]}
   imageAlt={project.images[0].alt}
 >
   <main
     class='project'
     id='main-content'
     data-project
+    data-art={art ? '' : undefined}
     style={`--accent-solid: ${project.accent}; --ratio: ${ratio.toFixed(4)}`}
   >
-    <div class='project__bar'>
-      <a href={`${homePath(currentLocale)}#projects`} class='project__pill'>
-        <svg
-          aria-hidden='true'
-          viewBox='0 0 24 24'
-          fill='none'
-          stroke='currentColor'
-          stroke-width='2'
-          stroke-linecap='round'
-          stroke-linejoin='round'
-        >
-          <path d='M10.5 19.5 3 12l7.5-7.5M3 12h18'></path>
-        </svg>
-        {t('project.back')}
-      </a>
-      <a
-        href={projectPath(otherLocale, index)}
-        hreflang={otherLocale}
-        class='project__pill project__pill--language'
-        aria-label={t('aria.changeLang')}
-      >
-        <IconLanguage />
-      </a>
-    </div>
+    <Bar
+      back={`${homePath(currentLocale)}#projects`}
+      translation={projectPath(otherLocale, index)}
+    />
 
     {/* Decoration: the same image, with its text, is in the viewer */}
     <div class='cover' data-cover aria-hidden='true'>
@@ -184,16 +192,31 @@ const seoDescription = fitSentences(project.description)
           alt=''
           loading='eager'
           fetchpriority='high'
+          class:list={{ 'classic-only': art }}
         />
+        {art && (
+          <img
+            src={art.src}
+            width={art.width}
+            height={art.height}
+            alt=''
+            loading='lazy'
+            class='pixel-only pixel-art'
+          />
+        )}
       </div>
       <div class='cover__scrim' data-cover-scrim></div>
     </div>
+    <div class='land pixel-only' aria-hidden='true'></div>
 
     <div class='hero'>
       <div class='hero__content' data-hero-content>
-        <h1 class='hero__title'>
+        {EMBLEMS[project.toy] && (
+          <PixelIcon rows={EMBLEMS[project.toy]} class='hero__emblem' />
+        )}
+        <h1 class='hero__title' style={`--longest: ${longestWord(name)}`}>
           {name}
-          <span class='sr-only'>: </span>
+          <span class='sr-only'>:</span>{' '}
           <span class='hero__tagline'>{tagline}</span>
         </h1>
         <div class='hero__actions'>
@@ -203,6 +226,7 @@ const seoDescription = fitSentences(project.description)
               target='_blank'
               rel='noopener noreferrer'
               class:list={['button', { 'button--quiet': i > 0 }]}
+              data-icons
             >
               {text}
               <span class='sr-only'>({t('a11y.newTab')})</span>
@@ -217,12 +241,14 @@ const seoDescription = fitSentences(project.description)
               >
                 <path d='M7 17 17 7M8 7h9v9'></path>
               </svg>
+              <PixelIcon rows={GLYPHS.arrow} />
             </a>
           ))}
           <a
             href='#details'
             class:list={['button', links.length ? 'button--round' : '']}
             aria-label={links.length ? t('project.viewDetails') : undefined}
+            data-icons
           >
             {!links.length && t('project.viewDetails')}
             <svg
@@ -236,6 +262,7 @@ const seoDescription = fitSentences(project.description)
             >
               <path d='M12 4v16m-6-6 6 6 6-6'></path>
             </svg>
+            <PixelIcon rows={GLYPHS.down} />
           </a>
         </div>
       </div>
@@ -266,20 +293,32 @@ const seoDescription = fitSentences(project.description)
                 alt={alt}
                 loading='lazy'
                 decoding='async'
+                class:list={{ 'classic-only': art && i === 0 }}
               />
+              {art && i === 0 && (
+                <img
+                  src={art.src}
+                  width={art.width}
+                  height={art.height}
+                  alt={alt}
+                  loading='lazy'
+                  decoding='async'
+                  class='pixel-only viewer__art'
+                />
+              )}
             </a>
           ))}
         </div>
         {shots.length > 1 && (
           <>
             <div class='viewer__thumbs' data-thumbs>
-              {shots.map(({ thumb }, i) => (
+              {shots.map(({ thumb, alt }, i) => (
                 <button
                   type='button'
                   aria-pressed={String(i === 0)}
-                  aria-label={t('project.imageStatus')
+                  aria-label={`${t('project.imageStatus')
                     .replace('{current}', String(i + 1))
-                    .replace('{total}', String(shots.length))}
+                    .replace('{total}', String(shots.length))}: ${alt}`}
                 >
                   <img
                     src={thumb}
@@ -288,7 +327,19 @@ const seoDescription = fitSentences(project.description)
                     height='72'
                     loading='lazy'
                     decoding='async'
+                    class:list={{ 'classic-only': art && i === 0 }}
                   />
+                  {art && i === 0 && (
+                    <img
+                      src={art.src}
+                      alt=''
+                      width='72'
+                      height='72'
+                      loading='lazy'
+                      decoding='async'
+                      class='pixel-only'
+                    />
+                  )}
                 </button>
               ))}
             </div>
@@ -299,15 +350,18 @@ const seoDescription = fitSentences(project.description)
             </p>
           </>
         )}
+        {art && <p class='viewer__hint pixel-only'>{t('project.realImage')}</p>}
       </div>
 
       <div class='panel'>
         <div class='block' data-shot='0'>
-          <h2 class='block__title'>{t('project.about')}</h2>
-          <p class='panel__lead'>{lead}</p>
-          {rest.length > 0 && <p>{rest.join(' ')}</p>}
+          <BlockTitle icon='about'>{t('project.about')}</BlockTitle>
+          <p class='panel__lead' data-reveal='up'>
+            {lead}
+          </p>
+          {rest.length > 0 && <p data-reveal='up'>{rest.join(' ')}</p>}
           {project.highlights && (
-            <ul class='highlights'>
+            <ul class='highlights' data-reveal='stagger'>
               {project.highlights.map(({ value, label }) => (
                 <li>
                   <b>{value}</b> {label}
@@ -315,7 +369,7 @@ const seoDescription = fitSentences(project.description)
               ))}
             </ul>
           )}
-          <dl class='facts'>
+          <dl class='facts' data-reveal='stagger'>
             {facts.map(({ label, value }) => (
               <div>
                 <dt>{label}</dt>
@@ -326,11 +380,12 @@ const seoDescription = fitSentences(project.description)
         </div>
 
         <div class='block' data-shot='1'>
-          <h2 class='block__title'>{t('project.builtWith')}</h2>
-          <ul class='stack'>
+          <BlockTitle icon='built'>{t('project.builtWith')}</BlockTitle>
+          <ul class='stack' data-reveal='stagger'>
             {technologies.map(({ name, icon }) => (
-              <li>
-                {icon && <span class='stack__icon' set:html={icon} />}
+              <li data-icons>
+                {icon && <Fragment set:html={icon} />}
+                <PixelIcon rows={technologyIcon(name)} />
                 {name}
               </li>
             ))}
@@ -351,8 +406,8 @@ const seoDescription = fitSentences(project.description)
         )}
 
         <div class='block' data-shot='3'>
-          <h2 class='block__title'>{t('project.learn')}</h2>
-          <ul class='learnings'>
+          <BlockTitle icon='learned'>{t('project.learn')}</BlockTitle>
+          <ul class='learnings' data-reveal='stagger'>
             {learnings.map(learning => (
               <li>{learning}</li>
             ))}
@@ -375,15 +430,17 @@ const seoDescription = fitSentences(project.description)
         </div>
 
         {links.length > 0 && (
-          <div class='block panel__links'>
-            {links.map(({ href, text, Icon }) => (
+          <div class='block panel__links' data-reveal='stagger'>
+            {links.map(({ href, text, Icon, drawing }) => (
               <a
                 href={href}
                 target='_blank'
                 rel='noopener noreferrer'
                 class='button button--quiet'
+                data-icons
               >
                 <Icon />
+                <PixelIcon rows={drawing} />
                 {text}
                 <span class='sr-only'>({t('a11y.newTab')})</span>
               </a>
@@ -391,9 +448,9 @@ const seoDescription = fitSentences(project.description)
           </div>
         )}
 
-        <div class='block contact-card'>
+        <div class='block contact-card' data-reveal='up'>
           <div>
-            <h2 class='block__title'>{t('project.idea')}</h2>
+            <BlockTitle icon='idea'>{t('project.idea')}</BlockTitle>
             <p>
               {t('project.author')}{' '}
               <a href={homePath(currentLocale)}>{PERSON_NAME}</a>
@@ -413,19 +470,54 @@ const seoDescription = fitSentences(project.description)
       <img
         src={nextCover.src}
         srcset={nextCover.srcset}
-        sizes='100vw'
+        sizes='(max-width: 1100px) 100vw, 62vw'
         width={nextCover.width}
         height={nextCover.height}
         alt=''
         loading='lazy'
         decoding='async'
-        class='next__cover'
+        class:list={['next__cover', { 'classic-only': nextArt }]}
       />
-      <div class='next__content'>
+      {nextArt && (
+        <div class='next__art pixel-only pixel-art'>
+          <img
+            src={nextArt.src}
+            width={nextArt.width}
+            height={nextArt.height}
+            alt=''
+            loading='lazy'
+            decoding='async'
+            class='next__cover'
+          />
+        </div>
+      )}
+      <div class='next__content' data-reveal='stagger'>
+        {EMBLEMS[next.toy] && (
+          <PixelIcon rows={EMBLEMS[next.toy]} class='next__emblem' />
+        )}
+        <p class='next__intro'>{t('project.next')}</p>
         <a href={projectPath(currentLocale, nextIndex)} class='next__link'>
-          <span class='next__intro'>{t('project.next')}</span>
-          <span class='next__name'>{splitTitle(next).name}</span>
+          <span
+            class='next__name'
+            style={`--longest: ${longestWord(splitTitle(next).name)}`}
+          >
+            {splitTitle(next).name}
+          </span>{' '}
           <span class='next__tagline'>{splitTitle(next).tagline}</span>
+          <span class='button next__go' aria-hidden='true' data-icons>
+            {t('project.open')}
+            <svg
+              viewBox='0 0 24 24'
+              fill='none'
+              stroke='currentColor'
+              stroke-width='2'
+              stroke-linecap='round'
+              stroke-linejoin='round'
+            >
+              <path d='M4 12h16m-6-6 6 6-6 6'></path>
+            </svg>
+            <PixelIcon rows={GLYPHS.back} />
+          </span>
         </a>
         <a href={`${homePath(currentLocale)}#projects`} class='next__all'>
           {t('project.all')}
@@ -441,6 +533,7 @@ const seoDescription = fitSentences(project.description)
     projectStage()
     projectViewer()
   </script>
+  <Appearance />
 </Layout>
 
 <style>
@@ -449,6 +542,30 @@ const seoDescription = fitSentences(project.description)
     /* As a text color, light tones only work on the dark theme */
     --accent: var(--accent-solid);
     --gutter: 1.25rem;
+    --land-wide: url('../../assets/pixel/land-night.webp');
+    --land-small: url('../../assets/pixel/land-night-s.webp');
+    --land: var(--land-wide);
+    --land-size: 2560px auto;
+    /* The page behind a title: its paper, with the color of the project coming
+       from the corners (classic style). The dark one takes less: the tagline is
+       of that same color and has to be read on it */
+    --tint: 34%;
+    --paper:
+      radial-gradient(
+        46rem 34rem at 0 100%,
+        color-mix(in oklab, var(--accent-solid) var(--tint), transparent),
+        transparent
+      ),
+      radial-gradient(
+        38rem 26rem at 30rem -4rem,
+        color-mix(
+          in oklab,
+          var(--accent-solid) calc(var(--tint) / 2),
+          transparent
+        ),
+        transparent
+      ),
+      url('/noise/perlin.webp') 0 0 / 180px, var(--dark-background);
     position: relative;
     isolation: isolate;
     gap: 0;
@@ -458,6 +575,20 @@ const seoDescription = fitSentences(project.description)
 
   :global([data-theme='light']) .project {
     --accent: color-mix(in oklab, var(--accent-solid) 34%, #0a2233);
+  }
+
+  :global([data-style='pixel'][data-theme='light']) .project {
+    --land-wide: url('../../assets/pixel/land-dawn.webp');
+    --land-small: url('../../assets/pixel/land-dawn-s.webp');
+  }
+
+  :global([data-theme='dark'][data-moon='blood']) .project {
+    --land-wide: url('../../assets/pixel/land-blood.webp');
+    --land-small: url('../../assets/pixel/land-blood-s.webp');
+  }
+
+  :global([data-theme='dark']) .project {
+    --tint: 28%;
   }
 
   /* Same lightness for all of them, so all of them can be read */
@@ -481,47 +612,6 @@ const seoDescription = fitSentences(project.description)
     pointer-events: none;
   }
 
-  /* Back and language */
-  .project__bar {
-    position: absolute;
-    inset: 1.25rem var(--gutter) auto;
-    z-index: 5;
-    display: flex;
-    justify-content: space-between;
-    gap: 0.75rem;
-    view-transition-name: project-bar;
-  }
-
-  .project__pill {
-    min-width: 2.75rem;
-    min-height: 2.75rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    padding: 0.5rem 1rem;
-    border: 1px solid var(--accent-solid);
-    border-radius: 99px;
-    background: var(--black);
-    color: var(--white);
-    font-weight: 600;
-    text-decoration: none;
-  }
-
-  .project__pill svg {
-    width: 1.2rem;
-    height: 1.2rem;
-  }
-
-  .project__pill--language {
-    padding: 0.5rem;
-  }
-
-  .project__pill--language :global(svg) {
-    width: 1.8rem;
-    height: 1.8rem;
-  }
-
   /* Cover. On phones it stays behind and the sheet slides over it; on wide
      windows project-stage.js sets data-morph and it travels to the viewer */
   .cover {
@@ -537,15 +627,25 @@ const seoDescription = fitSentences(project.description)
     position: fixed;
   }
 
+  .project[data-landed] .cover {
+    visibility: hidden;
+  }
+
+  .project[data-landed] .viewer__shots {
+    opacity: 1 !important;
+  }
+
   .cover__box {
     position: absolute;
-    top: 50%;
-    left: 50%;
     /* Covers the window without cropping the image, so shrinking it is only a
        change of scale. The extra 8% keeps its round corners outside */
-    width: calc(max(100vw, 100svh * var(--ratio)) * 1.08);
+    --width: calc(max(100vw, 100svh * var(--ratio)) * 1.08);
+    /* Centered without `translate`: a browser may apply it twice to an element
+       with a view-transition-name, and the picture arrives out of place */
+    top: calc(50% - var(--width) / var(--ratio) / 2);
+    left: calc(50% - var(--width) / 2);
+    width: var(--width);
     aspect-ratio: var(--ratio);
-    translate: -50% -50%;
     overflow: hidden;
     border-radius: var(--cover-radius, 0);
     box-shadow: 0 0 var(--cover-glow, 0) calc(var(--cover-glow, 0px) / -5)
@@ -553,7 +653,13 @@ const seoDescription = fitSentences(project.description)
     view-transition-name: project-cover;
   }
 
+  :global([data-style='pixel']) .cover__box {
+    image-rendering: pixelated;
+  }
+
   .cover__box img {
+    position: absolute;
+    inset: 0;
     display: block;
     width: 100%;
     height: 100%;
@@ -563,12 +669,73 @@ const seoDescription = fitSentences(project.description)
   .cover__scrim {
     position: absolute;
     inset: 0;
-    background: linear-gradient(
+    --shade: linear-gradient(
       to top,
       var(--dark-background) 6%,
-      color-mix(in srgb, var(--dark-background) 90%, transparent) 34%,
-      transparent 80%
+      color-mix(in srgb, var(--dark-background) 80%, transparent) 30%,
+      transparent 75%
     );
+    /* A breath of the color of the project before the dots */
+    background: linear-gradient(
+      to top,
+      color-mix(in oklab, var(--accent-solid) 45%, var(--dark-background)),
+      transparent 70%
+    );
+    opacity: 0.75;
+  }
+
+  :global([data-style='pixel']) .cover__scrim {
+    background:
+      var(--land) bottom center / var(--land-size) repeat-x,
+      var(--shade);
+    image-rendering: pixelated;
+    opacity: 1;
+  }
+
+  /* The ground comes up behind the text, as tall as the text needs, and breaks
+     into the picture: in dots of print or, in the pixel style, in pixels */
+  .hero__content,
+  .next__content {
+    position: relative;
+    width: 100%;
+  }
+
+  .hero__content::before,
+  .next__content::before {
+    content: '';
+    position: absolute;
+    inset: -9rem calc(var(--gutter) * -1) calc(var(--below) * -1);
+    z-index: -1;
+    background: var(--paper);
+    mask:
+      linear-gradient(#000 0 0) bottom / 100% calc(100% - 159px) no-repeat,
+      url('../../assets/halftone-bottom.svg') top left / auto 160px repeat-x;
+    pointer-events: none;
+  }
+
+  :global([data-style='pixel']) .hero__content::before,
+  :global([data-style='pixel']) .next__content::before {
+    background: var(--dark-background);
+    mask:
+      linear-gradient(#000 0 0) bottom / 100% calc(100% - 159px) no-repeat,
+      url('../../assets/pixel/dissolve.webp') top left / 32px 160px repeat-x;
+  }
+
+  :global([data-style='pixel']) .hero__content::before {
+    background: var(--land) bottom center / var(--land-size) repeat-x
+      var(--dark-background);
+    image-rendering: pixelated;
+  }
+
+  /* The same land, in the same place, stays behind the viewer */
+  .land {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: -1;
+    height: 20rem;
+    background: var(--land) bottom center / var(--land-size) repeat-x;
+    image-rendering: pixelated;
+    pointer-events: none;
   }
 
   /* First screen */
@@ -578,13 +745,86 @@ const seoDescription = fitSentences(project.description)
     min-height: max(100svh, 30rem);
     display: flex;
     align-items: flex-end;
-    padding: 6rem var(--gutter) 4.5rem;
+    --below: 4.5rem;
+    padding: 6rem var(--gutter) var(--below);
   }
 
   .hero__content {
     display: grid;
     gap: 1.5rem;
     view-transition-name: project-hero;
+  }
+
+  .hero__content :global(.hero__emblem) {
+    width: 72px;
+    height: 72px;
+    margin-bottom: -0.75rem;
+  }
+
+  /* The first screen comes in by itself, without waiting for any script. The
+     name moves but is there from the first frame: it can be the LCP */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__title,
+    .hero__tagline,
+    .hero__actions > *,
+    .hero__content :global(.hero__emblem) {
+      animation: hero-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+
+    .hero__title {
+      animation-name: hero-name;
+    }
+
+    .hero__tagline {
+      animation-delay: 0.12s;
+    }
+
+    .hero__actions > * {
+      animation-delay: 0.22s;
+    }
+
+    .hero__actions > :nth-child(2) {
+      animation-delay: 0.29s;
+    }
+
+    .hero__actions > :nth-child(3) {
+      animation-delay: 0.36s;
+    }
+
+    .hero__content :global(.hero__emblem) {
+      animation: hero-emblem 0.6s steps(6) 0.15s backwards;
+    }
+
+    /* A photo settles. A drawing would lose its pixels on the way */
+    .cover__box img:not(.pixel-only) {
+      animation: settle 1.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  }
+
+  @keyframes hero-in {
+    from {
+      opacity: 0;
+      translate: 0 1.5rem;
+    }
+  }
+
+  @keyframes hero-name {
+    from {
+      translate: 0 2rem;
+    }
+  }
+
+  @keyframes hero-emblem {
+    from {
+      opacity: 0;
+      translate: 0 -2.5rem;
+    }
+  }
+
+  @keyframes settle {
+    from {
+      scale: 1.07;
+    }
   }
 
   .hero__title {
@@ -595,14 +835,23 @@ const seoDescription = fitSentences(project.description)
     overflow-wrap: anywhere;
   }
 
+  :global([data-style='pixel']) .hero__title {
+    font-family: var(--font-title);
+    font-size: clamp(3.4rem, 2.2rem + 5.4vw, 7rem);
+    font-weight: 400;
+    line-height: 0.88;
+    text-transform: none;
+  }
+
   .hero__tagline {
     display: block;
-    margin-top: 0.75rem;
+    margin-top: 0.9rem;
     color: var(--accent);
+    font-family: var(--font-body);
+    text-transform: none;
     font-size: var(--step-0);
     font-weight: 600;
     line-height: 1.3;
-    text-transform: none;
   }
 
   .hero__actions {
@@ -619,7 +868,7 @@ const seoDescription = fitSentences(project.description)
     gap: 0.5rem;
     padding: 0.6rem 1.35rem;
     border: 2px solid var(--accent-solid);
-    border-radius: 99px;
+    border-radius: var(--radius-control);
     background: var(--accent-solid);
     color: var(--accent-ink);
     font-weight: 700;
@@ -631,9 +880,23 @@ const seoDescription = fitSentences(project.description)
     transform: scale(0.97);
   }
 
-  .button svg {
+  .button :global(svg) {
     width: 1.35rem;
     height: 1.35rem;
+  }
+
+  .button :global(.pixel-icon) {
+    width: auto;
+    height: 26px;
+  }
+
+  .button--round :global(.pixel-icon) {
+    height: 30px;
+  }
+
+  .panel__links :global(.pixel-icon) {
+    height: 36px;
+    margin-left: -0.4rem;
   }
 
   .button--quiet,
@@ -704,8 +967,21 @@ const seoDescription = fitSentences(project.description)
     height: auto;
   }
 
+  /* Square, in the frame of the screenshot it stands for */
+  .viewer__shot .viewer__art {
+    aspect-ratio: var(--ratio);
+    object-fit: cover;
+  }
+
   .viewer__thumbs {
     display: none;
+  }
+
+  .viewer__hint {
+    margin-top: 0.9rem;
+    padding: 0 var(--gutter);
+    font-size: var(--step--2);
+    text-align: center;
   }
 
   .viewer__marks {
@@ -725,6 +1001,10 @@ const seoDescription = fitSentences(project.description)
       background-color 0.25s ease;
   }
 
+  :global([data-style='pixel']) .viewer__marks i {
+    border-radius: 0;
+  }
+
   .viewer__marks i[data-active] {
     width: 1.6rem;
     background: var(--accent);
@@ -742,23 +1022,6 @@ const seoDescription = fitSentences(project.description)
   /* A grid item does not shrink below its content by itself */
   .block {
     min-width: 0;
-  }
-
-  .block :global(.block__title),
-  .block__title {
-    width: auto;
-    display: block;
-    margin-bottom: 0.9rem;
-    border: 0;
-    box-shadow: none;
-    font-size: var(--step-1);
-    font-weight: 650;
-    line-height: 1.25;
-    text-transform: none;
-  }
-
-  .block :global(.toy .block__title) {
-    margin-bottom: 0;
   }
 
   .panel__lead {
@@ -816,11 +1079,24 @@ const seoDescription = fitSentences(project.description)
     font-weight: 550;
   }
 
-  .stack__icon :global(svg) {
-    display: block;
+  .stack :global(svg) {
     width: 1.4rem;
     height: 1.4rem;
     color: var(--accent);
+  }
+
+  /* What the hero carries: one slot each */
+  :global([data-style='pixel']) .stack li {
+    min-height: 3.25rem;
+    gap: 0.6rem;
+    padding: 0.4rem 1rem 0.4rem 0.6rem;
+    background: color-mix(in srgb, var(--accent-solid) 8%, transparent);
+  }
+
+  .stack :global(.pixel-icon) {
+    width: 36px;
+    height: 36px;
+    color: inherit;
   }
 
   .learnings {
@@ -830,12 +1106,30 @@ const seoDescription = fitSentences(project.description)
     list-style: disc;
   }
 
+  :global([data-style='pixel']) .learnings {
+    list-style: square;
+  }
+
   .learnings li::marker {
     color: var(--accent);
   }
 
   .more {
     margin-top: 0.4rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .more[open] li {
+      animation: hero-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+
+    .more[open] li:nth-child(2) {
+      animation-delay: 60ms;
+    }
+
+    .more[open] li:nth-child(n + 3) {
+      animation-delay: 120ms;
+    }
   }
 
   .more summary {
@@ -880,8 +1174,8 @@ const seoDescription = fitSentences(project.description)
     border-radius: 1.6rem;
   }
 
-  .contact-card .block__title {
-    margin-bottom: 0.3rem;
+  .contact-card :global(.block__title) {
+    margin-bottom: 0.5rem;
   }
 
   .contact-card p a {
@@ -893,15 +1187,18 @@ const seoDescription = fitSentences(project.description)
   .next {
     position: relative;
     z-index: 2;
-    min-height: 60svh;
+    min-height: 80svh;
     display: flex;
     align-items: flex-end;
-    padding: 7rem var(--gutter) 3rem;
+    --below: 3rem;
+    padding: 18rem var(--gutter) var(--below);
     overflow: hidden;
+    /* The sheet goes on, and the picture comes out of it little by little */
     background: var(--black);
     isolation: isolate;
   }
 
+  .next__art,
   .next__cover {
     position: absolute;
     inset: 0;
@@ -909,26 +1206,50 @@ const seoDescription = fitSentences(project.description)
     width: 100%;
     height: 100%;
     object-fit: cover;
+    mask: linear-gradient(transparent 4rem, #000 min(55%, 24rem));
     transition: scale 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
-  .next::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: linear-gradient(
-      to top,
-      var(--dark-background) 8%,
-      color-mix(in srgb, var(--dark-background) 88%, transparent) 42%,
-      transparent
-    );
+  /* It comes closer while the page ends. Longhands only (AGENTS.md) */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .next {
+        view-timeline-name: --next;
+      }
+
+      .next__cover:not(.pixel-art *) {
+        animation-name: approach;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --next;
+        animation-range-start: entry 0%;
+        animation-range-end: entry 100%;
+      }
+    }
+  }
+
+  @keyframes approach {
+    from {
+      transform: translateY(-6%) scale(1.14);
+    }
+  }
+
+  :global([data-style='pixel']) .next__cover {
+    mask:
+      linear-gradient(#000 0 0) bottom / 100% calc(100% - 159px) no-repeat,
+      url('../../assets/pixel/dissolve.webp') top left / 32px 160px repeat-x;
+  }
+
+  .next__content :global(.next__emblem) {
+    width: 72px;
+    height: 72px;
+    margin-bottom: -0.75rem;
   }
 
   .next__content {
     display: grid;
     justify-items: start;
-    gap: 1.25rem;
+    gap: 1rem;
   }
 
   .next__link {
@@ -936,18 +1257,29 @@ const seoDescription = fitSentences(project.description)
     text-decoration: none;
   }
 
+  .next__link .next__go {
+    display: inline-flex;
+    margin-top: 1.5rem;
+  }
+
+  /* The drawing of "back", the other way round */
+  .next__go :global(.pixel-icon) {
+    scale: -1 1;
+  }
+
   /* The whole picture opens the project */
   .next__link::before {
     content: '';
     position: absolute;
-    inset: 0;
+    /* Larger than the picture, which cuts what is left over */
+    inset: -100vmax;
   }
 
   .next__link:focus-visible {
     outline: none;
   }
 
-  .next__link:focus-visible::before {
+  .next:has(.next__link:focus-visible) {
     outline: 3px solid var(--light-blue);
     outline-offset: -8px;
   }
@@ -957,7 +1289,9 @@ const seoDescription = fitSentences(project.description)
   }
 
   .next__intro {
+    color: var(--accent);
     font-size: var(--step-0);
+    font-weight: 600;
   }
 
   .next__name {
@@ -965,6 +1299,14 @@ const seoDescription = fitSentences(project.description)
     font-weight: 700;
     line-height: 1.1;
     text-transform: uppercase;
+  }
+
+  :global([data-style='pixel']) .next__name {
+    font-family: var(--font-title);
+    font-size: clamp(3rem, 2rem + 4.4vw, 5.5rem);
+    font-weight: 400;
+    line-height: 0.95;
+    text-transform: none;
   }
 
   .next__tagline {
@@ -993,6 +1335,19 @@ const seoDescription = fitSentences(project.description)
   }
 
   @media (max-width: 1100px) {
+    .project {
+      --land-size: 1920px auto;
+    }
+
+    :global([data-theme='dark']) .project {
+      --tint: 15%;
+    }
+
+    /* The sheet covers it */
+    .land {
+      display: none;
+    }
+
     .cover {
       position: fixed;
       /* The largest the window can be: the address bar does not move it */
@@ -1000,35 +1355,14 @@ const seoDescription = fitSentences(project.description)
     }
 
     .cover__box {
-      width: max(100vw, 100lvh * var(--ratio));
+      --width: max(100vw, 100lvh * var(--ratio));
     }
+  }
 
-    /* A long name climbs above the gradient of the cover: it brings its own */
-    .hero__content {
-      position: relative;
-      width: 100%;
-    }
-
-    .hero__content::before {
-      content: '';
-      position: absolute;
-      inset: -6rem calc(var(--gutter) * -1) -4.5rem;
-      z-index: -1;
-      background: linear-gradient(
-        to top,
-        color-mix(in srgb, var(--dark-background) 82%, transparent)
-          calc(100% - 7rem),
-        transparent
-      );
-    }
-
-    .next::after {
-      background: linear-gradient(
-        to top,
-        var(--dark-background) 8%,
-        color-mix(in srgb, var(--dark-background) 86%, transparent) 62%,
-        transparent
-      );
+  @media (max-width: 600px) {
+    .project {
+      --land: var(--land-small);
+      --land-size: 600px auto;
     }
   }
 
@@ -1043,15 +1377,24 @@ const seoDescription = fitSentences(project.description)
   @media (max-width: 1100px) and (max-height: 480px) {
     .hero {
       min-height: 100svh;
-      padding: 4.5rem var(--gutter) 3.25rem;
+      --below: 3.25rem;
+      padding: 4.5rem var(--gutter) var(--below);
     }
 
     .hero__content {
       gap: 0.9rem;
     }
 
+    .hero__content :global(.hero__emblem) {
+      display: none;
+    }
+
     .hero__title {
       font-size: clamp(1.8rem, 9svh, 2.6rem);
+    }
+
+    :global([data-style='pixel']) .hero__title {
+      font-size: clamp(2.4rem, 13svh, 3.4rem);
     }
 
     .hero__tagline {
@@ -1063,10 +1406,6 @@ const seoDescription = fitSentences(project.description)
       width: min(84%, (100svh - 5rem) * var(--ratio));
       margin-inline: auto;
     }
-
-    .next::after {
-      background: color-mix(in srgb, var(--dark-background) 82%, transparent);
-    }
   }
 
   @media (min-width: 1101px) {
@@ -1075,17 +1414,92 @@ const seoDescription = fitSentences(project.description)
       --panel: clamp(28rem, 38vw, 40rem);
     }
 
-    .project__bar {
-      position: fixed;
-      inset: 1.5rem auto auto 1.5rem;
-    }
-
     .hero {
-      padding-bottom: 4rem;
+      --below: 4rem;
     }
 
     .hero__tagline {
       font-size: var(--step-1);
+    }
+
+    /* The picture has its own side, where it is seen whole, and the title goes
+       on the left, on the color of the page */
+    .project {
+      --side: 39vw;
+    }
+
+    .cover__box {
+      --width: max(62vw, 108svh * var(--ratio));
+      left: calc(70vw - var(--width) / 2);
+    }
+
+    .cover__scrim {
+      background: var(--paper);
+      opacity: 1;
+      mask:
+        linear-gradient(#000 0 0) left / calc(var(--side) + 1px) 100% no-repeat,
+        url('../../assets/halftone-left.svg') var(--side) 0 / 240px 16px
+          repeat-y,
+        linear-gradient(to right, #000c, #0006 45%, transparent) var(--side) 0 /
+          24rem 100% no-repeat;
+    }
+
+    :global([data-style='pixel']) .cover__scrim {
+      background: var(--land) bottom center / var(--land-size) repeat-x
+        var(--dark-background);
+      mask:
+        linear-gradient(#000 0 0) left / calc(var(--side) + 1px) 100% no-repeat,
+        url('../../assets/pixel/dissolve-left.webp') var(--side) 0 / 160px 32px
+          repeat-y;
+    }
+
+    .hero {
+      align-items: center;
+      padding-bottom: 6rem;
+    }
+
+    :is(.hero__content, .next__content) {
+      max-width: calc(var(--side) + 0.5rem - var(--gutter));
+    }
+
+    :is(.hero__content, .next__content)::before {
+      display: none;
+    }
+
+    .hero__title {
+      /* As large as its longest word allows */
+      font-size: min(
+        5.75rem,
+        12svh,
+        (var(--side) - var(--gutter)) / var(--longest) * 1.34
+      );
+    }
+
+    .next__name {
+      font-size: min(
+        4.5rem,
+        (var(--side) - var(--gutter)) / var(--longest) * 1.2
+      );
+    }
+
+    :global([data-style='pixel']) .hero__title {
+      font-size: clamp(3.4rem, 1.4rem + 4.7vw, 6.4rem);
+    }
+
+    .next__cover:not(.pixel-art *) {
+      left: var(--side);
+      width: calc(100% - var(--side));
+      mask:
+        linear-gradient(#000 0 0) right / calc(100% - 239px) 100% no-repeat,
+        url('../../assets/halftone-right.svg') 0 0 / 240px 16px repeat-y;
+    }
+
+    .next__art {
+      left: var(--side);
+      width: auto;
+      mask:
+        linear-gradient(#000 0 0) right / calc(100% - 159px) 100% no-repeat,
+        url('../../assets/pixel/dissolve-right.webp') 0 0 / 160px 32px repeat-y;
     }
 
     .details {
@@ -1161,6 +1575,11 @@ const seoDescription = fitSentences(project.description)
       display: none;
     }
 
+    .viewer__hint {
+      margin: -0.5rem 0 -1rem;
+      padding: 0;
+    }
+
     .viewer__thumbs {
       display: flex;
       gap: 0.6rem;
@@ -1208,20 +1627,19 @@ const seoDescription = fitSentences(project.description)
       gap: 4rem;
       border-left: 2px solid var(--accent-solid);
       border-radius: 2rem 0 0 2rem;
-      background: color-mix(in srgb, var(--black) 88%, transparent);
-      backdrop-filter: blur(1.25rem);
+      background: var(--black);
     }
 
     .next {
-      min-height: 72svh;
-      padding-bottom: 4rem;
+      --below: 4rem;
+      min-height: 100svh;
+      background: none;
     }
   }
 
   @media print {
     .cover,
-    .next,
-    .project__bar {
+    .next {
       display: none;
     }
 
@@ -1256,8 +1674,7 @@ const seoDescription = fitSentences(project.description)
     object-fit: cover;
   }
 
-  ::view-transition-new(project-hero),
-  ::view-transition-new(project-bar) {
+  ::view-transition-new(project-hero) {
     animation-delay: 0.2s;
     animation-fill-mode: both;
   }

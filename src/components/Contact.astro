@@ -1,22 +1,25 @@
 ---
-import { IconContact } from './icons/icons'
+import SectionTitle from './SectionTitle.astro'
 import { CV_URL } from '../lib/site.js'
 import { useTranslations } from '../i18n/utils'
 import { IconGmail } from './icons/icons'
 import { Image } from 'astro:assets'
 import contactImg from '/src/assets/main/contact-img.webp'
+import PixelIcon from './PixelIcon.astro'
+import { ICONS } from '../../scripts/pixel/sprites.mjs'
+import portrait from '../assets/pixel/portrait-contact.webp'
 const { currentLocale = 'es' } = Astro
 
 const t = useTranslations(currentLocale)
 ---
 
 <section id='contact'>
-  <h2 data-reveal='up'>
-    <IconContact /> {t('title.contact')}
-  </h2>
+  <div>
+    <SectionTitle icon='contact'>{t('title.contact')}</SectionTitle>
+  </div>
   <article class='contact__container'>
     <div class='contact__container-info'>
-      <div class='container__info' data-reveal='up'>
+      <div class='container__info' data-reveal='stagger'>
         <p class='info__text'>{t('contact.paragraph.1')}</p>
         <p class='info__text'>{t('contact.paragraph.2')}</p>
         <p class='info__text'>{t('contact.paragraph.3')}</p>
@@ -26,10 +29,16 @@ const t = useTranslations(currentLocale)
       <nav
         class='info__contact'
         aria-label={t('aria.contactLinks')}
-        data-reveal='up'
+        data-reveal='stagger'
       >
-        <a class='contact__link' href='mailto:andinorodrigo.job@gmail.com'>
-          <IconGmail /> andinorodrigo.job@gmail.com
+        <a
+          class='contact__link'
+          href='mailto:andinorodrigo.job@gmail.com'
+          data-icons
+        >
+          <IconGmail />
+          <PixelIcon rows={ICONS.contact} class='contact__link-icon' />{' '}
+          andinorodrigo.job@gmail.com
         </a>
 
         <a
@@ -45,10 +54,20 @@ const t = useTranslations(currentLocale)
     </div>
     <div class='contact__img' data-reveal='left'>
       <Image
+        class='classic-only'
         src={contactImg}
         alt={t('contact.imgAlt')}
         width={500}
         quality={75}
+      />
+      <img
+        class='pixel-only'
+        src={portrait.src}
+        alt={t('contact.pixelImgAlt')}
+        width={portrait.width}
+        height={portrait.height}
+        loading='lazy'
+        decoding='async'
       />
     </div>
   </article>
@@ -94,6 +113,12 @@ const t = useTranslations(currentLocale)
     box-shadow: var(--shadow-elevation-medium);
   }
 
+  :global([data-style='pixel']) .contact__img img {
+    width: auto;
+    max-width: 100%;
+    height: 450px;
+  }
+
   .info__text {
     font-size: var(--step-0);
     text-wrap: balance;
@@ -117,7 +142,7 @@ const t = useTranslations(currentLocale)
     justify-content: center;
     gap: 0.625rem;
     border: 2px solid var(--white);
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-control);
     font-size: var(--step--1);
     font-weight: 700;
     text-decoration: none;
@@ -134,6 +159,12 @@ const t = useTranslations(currentLocale)
 
   .contact__link-btn {
     color: var(--white);
+  }
+
+  .contact__link :global(.contact__link-icon) {
+    width: 36px;
+    height: 36px;
+    margin: -0.4rem 0;
   }
 
   .contact__link:hover {
@@ -159,16 +190,10 @@ const t = useTranslations(currentLocale)
       width: 100%;
     }
 
+    /* Rodrigo's choice: on a phone the page ends with how to write to him, not
+       with his photo again. Hidden and lazy, it is not downloaded */
     .contact__img {
-      width: fit-content;
-      align-self: center;
-    }
-
-    .contact__img img {
-      width: 100%;
-      height: 100%;
-      max-height: 400px;
-      object-fit: contain;
+      display: none;
     }
   }
 

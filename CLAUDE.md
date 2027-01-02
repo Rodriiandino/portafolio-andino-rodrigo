@@ -10,7 +10,7 @@ Todo lo de arriba (stack, mapa, reglas de contenido, trampas) aplica. Esta secci
 - Ante un pedido de contenido ("agregá este proyecto", "actualizá mi experiencia", "cambiá mi cargo"), usá las skills del proyecto antes de tocar archivos a mano:
   - `/add-project`: alta, edición o reorden de proyectos (JSON es/en + imágenes en `src/assets` y `public`).
   - `/update-profile`: cargo, años de experiencia, trabajos, estudios, cursos, stack y textos SEO.
-- Cerrá todo cambio con `npm run check`. Si tocaste estilos, componentes o animaciones, además `npm run check:browser` y **mirá las capturas** en los dos temas, los dos idiomas, desktop y mobile (la página de proyecto cambia de layout por debajo de 1100px). El detalle está en la skill `verificar-cambios`. Si `node_modules` no existe, pedile al usuario que corra `! npm install` (no instales nada sin permiso).
+- Cerrá todo cambio con `npm run check`. Si tocaste estilos, componentes o animaciones, además `npm run check:browser` y **mirá las capturas** en los dos estilos (clásico y pixel), los dos temas, los dos idiomas, desktop y mobile (la página de proyecto cambia de layout por debajo de 1100px). El detalle está en la skill `verificar-cambios`. Si `node_modules` no existe, pedile al usuario que corra `! npm install` (no instales nada sin permiso).
 - El repo es **público**: nada de datos de clientes, ni información interna de otros proyectos, en código, capturas, skills o PRs.
 - No hagas push a `main` sin pedido explícito: eso dispara el deploy de producción en Vercel.
 

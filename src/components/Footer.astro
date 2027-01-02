@@ -1,84 +1,161 @@
 ---
 import {
   IconGitHub,
+  IconInstagram,
   IconLinkedIn,
-  IconTwitter,
-  IconInstagram
+  IconTwitter
 } from './icons/icons'
+import { GLYPHS } from '../../scripts/pixel/logos.mjs'
+import PixelIcon from './PixelIcon.astro'
 import { useTranslations } from '../i18n/utils'
 
 const { currentLocale = 'es' } = Astro
 const t = useTranslations(currentLocale)
 ---
 
+<div class='ending' aria-hidden='true'></div>
 <footer class='footer'>
-  <nav class='footer__nav' aria-label={t('aria.socialNav')}>
+  <nav
+    class='footer__nav'
+    aria-label={t('aria.socialNav')}
+    data-reveal='stagger'
+  >
     <a
       class='footer__item'
+      data-icons
       href='https://github.com/Rodriiandino'
       target='_blank'
       rel='noopener noreferrer'
       aria-label={`GitHub (${t('a11y.newTab')})`}
     >
       <IconGitHub />
+      <PixelIcon rows={GLYPHS.github} />
     </a>
     <a
       class='footer__item'
+      data-icons
       href='https://www.linkedin.com/in/rodrigoandino03/'
       target='_blank'
       rel='noopener noreferrer'
       aria-label={`LinkedIn (${t('a11y.newTab')})`}
     >
       <IconLinkedIn />
+      <PixelIcon rows={GLYPHS.linkedin} />
     </a>
     <a
       class='footer__item'
+      data-icons
       href='https://twitter.com/Rodriiandino1'
       target='_blank'
       rel='noopener noreferrer'
       aria-label={`Twitter (${t('a11y.newTab')})`}
     >
       <IconTwitter />
+      <PixelIcon rows={GLYPHS.twitter} />
     </a>
     <a
       class='footer__item'
+      data-icons
       href='https://www.instagram.com/rodriiandino/'
       target='_blank'
       rel='noopener noreferrer'
       aria-label={`Instagram (${t('a11y.newTab')})`}
     >
       <IconInstagram />
+      <PixelIcon rows={GLYPHS.instagram} />
     </a>
   </nav>
-  <p class='footer__text'>
+  <p class='footer__text' data-reveal='up'>
     © {new Date().getFullYear()} Rodrigo Agustín Andino
   </p>
 </footer>
 
 <style>
   .footer {
-    position: relative;
+    width: 100%;
+    max-width: none;
     display: flex;
     justify-content: center;
     align-items: center;
     flex-direction: column;
     gap: 1.25rem;
     padding-top: 2rem;
-    padding-bottom: 2rem;
-    margin-bottom: 4.4rem;
+    /* The bar of the phone goes over it */
+    padding-bottom: 4.4rem;
+    background: linear-gradient(var(--sea), var(--deep));
   }
 
-  .footer::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    width: calc(var(--max-width) - 8rem);
-    max-width: 100%;
-    height: 1px;
-    background-color: var(--sky-blue);
-    box-shadow: var(--shadow-elevation-high);
+  /* Where the page ends: the ship of the first screen gets to port
+     (scripts/pixel/shore.mjs). The footer is its water */
+  .ending {
+    --px: 2.5px;
+    width: 100%;
+    height: calc(104 * var(--px));
+    margin-top: 1rem;
+    /* Under the water: no line of the page shows between both */
+    margin-bottom: -1px;
+    background: url('../assets/shore-light.svg') center bottom /
+      calc(960 * var(--px)) 100% repeat-x;
+  }
+
+  :global([data-theme='dark']) .ending {
+    background-image: url('../assets/shore-dark.svg');
+  }
+
+  /* `--sea`, that of the front waves */
+  .footer {
+    --sea: #6fa9c6;
+    --deep: #8fc0d8;
+  }
+
+  :global([data-theme='dark']) .footer {
+    --sea: #2f6582;
+    --deep: #1f4a63;
+  }
+
+  /* `sea` of scripts/pixel/bento.mjs */
+  :global([data-style='pixel']) .footer {
+    --sea: #16308c;
+    --deep: #0e1f63;
+  }
+
+  :global([data-style='pixel'][data-moon='blood']) .footer {
+    --sea: #641b2c;
+    --deep: #42101f;
+  }
+
+  :global([data-style='pixel'][data-theme='light']) .footer {
+    --sea: #6fa99b;
+    --deep: #8fc4b0;
+  }
+
+  @media (max-width: 600px) {
+    .ending {
+      --px: 2px;
+    }
+  }
+
+  /* Pixel style: it gets to its castle (scripts/pixel/port.mjs) */
+  :global([data-style='pixel']) .ending {
+    --px: 3px;
+    margin-top: 0;
+    background: url('../assets/pixel/port-night.webp') bottom center /
+      calc(640 * var(--px)) auto repeat-x;
+    image-rendering: pixelated;
+  }
+
+  :global([data-style='pixel'][data-moon='blood']) .ending {
+    background-image: url('../assets/pixel/port-blood.webp');
+  }
+
+  :global([data-style='pixel'][data-theme='light']) .ending {
+    background-image: url('../assets/pixel/port-dawn.webp');
+  }
+
+  @media (max-width: 600px) {
+    :global([data-style='pixel']) .ending {
+      --px: 2px;
+    }
   }
 
   .footer__nav {
@@ -101,7 +178,14 @@ const t = useTranslations(currentLocale)
     display: flex;
     justify-content: center;
     align-items: center;
-    transition: all 0.3s ease-in-out;
+    transition:
+      color 0.3s ease-in-out,
+      transform 0.3s ease-in-out;
+  }
+
+  .footer__item :global(.pixel-icon) {
+    width: 36px;
+    height: 36px;
   }
 
   .footer__item:hover {
@@ -112,7 +196,6 @@ const t = useTranslations(currentLocale)
   @media (max-width: 400px) {
     .footer {
       padding-top: 1rem;
-      padding-bottom: 1rem;
     }
 
     .footer__nav {

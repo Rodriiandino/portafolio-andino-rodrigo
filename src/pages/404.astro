@@ -11,10 +11,15 @@ import { LOCALES, homePath, t } from '../lib/site.js'
   noindex
 >
   <main class='not-found' id='main-content'>
+    <p class='not-found__number' aria-hidden='true'>
+      {[...'404'].map(digit => (
+        <span>{digit}</span>
+      ))}
+    </p>
     {LOCALES.map((locale, index) => {
       const Heading = index === 0 ? 'h1' : 'h2'
       return (
-        <div class='not-found__block' lang={locale}>
+        <div class='not-found__block' lang={locale} data-reveal='stagger'>
           <Heading class='not-found__title'>
             {t(locale, 'notFound.title')}
           </Heading>
@@ -38,6 +43,62 @@ import { LOCALES, homePath, t } from '../lib/site.js'
     justify-content: center;
     align-items: center;
     gap: 3rem;
+  }
+
+  .not-found__number {
+    display: flex;
+    color: var(--light-blue);
+    font-family: var(--font-title);
+    font-size: clamp(7rem, 5rem + 12vw, 14rem);
+    font-weight: 800;
+    line-height: 0.8;
+  }
+
+  :global([data-style='pixel']) .not-found__number {
+    font-weight: 400;
+  }
+
+  /* The figures fall in one after the other, and the middle one stays loose */
+  @media (prefers-reduced-motion: no-preference) {
+    .not-found__number span {
+      transform-origin: 50% 0;
+      animation: fall 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+    }
+
+    .not-found__number span:nth-child(2) {
+      animation:
+        fall 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s backwards,
+        swing 3s ease-in-out 1s;
+    }
+
+    .not-found__number span:nth-child(3) {
+      animation-delay: 0.2s;
+    }
+  }
+
+  @keyframes fall {
+    from {
+      opacity: 0;
+      translate: 0 -6rem;
+    }
+  }
+
+  @keyframes swing {
+    15% {
+      rotate: 14deg;
+    }
+
+    35% {
+      rotate: -10deg;
+    }
+
+    55% {
+      rotate: 6deg;
+    }
+
+    75% {
+      rotate: -3deg;
+    }
   }
 
   .not-found__block {

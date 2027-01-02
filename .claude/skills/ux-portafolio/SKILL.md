@@ -21,8 +21,10 @@ Cuando dos ideas compiten, gana la que ayuda a la primera fila en el celular.
 
 ## Qué tiene que lograr cada parte
 
-- **Bento (primera pantalla):** quién es, qué hace y el CV, sin scrollear. Es lo
-  único que ve todo el mundo.
+- **Bento (primera pantalla):** quién es, qué hace, cómo contactarlo y el CV, sin
+  scrollear. Es lo único que ve todo el mundo: cada tarjeta dice algo de Rodrigo
+  (salvo la luna, que es un guiño). No hay una «ficha» aparte para quien contrata:
+  Rodrigo la descartó, la información va acá.
 - **Experiencia:** que se pueda recorrer salteando: cargo, empresa y fechas se leen
   de un vistazo; el detalle es para quien quiere más.
 - **Proyectos:** saber **qué es** cada uno. En desktop la portada se ve limpia y el
@@ -33,7 +35,8 @@ Cuando dos ideas compiten, gana la que ayuda a la primera fila en el celular.
   tiene los links, y el panel cuenta el resto junto a las imágenes. Un bloque propio
   (`toy`) muestra qué hace. Termina en contacto y "Continuará…" con el que sigue.
 - **Tecnologías:** confirmar el stack de un vistazo y probarlo: las nueve principales
-  se ven sin tocar nada, y elegir una muestra dónde la usó. Nunca niveles ni barras.
+  se ven sin tocar nada, y elegir una muestra dónde la usó. La pieza NotChatbot cuenta qué construye en su
+  trabajo, con lo que conecta. Nunca niveles ni barras.
 - **Contacto:** escribirle con un toque.
 
 ## Reglas que no se negocian
@@ -49,8 +52,12 @@ Cuando dos ideas compiten, gana la que ayuda a la primera fila en el celular.
    botón apretado, foco de teclado.
 6. **Volver no pierde el lugar.** Del detalle se vuelve a la galería, no al inicio.
 7. **El movimiento explica o no va.** Corto, una vez, y nunca demora leer.
-8. **Los dos temas y los dos idiomas son el mismo producto**, no uno bueno y otro
+8. **Los guiños no se explican ni estorban** (la luna que no es una luna, la luna de
+   sangre). Quien no los encuentra no se pierde nada del perfil.
+9. **Los dos temas y los dos idiomas son el mismo producto**, no uno bueno y otro
    traducido.
+10. **Primero lo profesional.** Se entra en el estilo clásico; el pixel fantasy es una
+    elección de quien visita, con el mismo contenido y las mismas funciones.
 
 ## Textos de interfaz
 
@@ -84,7 +91,8 @@ memoria. Si alguno cuesta más de lo que dice, hay algo para arreglar.
 1. Capturas del estado actual (`npm run capture`).
 2. Decí en una oración **qué problema de quién** se resuelve. Si no sale, no hace falta.
 3. Lo mínimo que lo resuelve, con los tokens y componentes que ya están. El bento, el
-   celeste y las cards redondeadas son la identidad: se afinan, no se cambian de paso.
+   celeste, las cards redondeadas y los paisajes pixelados (en su estilo) son la identidad: se afinan,
+   no se cambian de paso.
 4. Si cambia la identidad o el orden de las secciones, mostrale la idea a Rodrigo
    antes de programarla.
 
